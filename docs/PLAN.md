@@ -1,10 +1,27 @@
 # Squatchie: master plan
 
-You are Squatchie, a Sasquatch with enormous feet and a bottomless appetite. Sneak into camp, steal snacks, stay blurry in photos, and carry the loot home to your cave.
+You are Squatchie, a Sasquatch with enormous feet and a bottomless appetite. Sneak into camp, steal snacks, slip away before the cameras can focus on you, and carry the loot home to your cave in Gifford Pinecone Forest.
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
 **Next task:** Daampie reviews this plan and answers the open questions below.
+
+## How the game works
+
+**Core loop (MVP):**
+
+1. Sneak from the cave into Blurry Creek Campground.
+2. Steal snacks while avoiding the camper's flashlight and camera.
+3. Carry the loot home to earn snacks.
+4. Rest in the cave, buy the upgrade, and go again.
+
+**Blur Meter (camera focus):**
+
+- When the camper's flashlight finds you, a camera frame appears around Squatchie and slowly comes into focus.
+- Running, breaking the line of sight or diving into a bush makes it blurry again.
+- Running also makes noise, which can attract the camper.
+- When the frame is fully sharp, the camera flashes and one sharp photo is taken.
+- Three sharp photos end the night.
 
 ## How we work
 
@@ -32,7 +49,7 @@ The order below is a proposal. It moves danger up from last place to fourth, bec
 - [ ] **Chapter 1: Player movement.** Walk Squatchie around a plain test area with touch controls and the tilted camera.
 - [ ] **Chapter 2: World and map.** Blurry Creek Campground, sketch first. Trees fade when they block the player.
 - [ ] **Chapter 3: Stealing snacks.** Take snacks from tents and coolers, and carry them.
-- [ ] **Chapter 4: Danger.** One camper with a flashlight and camera, hiding, and the Blur Meter. Three sharp photos end the night.
+- [ ] **Chapter 4: Danger.** One camper with a flashlight and camera, hiding in bushes, and the Blur Meter (camera focus). Three sharp photos end the night.
 - [ ] **Chapter 5: Reward.** Bring loot home to the cave, where it counts as snacks to spend.
 - [ ] **Chapter 6: Cave.** Rest, buy one upgrade, save the game, and start the next night.
 
@@ -78,7 +95,6 @@ These are Claude's suggestions. **None of them is decided yet.**
 | Question | Suggestion |
 | --- | --- |
 | Controls: details | Landscape. The joystick appears where the left thumb lands: a small push sneaks, a full push runs. A big right button is for Grab and Enter. A smaller Hide button lights up near a bush. |
-| Blur Meter | "Camera focus": when a flashlight finds you, a camera frame appears around Squatchie and slowly comes into focus. Running, breaking the line of sight or diving into a bush makes it blurry again, but running makes noise that can attract the camper. Fully sharp means one photo taken. |
 | Sunrise | It is in the core loop but not in the MVP list. Suggestion: leave the time limit for later. |
 | Chapter order | Danger fourth, before reward and cave |
 | Standing out | [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) (Apple Arcade, not on Android) is also about a Sasquatch who steals food from campers, hides from rangers and wears disguises. Suggestion: make staying blurry in photos the heart of the game, and keep our name, art and story clearly different. |
@@ -93,10 +109,11 @@ These are Claude's suggestions. **None of them is decided yet.**
 | 2026-12-31 | The MVP has one campground, one camper and one cave upgrade |
 | 2026-12-31 | The forest is called Gifford Pinecone Forest |
 | 2026-12-31 | Test phone: Google Pixel 10a |
+| 2026-12-31 | The Blur Meter works as camera focus (see "How the game works") |
 
 ## Later (not in the MVP)
 
-- Idea: wiggle the joystick at the flash to ruin a photo, perhaps as an upgrade
+- Strike a pose: wiggle the joystick at the flash to ruin a photo, as a possible upgrade
 - Notabear Ranger Station: rangers, trail cameras, guard dog, confiscated snacks
 - Disguises
 - Fame
