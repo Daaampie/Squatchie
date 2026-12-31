@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Chapter 1, player movement: walk around a plain test area with the joystick.
+**Next task:** Daampie tries the walking build on the Pixel 10a (chapter 1).
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -75,7 +75,7 @@ World, looks and controls. When we have to choose where to spend time, these com
 
 Only build walking, a small map, one tent, one tree to chop, one meal, a campfire, three clues, one glimpse to photograph, and a simple store with one camp upgrade.
 
-- [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
+- [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera. Built, waiting for Daampie to try it: [chapter file](chapters/01-player-movement.md).
 - [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
 - [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
 - [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)*
