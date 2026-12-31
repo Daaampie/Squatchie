@@ -113,6 +113,15 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - Firewatch is inspiration for color and mood only. We never copy it.
 - Animal Crossing and Tomodachi are inspiration for the relaxed, no-failing feel only. We never copy them.
 
+### Reference pictures
+
+Daampie sent seven pictures. They set the mood, and we never copy a building, sign, name or brand from them.
+
+- **Light and depth:** a warm orange sunset, and forest ridges in layers that get paler with distance.
+- **Weather:** a foggy forest road, and wet ground that reflects warm lights.
+- **Camp:** a canvas tent on a wooden deck with a smoking stovepipe, a mossy log cabin, a picnic shelter, and a fire pit with log benches.
+- **Camp store:** a small barn-red building with yellow window frames and a green roof under huge trees, with a handmade, slightly crooked roadside charm.
+
 ## Controls
 
 The phone is held sideways (landscape), and a joystick appears where the left thumb lands. A small push walks quietly, a full push runs.
