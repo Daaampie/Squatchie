@@ -23,6 +23,10 @@ You are Squatchie, a Sasquatch with enormous feet and a bottomless appetite. Sne
 - When the frame is fully sharp, the camera flashes and one sharp photo is taken.
 - Three sharp photos end the night.
 
+## What matters most
+
+World, looks and controls. When we have to choose where to spend time, these come first.
+
 ## How we work
 
 - One chapter at a time. A chapter file in `docs/chapters/` is written only when Daampie says that chapter is starting.
@@ -44,10 +48,10 @@ You are Squatchie, a Sasquatch with enormous feet and a bottomless appetite. Sne
 
 ### Phase 1: MVP
 
-The order below is a proposal. It moves danger up from last place to fourth, because sneaking is only fun to test once something can catch you.
+Danger comes fourth, because sneaking is only fun to test once something can catch you.
 
 - [ ] **Chapter 1: Player movement.** Walk Squatchie around a plain test area with touch controls and the tilted camera.
-- [ ] **Chapter 2: World and map.** Blurry Creek Campground, sketch first. Trees fade when they block the player.
+- [ ] **Chapter 2: World and map.** Blurry Creek Campground, sketch first. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
 - [ ] **Chapter 3: Stealing snacks.** Take snacks from tents and coolers, and carry them.
 - [ ] **Chapter 4: Danger.** One camper with a flashlight and camera, hiding in bushes, and the Blur Meter (camera focus). Three sharp photos end the night.
 - [ ] **Chapter 5: Reward.** Bring loot home to the cave, where it counts as snacks to spend.
@@ -81,7 +85,14 @@ The order below is a proposal. It moves danger up from last place to fourth, bec
 - Warm golden light glowing from inside tents and the cave.
 - Firewatch is inspiration for color and mood only. We never copy it.
 
-## Controls: what other games do
+## Controls
+
+- The phone is held sideways (landscape).
+- **Joystick:** appears where the left thumb lands. A small push sneaks, a full push runs.
+- **Grab/Enter:** a big button on the right.
+- **Hide:** a smaller button on the right that lights up near a bush.
+
+### What other games do
 
 - [Among Us](https://www.ludo.guide/guide/among-us/introduction-to-among-us/1-4-understanding-the-ui-controls): joystick on the left, Use button on the right, and extra buttons that appear only when they can be used.
 - [Brawl Stars](https://www.memuplay.com/blog/best-brawl-stars-control-and-sensitivity-settings.html): the right thumb handles every action button, with the main one where the thumb rests.
@@ -94,9 +105,6 @@ These are Claude's suggestions. **None of them is decided yet.**
 
 | Question | Suggestion |
 | --- | --- |
-| Controls: details | Landscape. The joystick appears where the left thumb lands: a small push sneaks, a full push runs. A big right button is for Grab and Enter. A smaller Hide button lights up near a bush. |
-| Sunrise | It is in the core loop but not in the MVP list. Suggestion: leave the time limit for later. |
-| Chapter order | Danger fourth, before reward and cave |
 | Standing out | [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) (Apple Arcade, not on Android) is also about a Sasquatch who steals food from campers, hides from rangers and wears disguises. Suggestion: make staying blurry in photos the heart of the game, and keep our name, art and story clearly different. |
 
 ## Decisions
@@ -105,7 +113,10 @@ These are Claude's suggestions. **None of them is decided yet.**
 | --- | --- |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
-| 2026-12-31 | Controls: a virtual joystick for walking, plus separate buttons for certain actions. The details are still open. |
+| 2026-12-31 | Controls: joystick, Grab/Enter button and Hide button (see "Controls") |
+| 2026-12-31 | Chapter order: danger comes fourth, before reward and cave. Daampie left the order to Claude. |
+| 2026-12-31 | No sunrise time limit in the first version |
+| 2026-12-31 | World, looks and controls matter most |
 | 2026-12-31 | The MVP has one campground, one camper and one cave upgrade |
 | 2026-12-31 | The forest is called Gifford Pinecone Forest |
 | 2026-12-31 | Test phone: Google Pixel 10a |
@@ -113,6 +124,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 
 ## Later (not in the MVP)
 
+- Sunrise time limit: get home before the sun comes up
 - Strike a pose: wiggle the joystick at the flash to ruin a photo, as a possible upgrade
 - Notabear Ranger Station: rangers, trail cameras, guard dog, confiscated snacks
 - Disguises
