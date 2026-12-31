@@ -6,13 +6,13 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie reviews this plan and answers the open questions below.
+**Next task:** set up the empty Godot 4.8 project for phones.
 
-Anything marked *(proposed)* is Claude's idea and is not decided yet.
+Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
 ## How the game works
 
-**The core loop** *(proposed)*:
+**The core loop**:
 
 1. **Explore** and find clues.
 2. **Gather** wood and food.
@@ -23,24 +23,24 @@ Anything marked *(proposed)* is Claude's idea and is not decided yet.
 
 **Squatchie stays a mystery.** You never become close friends. Seeing him is rare, short and earned.
 
-- **Most nights** you only get signs: a snapping branch, eyes between the trees, a faraway howl. *(proposed)*
-- **Your notebook** collects the clues, such as footprints, fur, scratched trees and strange stories. *(proposed)*
+- **Most nights** you only get signs: a snapping branch, eyes between the trees, a faraway howl.
+- **Your notebook** collects the clues, such as footprints, fur, scratched trees and strange stories.
 
-**No ending** *(proposed)*: we keep adding new mysteries, places and things to do.
+**No ending**: we keep adding new mysteries, places and things to do.
 
 **Places:**
 
 - **Campground:** your home base, with the parked car (it does not drive), the tent and the campfire.
-- **Store:** a small roadside shop. *(Proposed: sell photos, buy camp upgrades and hear strange stories.)*
-- **Cave:** maybe Squatchie's home, which you have to find out. *(Proposed: it comes in a later update.)*
+- **Store:** a small roadside shop where you sell photos, buy camp upgrades and hear strange stories.
+- **Cave:** maybe Squatchie's home, which you have to find out. It comes in a later update.
 
-**No failing.** You can't lose, die or do it wrong. Looking after yourself gives you nice extras, and skipping it costs nothing. *(The bonuses are proposed.)*
+**No failing.** You can't lose, die or do it wrong. Looking after yourself gives you nice extras, and skipping it costs nothing.
 
 - **A good meal** gives extra energy for the day.
 - **A warm fire** makes the night longer and nicer.
 - **Clues never disappear,** and a missed glimpse comes around again.
 
-**Taking a photo** *(proposed)*:
+**Taking a photo**:
 
 - Raising the camera shows a frame over the normal game view. It starts blurry.
 - Keep Squatchie inside the frame and it slowly comes into focus.
@@ -66,22 +66,22 @@ World, looks and controls. When we have to choose where to spend time, these com
 - [x] Starter `.gitignore` for Godot and Blender
 - [x] First version of this plan
 - [x] Plan rewritten for the new concept
-- [ ] Daampie approves the plan and the open questions are answered
+- [x] Daampie approves the plan
 - [ ] Empty Godot 4.8 project in `godot/`, set up for phones
 - [ ] First test build opens on the Pixel 10a
 
-### Phase 1: MVP *(proposed)*
+### Phase 1: MVP
 
 Only build walking, a small map, one tent, one tree to chop, one meal, a campfire, three clues, one glimpse to photograph, and a simple store with one camp upgrade.
 
 - [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
 - [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
 - [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
-- [ ] **Chapter 4: Clues and notebook.** Find three clues that together tell you where and when to wait.
-- [ ] **Chapter 5: The glimpse.** Wait in the right place, spot Squatchie, and take the photo before he is gone.
-- [ ] **Chapter 6: Store, sleeping and saving.** Sell the photo, buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game.
+- [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)*
+- [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait.
+- [ ] **Chapter 6: The glimpse.** Wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store.
 
-**The MVP is done when** you can play on a phone from setting up camp, through the three clues, to a photo of Squatchie and the camp upgrade, and your progress is saved.
+**The MVP is done when** you can play on a phone from setting up camp, through the three clues, to a photo of Squatchie that you sell at the store, and your progress is saved.
 
 **Built to grow:** items, recipes, clues and glimpses are each a small data file, so adding a new one doesn't mean changing the rest of the game.
 
@@ -114,12 +114,12 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 
 ## Controls
 
-**Decided:** the phone is held sideways (landscape), and a joystick appears where the left thumb lands. A small push walks quietly, a full push runs.
+The phone is held sideways (landscape), and a joystick appears where the left thumb lands. A small push walks quietly, a full push runs.
 
-**Proposed for the new game:**
+On the right are two buttons:
 
 - **Action:** one big button that changes with what is near you: chop, pick up, cook or talk.
-- **Camera:** a smaller button on the right. Tap it to raise or lower the camera. While it is up, the joystick moves the frame and the big button takes the photo.
+- **Camera:** a smaller button. Tap it to raise or lower the camera. While it is up, the joystick moves the frame and the big button takes the photo.
 
 ### What other games do
 
@@ -141,17 +141,10 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 
 ## Open questions
 
-These are Claude's suggestions. **None of them is decided yet.**
-
-| Question | Suggestion |
+| Question | Claude's suggestion |
 | --- | --- |
-| Core loop | The six steps in "How the game works" |
-| Store | Sell photos, buy camp upgrades and hear strange stories |
-| Clues | A notebook where the clues combine into where and when to wait |
-| Ending | None. We keep adding new mysteries, places and things to do. |
-| First version | The small MVP and the chapter order above |
-| Buttons | One changing action button, plus a camera button |
-| Hunting | Photograph other animals instead of hunting them, to fit the cozy mood |
+| What does the store buy before there are photos? | Simple things you gather, such as berries or firewood |
+| Where do sleeping and saving go? | In the store chapter |
 
 ## Decisions
 
@@ -169,10 +162,16 @@ These are Claude's suggestions. **None of them is decided yet.**
 | 2026-12-31 | World, looks and controls matter most |
 | 2026-12-31 | The forest is called Gifford Pinecone Forest |
 | 2026-12-31 | Test phone: Google Pixel 10a |
+| 2026-12-31 | Chapter order: walking, map, camp life, store, clues, glimpse |
+| 2026-12-31 | You sell photos at the store |
+| 2026-12-31 | Two buttons on the right: one for actions, one for the camera |
+| 2026-12-31 | You photograph other animals instead of hunting them (later) |
+| 2026-12-31 | No ending. We keep adding new mysteries, places and things to do. |
+| 2026-12-31 | The core loop and the small first version, as described above |
 
 ## Later (not in the MVP)
 
-The first version has the camp in the middle, a small forest around it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later. *(The order below is proposed.)*
+The first version has the camp in the middle, a small forest around it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later.
 
 1. **Lake** with fishing
 2. **Lookout tower,** a Daampie favorite, with a look clearly different from Firewatch's tower
