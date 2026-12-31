@@ -1,8 +1,8 @@
 # Squatchie: master plan
 
-**A cozy camping survival game with Bigfoot in it.**
+**A cozy camping survival game with a Bigfoot mystery.**
 
-You are on vacation in Gifford Pinecone Forest, and you want to find Bigfoot. You arrive in a crappy car with a tent and a camera, and make yourself a cozy camp. Squatchie is shy, cheeky and always one step ahead. He keeps hiding, and you have to unravel everything just to get a glimpse of him.
+You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfoot. You arrive in a crappy car with a tent and a camera, and make yourself a cozy camp. Squatchie always hides. You have to unravel the clues to get even a glimpse of him.
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
@@ -14,34 +14,31 @@ Anything marked *(proposed)* is Claude's idea and is not decided yet.
 
 **The core loop** *(proposed)*:
 
-1. **Explore:** collect wood and food in the forest, and look for clues.
-2. **Camp:** chop wood, light the fire, cook a meal and fix up your spot.
-3. **Unravel:** put your clues together in your notebook to work out where, when and with what bait to wait.
-4. **Night:** most nights you only hear or find signs of him. If you worked it out, you get a glimpse of a few seconds. Grab your camera!
-5. **Morning:** wake up to a surprise, such as footprints or a missing sausage. It may be a new clue.
-6. **Store:** sell your funny photos and buy something for your camp.
+1. **Explore** and find clues.
+2. **Gather** wood and food.
+3. **Camp:** cook and fix up your spot.
+4. **Unravel:** work out where and when to wait.
+5. **Glimpse:** see Squatchie for a few seconds and take a photo.
+6. **Store:** sell the photo and buy something for your camp. Then a new mystery starts.
 
-**Squatchie stays a mystery.** He never becomes your buddy. Seeing him is rare, short and earned.
+**Squatchie stays a mystery.** You never become close friends. Seeing him is rare, short and earned.
 
-**Clues and the notebook** *(proposed)*:
+- **Most nights** you only get signs: a snapping branch, eyes between the trees, a faraway howl. *(proposed)*
+- **Your notebook** collects the clues, such as footprints, fur, scratched trees and strange stories. *(proposed)*
 
-- Clues are things like footprints, fur, a half-eaten snack or a strange sound.
-- Each clue goes into your notebook and tells you one thing: a place, a time or a favorite food.
-- Clues never disappear, so you can always take your time.
-
-**No ending** *(proposed)*: you can always keep camping, and we can keep adding things in updates. Small goals keep it fun: a camp to build up, new mysteries to unravel, and a photo album of rare glimpses.
+**No ending** *(proposed)*: we keep adding new mysteries, places and things to do.
 
 **Places:**
 
 - **Campground:** your home base, with the parked car (it does not drive), the tent and the campfire.
-- **Store:** a small roadside shop for photos and camp items.
-- **Cave:** where Squatchie maybe lives, a secret to discover. *(Proposed: it comes in an update, with the deep forest.)*
+- **Store:** a small roadside shop. *(Proposed: sell photos, buy camp upgrades and hear strange stories.)*
+- **Cave:** maybe Squatchie's home, which you have to find out. *(Proposed: it comes in a later update.)*
 
 **No failing.** You can't lose, die or do it wrong. Looking after yourself gives you nice extras, and skipping it costs nothing. *(The bonuses are proposed.)*
 
 - **A good meal** gives extra energy for the day.
 - **A warm fire** makes the night longer and nicer.
-- **A missed glimpse** is fine. You keep your clues and get another chance.
+- **Clues never disappear,** and a missed glimpse comes around again.
 
 **Taking a photo** *(proposed)*:
 
@@ -75,17 +72,14 @@ World, looks and controls. When we have to choose where to spend time, these com
 
 ### Phase 1: MVP *(proposed)*
 
-The first version is small: set up camp with one tree, one meal and a fire, find three clues, work out where and when to wait, photograph one glimpse, and buy one camp upgrade.
-
-The glimpse comes third, because it is the big moment of the game and we should find out early if it feels exciting.
+Only build walking, a small map, one tent, one tree to chop, one meal, a campfire, three clues, one glimpse to photograph, and a simple store with one camp upgrade.
 
 - [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
 - [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
-- [ ] **Chapter 3: The glimpse.** Squatchie appears for a few seconds at night, and you try to photograph him before he is gone.
-- [ ] **Chapter 4: Camp life.** Put up the tent, chop a tree, find food, light the campfire and cook a meal. A good meal and a warm fire give bonuses.
-- [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait. Only then does the glimpse happen.
-- [ ] **Chapter 6: Store.** Sell your photo and buy one camp upgrade that you can see at your camp.
-- [ ] **Chapter 7: Day after day.** Sleep, wake up to a morning surprise, and save the game.
+- [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
+- [ ] **Chapter 4: Clues and notebook.** Find three clues that together tell you where and when to wait.
+- [ ] **Chapter 5: The glimpse.** Wait in the right place, spot Squatchie, and take the photo before he is gone.
+- [ ] **Chapter 6: Store, sleeping and saving.** Sell the photo, buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game.
 
 **The MVP is done when** you can play on a phone from setting up camp, through the three clues, to a photo of Squatchie and the camp upgrade, and your progress is saved.
 
@@ -114,7 +108,7 @@ The glimpse comes third, because it is the big moment of the game and we should 
 - Flat colors, chunky trees, long shadows.
 - Base colors: dark wet greens, red-brown bark, pale grey mist.
 - Accents: deep barn red, faded forest green, bright mustard yellow.
-- Warm golden light glowing from the tent, the campfire and the store.
+- Warm golden light glowing from the tent and campfire.
 - Firewatch is inspiration for color and mood only. We never copy it.
 - Animal Crossing and Tomodachi are inspiration for the relaxed, no-failing feel only. We never copy them.
 
@@ -124,7 +118,7 @@ The glimpse comes third, because it is the big moment of the game and we should 
 
 **Proposed for the new game:**
 
-- **Action:** a big button on the right that changes with what is near you: chop, pick up, cook, light fire, talk or enter.
+- **Action:** one big button that changes with what is near you: chop, pick up, cook or talk.
 - **Camera:** a smaller button on the right. Tap it to raise or lower the camera. While it is up, the joystick moves the frame and the big button takes the photo.
 
 ### What other games do
@@ -152,17 +146,18 @@ These are Claude's suggestions. **None of them is decided yet.**
 | Question | Suggestion |
 | --- | --- |
 | Core loop | The six steps in "How the game works" |
-| Clues | A notebook where clues combine into where, when and with what bait to wait |
-| Ending | None. You can always keep camping and finding new clues. |
+| Store | Sell photos, buy camp upgrades and hear strange stories |
+| Clues | A notebook where the clues combine into where and when to wait |
+| Ending | None. We keep adding new mysteries, places and things to do. |
 | First version | The small MVP and the chapter order above |
 | Buttons | One changing action button, plus a camera button |
-| Hunting | Daampie's idea, still being discussed. Suggestion: "hunt" animals with the camera, because shooting them would clash with the cozy mood. |
+| Hunting | Photograph other animals instead of hunting them, to fit the cozy mood |
 
 ## Decisions
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-31 | New concept: a cozy survival game with Bigfoot in it. This replaces playing as a snack-stealing Sasquatch, which was too close to Sneaky Sasquatch. |
+| 2026-12-31 | New concept: a cozy camping survival game with a Bigfoot mystery. This replaces playing as a snack-stealing Sasquatch, which was too close to Sneaky Sasquatch. |
 | 2026-12-31 | A game we can keep adding to, with a map that grows through updates |
 | 2026-12-31 | Mood: cozy and funny, with only very slightly spooky nights |
 | 2026-12-31 | No failing. Food and warmth give bonuses, never penalties. |
@@ -175,23 +170,15 @@ These are Claude's suggestions. **None of them is decided yet.**
 | 2026-12-31 | The forest is called Gifford Pinecone Forest |
 | 2026-12-31 | Test phone: Google Pixel 10a |
 
-## Updates (after the first version)
+## Later (not in the MVP)
 
-**The map grows** *(order proposed)*. The first version has the camp in the middle, a small forest around it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later.
+The first version has the camp in the middle, a small forest around it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later. *(The order below is proposed.)*
 
-1. **Lake,** with fishing as the first extra activity
+1. **Lake** with fishing
 2. **Lookout tower,** a Daampie favorite, with a look clearly different from Firewatch's tower
-3. **Deep forest,** with the secret cave
-
-**Other ideas:**
-
-- Camp items: string lights, a camp chair, a hammock, a better grill
-- Recipes and food: marshmallows, pancakes, fish dishes
-- New glimpses and mysteries, each with its own clues
-- Photo album
-- Seasons: autumn leaves, snow, a holiday camp
-- Visitors: a raccoon, a park ranger, a lost tourist
-- Weather
+3. **Deep forest** with the secret cave
+4. **Photographing other animals**
+5. **More of everything:** mysteries, camp items, recipes, weather, seasons and visitors
 
 ## Folder layout
 
