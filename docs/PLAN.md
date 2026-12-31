@@ -23,7 +23,7 @@ You are Squatchie, a Sasquatch with enormous feet and a bottomless appetite. Sne
 - [x] First version of this plan
 - [ ] Daampie approves the plan and the open questions are answered
 - [ ] Empty Godot 4.8 project in `godot/`, set up for phones
-- [ ] First test build opens on a real Android phone
+- [ ] First test build opens on the Pixel 10a
 
 ### Phase 1: MVP
 
@@ -43,7 +43,7 @@ The order below is a proposal. It moves danger up from last place to fourth, bec
 - [ ] Final colors, light, mist and long shadows
 - [ ] Sound and music
 - [ ] Title screen, pause, and a short how-to-play
-- [ ] Runs smoothly on the test phone
+- [ ] Runs smoothly on the Pixel 10a
 - [ ] Fixes from playtesting
 
 ### Phase 3: Google Play
@@ -78,9 +78,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 | Question | Suggestion |
 | --- | --- |
 | Controls: details | Landscape. The joystick appears where the left thumb lands: a small push sneaks, a full push runs. A big right button is for Grab and Enter. A smaller Hide button lights up near a bush. |
-| Blur Meter | Moving keeps you blurry. Standing in a flashlight beam makes the photo sharper. Bushes hide you completely, but running makes noise. |
-| Forest name | Gifford Pinecone Forest, a wink at Washington's real Gifford Pinchot National Forest |
-| Test phone | Which Android phone does Daampie have to try builds on? |
+| Blur Meter | "Camera focus": when a flashlight finds you, a camera frame appears around Squatchie and slowly comes into focus. Running, breaking the line of sight or diving into a bush makes it blurry again, but running makes noise that can attract the camper. Fully sharp means one photo taken. |
 | Sunrise | It is in the core loop but not in the MVP list. Suggestion: leave the time limit for later. |
 | Chapter order | Danger fourth, before reward and cave |
 | Standing out | [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) (Apple Arcade, not on Android) is also about a Sasquatch who steals food from campers, hides from rangers and wears disguises. Suggestion: make staying blurry in photos the heart of the game, and keep our name, art and story clearly different. |
@@ -93,9 +91,12 @@ These are Claude's suggestions. **None of them is decided yet.**
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
 | 2026-12-31 | Controls: a virtual joystick for walking, plus separate buttons for certain actions. The details are still open. |
 | 2026-12-31 | The MVP has one campground, one camper and one cave upgrade |
+| 2026-12-31 | The forest is called Gifford Pinecone Forest |
+| 2026-12-31 | Test phone: Google Pixel 10a |
 
 ## Later (not in the MVP)
 
+- Idea: wiggle the joystick at the flash to ruin a photo, perhaps as an upgrade
 - Notabear Ranger Station: rangers, trail cameras, guard dog, confiscated snacks
 - Disguises
 - Fame
