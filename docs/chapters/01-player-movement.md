@@ -1,5 +1,7 @@
 # Chapter 1: Player movement
 
+**Status:** done. Daampie tried it on the Pixel 10a on 2026-12-31.
+
 **Goal:** the vacation guy walks around a plain test area, and it feels good on a phone.
 
 **Branch:** `claude/project-thread-ihdxya`
@@ -12,8 +14,8 @@
 - [x] Joystick that appears where the left thumb lands
 - [x] Small push walks slowly, full push runs
 - [x] Automatic check of the controls
-- [ ] Daampie tries it on the Pixel 10a
-- [ ] Speeds, camera and joystick adjusted to what Daampie thinks
+- [x] Daampie tries it on the Pixel 10a
+- [x] Daampie approves the speeds, camera and joystick, with no changes needed
 
 ## How it works
 
@@ -23,9 +25,9 @@
 - He stops when you let go or leave the app.
 - On a computer, the mouse works as the thumb.
 
-## Numbers to tune
+## Approved numbers
 
-These are Claude's starting values. Click the node in Godot to change them.
+Daampie likes how these feel, so ask before changing them. Click the node in Godot to change them.
 
 | What | Now | Where |
 | --- | --- | --- |
@@ -34,7 +36,7 @@ These are Claude's starting values. Click the node in Godot to change them.
 | Walks until / runs from | 55% / 90% of a full push | `scenes/player.tscn`, Player |
 | Turning speed | 12 | `scenes/player.tscn`, Player |
 | Joystick size | 110 (about 10 mm on the Pixel 10a) | `scenes/main.tscn`, UI/Joystick |
-| Camera height and distance | the camera's place in the scene | `scenes/main.tscn`, Camera |
+| Camera height and distance | 8.4 meters up, 7.6 meters back, tilted 45 degrees | `scenes/main.tscn`, Camera |
 | How tightly the camera follows | 7 | `scenes/main.tscn`, Camera |
 
 ## Not in this chapter

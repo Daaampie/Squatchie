@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the walking build on the Pixel 10a (chapter 1).
+**Next task:** Chapter 2, world and map: a sketch of the map, once Daampie says to start.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -75,7 +75,7 @@ World, looks and controls. When we have to choose where to spend time, these com
 
 Only build walking, a small map, one tent, one tree to chop, one meal, a campfire, three clues, one glimpse to photograph, and a simple store with one camp upgrade.
 
-- [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera. Built, waiting for Daampie to try it: [chapter file](chapters/01-player-movement.md).
+- [x] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera. Details: [chapter file](chapters/01-player-movement.md).
 - [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
 - [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
 - [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)*
@@ -177,6 +177,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2026-12-31 | You sell photos at the store |
 | 2026-12-31 | Two buttons on the right: one for actions, one for the camera |
 | 2026-12-31 | You photograph other animals instead of hunting them (later) |
+| 2026-12-31 | Walking 1.8 and running 5 meters per second, the camera distance and the joystick size stay as they are. Daampie tried them on the Pixel 10a and likes all three. |
 | 2026-12-31 | No ending. We keep adding new mysteries, places and things to do. |
 | 2026-12-31 | The core loop and the small first version, as described above |
 
