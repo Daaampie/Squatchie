@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bridge_rail.glb" id="Model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(11.4, 2, 0.4)
+
+[node name="BridgeRail" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shape")

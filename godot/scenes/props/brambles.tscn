@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/brambles.glb" id="Model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(7.4, 3, 1.8)
+
+[node name="Brambles" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape")

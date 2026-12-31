@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/coffee_shop.glb" id="Model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(5.8, 4, 4.0)
+
+[node name="CoffeeShop" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, 0)
+shape = SubResource("Shape")

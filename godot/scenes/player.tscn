@@ -5,26 +5,32 @@
 [sub_resource type="StandardMaterial3D" id="Shirt"]
 albedo_color = Color(0.55, 0.16, 0.13, 1)
 roughness = 1.0
+specular_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Pants"]
 albedo_color = Color(0.2, 0.25, 0.33, 1)
 roughness = 1.0
+specular_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Boots"]
 albedo_color = Color(0.24, 0.15, 0.1, 1)
 roughness = 1.0
+specular_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Skin"]
 albedo_color = Color(0.87, 0.65, 0.5, 1)
 roughness = 1.0
+specular_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Beanie"]
 albedo_color = Color(0.88, 0.66, 0.18, 1)
 roughness = 1.0
+specular_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Pack"]
 albedo_color = Color(0.38, 0.45, 0.3, 1)
 roughness = 1.0
+specular_mode = 2
 
 [sub_resource type="BoxMesh" id="Torso"]
 material = SubResource("Shirt")
