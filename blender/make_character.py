@@ -324,34 +324,34 @@ def idle(t):
 
 
 def walk(t):
-    """A cheerful waddle: he sways from foot to foot."""
+    """A relaxed, steady stroll: his body stays upright and his arms swing along."""
     on = 0.28  # The moment he stands on his left leg.
     side = wave(t, 1, on)
-    pose = {"move": Vector((0.035 * side, -0.045 + 0.02 * wave(t, 2, on), 0)), "Hips": turned(2, 9 * wave(t, 1, 0.5), -4.5 * side)}
-    pose["Chest"] = turned(2 + 1.5 * wave(t, 2, 0.1), -17 * wave(t, 1, 0.5), 7 * side)
-    pose["Head"] = turned(-3 - 1.5 * wave(t, 2, 0.16), 8 * wave(t, 1, 0.5), 2.5 * side)
-    pose["Beard"] = turned(-4 + 6 * wave(t, 2, 0.14), 0, 5 * wave(t, 1, on + 0.12))
-    pose["Pack"] = turned(2 * wave(t, 2, 0.12), 0, -3.5 * wave(t, 1, on + 0.1))
+    pose = {"move": Vector((0.010 * side, -0.052 + 0.014 * wave(t, 2, on), 0)), "Hips": turned(2, 6 * wave(t, 1, 0.5), -0.8 * side)}
+    pose["Chest"] = turned(2 + 1.0 * wave(t, 2, 0.1), -11 * wave(t, 1, 0.5), 0.8 * side)
+    pose["Head"] = turned(-3 - 1.0 * wave(t, 2, 0.16), 5 * wave(t, 1, 0.5))
+    pose["Beard"] = turned(-3 + 4 * wave(t, 2, 0.14), 0, 1.5 * wave(t, 1, on + 0.12))
+    pose["Pack"] = turned(1.5 * wave(t, 2, 0.12), 0, -0.8 * wave(t, 1, on + 0.1))
     for name, away in (("L", 0.5), ("R", 0.0)):
         w = wave(t, 1, away)
-        arm(pose, name, 4 + 30 * w, 9, 30 + 14 * wave(t, 1, away + 0.06), 10)
-    legs(pose, stride(t, 0.56, 0.245, 0.075, -16, 34, 0.155))
+        arm(pose, name, 3 + 28 * w, 4, 22 + 10 * wave(t, 1, away + 0.06), 8)
+    legs(pose, stride(t, 0.56, 0.262, 0.07, -16, 34, 0.135))
     return pose
 
 
 def run(t):
-    """An eager jog, elbows high, with a small hop between the steps."""
+    """An easy jog, leaning forward, with a small hop between the steps."""
     on = 0.17
     side = wave(t, 1, on)
-    pose = {"move": Vector((0.022 * side, -0.03 - 0.045 * wave(t, 2, on), 0)), "Hips": turned(7, 13 * wave(t, 1, 0.5), -4 * side)}
-    pose["Chest"] = turned(7 + 2.5 * wave(t, 2, on + 0.04), -27 * wave(t, 1, 0.5), 5.5 * side)
-    pose["Head"] = turned(-11 - 2.5 * wave(t, 2, on + 0.1), 14 * wave(t, 1, 0.5), 2 * side)
-    pose["Beard"] = turned(-9 + 8 * wave(t, 2, on + 0.12), 0, 6 * wave(t, 1, on + 0.12))
-    pose["Pack"] = turned(-1 + 3 * wave(t, 2, on + 0.12), 0, -4 * wave(t, 1, on + 0.1))
+    pose = {"move": Vector((0.008 * side, -0.03 - 0.036 * wave(t, 2, on), 0)), "Hips": turned(7, 9 * wave(t, 1, 0.5), -0.8 * side)}
+    pose["Chest"] = turned(7 + 2 * wave(t, 2, on + 0.04), -18 * wave(t, 1, 0.5), 0.8 * side)
+    pose["Head"] = turned(-11 - 2 * wave(t, 2, on + 0.1), 9 * wave(t, 1, 0.5))
+    pose["Beard"] = turned(-9 + 8 * wave(t, 2, on + 0.12), 0, 2 * wave(t, 1, on + 0.12))
+    pose["Pack"] = turned(-1 + 3 * wave(t, 2, on + 0.12), 0, -1 * wave(t, 1, on + 0.1))
     for name, away in (("L", 0.5), ("R", 0.0)):
         w = wave(t, 1, away)
-        arm(pose, name, -2 + 46 * w, 13, 84 + 14 * w, 8)
-    legs(pose, stride(t, 0.34, 0.33, 0.17, -10, 48, 0.13))
+        arm(pose, name, -2 + 42 * w, 8, 80 + 12 * w, 8)
+    legs(pose, stride(t, 0.34, 0.33, 0.17, -10, 48, 0.12))
     return pose
 
 

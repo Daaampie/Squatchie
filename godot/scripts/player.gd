@@ -15,7 +15,7 @@ extends CharacterBody3D
 @export var turn_speed := 12.0
 
 ## Steps per second are twice this, chosen so that his feet don't slide.
-const WALK_STRIDES := 2.0
+const WALK_STRIDES := 1.9
 const RUN_STRIDES := 2.5
 
 @onready var _body: Node3D = $Body
