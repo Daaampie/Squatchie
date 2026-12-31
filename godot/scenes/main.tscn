@@ -8,6 +8,12 @@
 
 [ext_resource type="Script" path="res://scripts/joystick.gd" id="Joystick"]
 
+[ext_resource type="Script" path="res://scripts/daylight.gd" id="Daylight"]
+
+[ext_resource type="Script" path="res://scripts/action_button.gd" id="ActionButton"]
+
+[ext_resource type="Script" path="res://scripts/wood_counter.gd" id="WoodCounter"]
+
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
 background_color = Color(0.56, 0.68, 0.68, 1)
@@ -38,11 +44,28 @@ shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_max_distance = 32.0
 
+[node name="Moon" type="DirectionalLight3D" parent="."]
+visible = false
+rotation_degrees = Vector3(-52, 38, 0)
+light_color = Color(0.55, 0.7, 1, 1)
+light_energy = 0.0
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 32.0
+
 [node name="RiverBend" parent="." instance=ExtResource("RiverBend")]
 
 [node name="Player" parent="." node_paths=PackedStringArray("joystick") instance=ExtResource("Player")]
 position = Vector3(14.2, 0, 58.4)
 joystick = NodePath("../UI/Joystick")
+
+[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "world", "mist", "fade")]
+script = ExtResource("Daylight")
+sun = NodePath("../Sun")
+moon = NodePath("../Moon")
+world = NodePath("../WorldEnvironment")
+mist = [NodePath("../RiverBend/Mist1"), NodePath("../RiverBend/Mist2")]
+fade = NodePath("../UI/Fade")
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 physics_interpolation_mode = 2
@@ -63,3 +86,46 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("Joystick")
+
+[node name="ActionButton" type="Control" parent="UI" node_paths=PackedStringArray("guy")]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -268.0
+offset_top = -278.0
+offset_right = -100.0
+offset_bottom = -110.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("ActionButton")
+guy = NodePath("../../Player")
+
+[node name="WoodCounter" type="Control" parent="UI" node_paths=PackedStringArray("guy")]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -184.0
+offset_top = 36.0
+offset_right = -68.0
+offset_bottom = 92.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("WoodCounter")
+guy = NodePath("../../Player")
+
+[node name="Fade" type="ColorRect" parent="UI"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.08, 1)

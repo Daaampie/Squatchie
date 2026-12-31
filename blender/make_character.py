@@ -1,4 +1,4 @@
-"""Makes the vacation guy: his model, his bones and his idle, walk and run.
+"""Makes the vacation guy: his model, his bones and how he moves.
 
 Run from the repo root:
     blender --background --factory-startup --python blender/make_character.py
@@ -17,7 +17,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_models import HERE, OUT, Model
+from make_models import BARK, BARN_RED, HERE, METAL, OUT, WOOD, WOOD_CUT, Model
 
 SKIN, BLUSH, EYE = "#e8ae88", "#dd8a6c", "#2a211f"
 GINGER, GINGER_DARK, GINGER_LIGHT = "#bb5f30", "#9f4d27", "#cd7a42"
@@ -222,6 +222,28 @@ def backpack(m):
     m.pole((0.26, 0.80, z - 0.01), (0.26, 0.90, z - 0.01), 0.045, 0.05, TIN, n=7)
 
 
+GRIP = Vector((-0.50, 0.63, 0.082))  # In the middle of his right fist.
+
+
+def axe(m):
+    """In his right hand, with the handle up and the blade forward. Godot only
+    shows it while he chops."""
+    m.bones = "Hand.R"
+    at = lambda y, z=0.0: GRIP + Vector((0, y, z))
+    m.pole(at(-0.24), at(0.56), 0.024, 0.027, WOOD, n=6)
+    m.box(at(0.47, 0.0), (0.075, 0.13, 0.12), BARN_RED)
+    m.box(at(0.47, 0.11), (0.05, 0.16, 0.12), METAL)
+    m.box(at(0.47, 0.185), (0.022, 0.22, 0.05), "#d5dcd8")
+
+
+def carried(m, i):
+    """Three logs on top of his backpack. Godot shows as many as he has."""
+    m.bones = "Pack"
+    x, y = ((0, 1.455), (0, 1.455), (0, 1.60))[i]
+    z = (-0.45, -0.27, -0.36)[i]
+    m.pole((x - 0.36, y, z), (x + 0.36, y, z), 0.09, 0.085, BARK, n=7, end=WOOD_CUT, vary=0.09)
+
+
 # --- Moving ---------------------------------------------------------------
 
 def turned(x=0.0, y=0.0, z=0.0):
@@ -355,9 +377,68 @@ def run(t):
     return pose
 
 
+def key(t, *points):
+    """Goes smoothly from one (time, value) to the next."""
+    for (t0, a), (t1, b) in zip(points, points[1:]):
+        if t <= t1:
+            return a + (b - a) * smooth(max((t - t0) / (t1 - t0), 0))
+    return points[-1][1]
+
+
+def hold(pose, handle, edge, at):
+    """Both hands on the axe: `handle` is where its top points, `edge` where it cuts
+    and `at` where his right fist is, all compared to his chest."""
+    up = handle.normalized()
+    ahead = (edge - up * edge.dot(up)).normalized()
+    turn = Matrix((up.cross(ahead), up, ahead)).transposed().to_quaternion()
+    fist = mirror(WRIST, -1) - GRIP
+    second = limb(pose, "R", ("Arm", "Forearm"), [mirror(p, -1) for p in (SHOULDER, ELBOW, WRIST)], at + turn @ fist, Vector((-1, -0.7, -0.2)))
+    pose["Hand.R"] = second.inverted() @ turn
+    second = limb(pose, "L", ("Arm", "Forearm"), [SHOULDER, ELBOW, WRIST], at - up * 0.13 + turn @ Vector((0.03, fist.y, fist.z)), Vector((1, -0.8, 0)))
+    pose["Hand.L"] = second.inverted() @ turn
+
+
+def chop(t):
+    """One swing: back over his right shoulder, then low into the trunk."""
+    back = key(t, (0, 0), (0.36, 1), (0.42, 1), (0.54, 0))  # 1 is as far back as he goes.
+    through = key(t, (0.44, 0), (0.54, 1), (0.70, 0.85), (1, 0))  # 1 is in the wood.
+    pose = {"move": Vector((0.02 * through - 0.02 * back, -0.05 - 0.05 * through, 0.05 * through - 0.03 * back)),
+            "Hips": turned(3 + 7 * through, -10 * back + 9 * through)}
+    pose["Chest"] = turned(2 - 7 * back + 13 * through, -30 * back + 20 * through)
+    pose["Head"] = turned(-1 + 3 * back - 9 * through, 34 * back - 24 * through)
+    pose["Beard"] = turned(-3 - 5 * back + 10 * key(t, (0.5, 0), (0.60, 1), (0.72, -0.3), (0.9, 0)))
+    pose["Pack"] = turned(4 * key(t, (0.5, 0), (0.60, 1), (0.74, -0.4), (0.9, 0)))
+    ready = 1 - back - through
+    mix = lambda a, b, c: Vector(a) * ready + Vector(b) * back + Vector(c) * through
+    hold(pose, mix((-0.1, 0.85, 0.5), (-0.45, 0.8, -0.4), (0.35, -0.28, 0.9)), mix((0.3, -0.3, 1), (0.2, 0.5, 0.9), (0.95, -0.35, -0.3)),
+         mix((-0.12, 0.98, 0.42), (-0.30, 1.22, 0.26), (-0.05, 0.95, 0.46)))
+    legs(pose, {"L": (Vector((0.18, 0.14, 0.12)), 0), "R": (Vector((-0.19, 0.14, -0.10)), 0)})
+    return pose
+
+
+def tend(t):
+    """He squats down, is busy with both hands close to the ground, and gets up."""
+    low = key(t, (0, 0), (0.24, 1), (0.78, 1), (1, 0))
+    busy = low * math.sin(math.tau * 5 * t)
+    pose = {"move": Vector((0, -0.03 - 0.22 * low, -0.06 * low)), "Hips": turned(2 + 20 * low)}
+    pose["Chest"] = turned(20 * low + 1.5 * busy)
+    pose["Head"] = turned(-14 * low, 3 * busy)
+    pose["Beard"] = turned(-16 * low + 3 * busy)
+    pose["Pack"] = turned(-3 * low)
+    for side, s in (("L", 1), ("R", -1)):
+        rest = Vector((s * 0.40, 0.70, 0.10))
+        reach = Vector((s * 0.15, 0.84, 0.50 + s * 0.05 * busy))
+        second = limb(pose, side, ("Arm", "Forearm"), [mirror(p, s) for p in (SHOULDER, ELBOW, WRIST)], rest.lerp(reach, low), Vector((s, -0.6, -0.4)))
+        pose[f"Hand.{side}"] = turned(-10)
+    legs(pose, {"L": (Vector((0.19, 0.14, 0.06)), 0), "R": (Vector((-0.19, 0.14 + 0.045 * low, -0.10)), 24 * low)})
+    return pose
+
+
 # Name, seconds and function. One round of the walk and run is two steps and
 # lasts one second here. Godot plays them faster, to match his speed.
 MOVES = [("idle", 6.0, idle), ("walk", 1.0, walk), ("run", 1.0, run)]
+# These play once.
+ACTIONS = [("chop", 0.9, chop), ("tend", 1.8, tend)]
 FPS = 30
 
 
@@ -382,14 +463,14 @@ def make_bones():
     return rig
 
 
-def animate(rig, name, seconds, move):
-    action = bpy.data.actions.new(name + "-loop")  # Godot repeats names with -loop.
+def animate(rig, name, seconds, move, again=True):
+    action = bpy.data.actions.new(name + "-loop" if again else name)  # Godot repeats names with -loop.
     action.use_fake_user = True
     rig.animation_data_create().action = action
     frames = round(seconds * FPS)
     last = {}
     for f in range(frames + 1):
-        pose = move(f / frames % 1.0)
+        pose = move(f / frames % 1.0 if again else f / frames)
         for bone in rig.pose.bones:
             bone.rotation_mode = "QUATERNION"
             q = pose.get(bone.name, Quaternion())
@@ -413,20 +494,30 @@ def main():
     for piece in (body, limbs, head, backpack):
         piece(m)
     rig = make_bones()
-    weights = m.weights
-    guy = m.save(export=False)
-    for name in BONES:
-        guy.vertex_groups.new(name=name)
-    for i, shares in enumerate(weights):
-        for bone, share in shares.items():
-            if share > 0:
-                guy.vertex_groups[bone].add([i], share, "REPLACE")
-    guy.parent = rig
-    guy.modifiers.new("Bones", "ARMATURE").object = rig
+    figures = [m, Figure("axe", 22)] + [Figure(f"log_{i + 1}", 23 + i) for i in range(3)]
+    axe(figures[1])
+    for i in range(3):
+        carried(figures[2 + i], i)
+    parts = []
+    for figure in figures:
+        weights = figure.weights
+        obj = figure.save(export=False)
+        for name in BONES:
+            obj.vertex_groups.new(name=name)
+        for i, shares in enumerate(weights):
+            for bone, share in shares.items():
+                if share > 0:
+                    obj.vertex_groups[bone].add([i], share, "REPLACE")
+        obj.parent = rig
+        obj.modifiers.new("Bones", "ARMATURE").object = rig
+        parts.append(obj)
     for name, seconds, move in MOVES:
         animate(rig, name, seconds, move)
+    for name, seconds, move in ACTIONS:
+        animate(rig, name, seconds, move, again=False)
     bpy.ops.object.select_all(action="DESELECT")
-    guy.select_set(True)
+    for obj in parts:
+        obj.select_set(True)
     rig.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "vacation_guy.glb"), use_selection=True, export_yup=True,
                               export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True)

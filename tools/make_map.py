@@ -271,7 +271,7 @@ PROPS = {
     "bush_a": None, "bush_berry": None, "fern": None, "mushrooms": None,
     "old_log": ("box", (3.0, 1, 0.6), 0.5), "rock_pile": ("cylinder", (0.8, 1.2), 0.6), "mushrooms_tan": None, "flowers": None, "reeds": None,
     "tent": ("box", (3.0, 2.4, 2.9), 1.2), "car": ("box", (3.7, 1.8, 1.7), 0.9), "log_bench": ("box", (1.9, 0.8, 0.5), 0.4),
-    "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
+    "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "wood_rack": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
     "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
     "sock_line": None, "fire_pit": ("cylinder", (0.9, 1), 0.5),
     "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": ("box", (5.8, 4, 4.0), 2), "soon_sign": ("box", (1.8, 1.6, 0.3), 0.8),
@@ -280,10 +280,15 @@ PROPS = {
     "rockslide": ("box", (8.0, 4, 2.6), 2), "fallen_tree": ("box", (9.0, 3, 1.6), 1.5), "brambles": ("box", (7.4, 3, 1.8), 1.5),
 }
 
+# Props where he can do something: the script for it, and how close he has to be.
+SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1)}
+
 
 def write_props():
     for name, shape in PROPS.items():
         lines = ["[gd_scene format=3]\n", f'[ext_resource type="PackedScene" path="res://assets/models/{name}.glb" id="Model"]\n']
+        if name in SPOTS:
+            lines.append(f'[ext_resource type="Script" path="res://scripts/{SPOTS[name][0]}.gd" id="Spot"]\n')
         root = "Node3D"
         if shape:
             root = "StaticBody3D"
@@ -297,6 +302,8 @@ def write_props():
         lines.append('[node name="Model" parent="." instance=ExtResource("Model")]\n')
         if shape:
             lines.append(f'[node name="Collision" type="CollisionShape3D" parent="."]\nposition = Vector3(0, {shape[2]}, 0)\nshape = SubResource("Shape")\n')
+        if name in SPOTS:
+            lines.append(f'[node name="Spot" type="Node3D" parent="."]\nscript = ExtResource("Spot")\nreach = {SPOTS[name][1]}\n')
         with open(os.path.join(GODOT, "scenes/props", name + ".tscn"), "w") as f:
             f.write("\n".join(lines))
 

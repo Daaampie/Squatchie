@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/flames.glb" id="Flames"]
 [ext_resource type="Script" path="res://scripts/firelight.gd" id="Firelight"]
+[ext_resource type="PackedScene" path="res://assets/models/fire_logs.glb" id="FireLogs"]
+[ext_resource type="Script" path="res://scripts/campfire.gd" id="Campfire"]
 
 [sub_resource type="Gradient" id="HaloColors"]
 colors = PackedColorArray(1, 0.62, 0.22, 0.5, 1, 0.45, 0.12, 0)
@@ -70,6 +72,10 @@ material = SubResource("SmokeMat")
 size = Vector2(1.5, 1.5)
 
 [node name="Campfire" type="Node3D"]
+script = ExtResource("Campfire")
+reach = 2.4
+
+[node name="FireLogs" parent="." instance=ExtResource("FireLogs")]
 
 [node name="Flames" parent="." instance=ExtResource("Flames")]
 position = Vector3(0, 0.08, 0)
@@ -82,6 +88,7 @@ omni_range = 8.5
 omni_attenuation = 1.2
 script = ExtResource("Firelight")
 flicker = 0.16
+night_reach = 1.35
 
 [node name="Halo" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.6, 0)

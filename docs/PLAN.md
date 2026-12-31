@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Chapter 3, camp life.
+**Next task:** Daampie tries the first part of chapter 3 (chopping, the campfire, and the evening and night).
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -78,7 +78,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [x] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera. Details: [chapter file](chapters/01-player-movement.md).
 - [x] **Chapter 2: World and map.** Map sketch first (approved), with the camp in the bottom left corner, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player. Details: [chapter file](chapters/02-world-and-map.md).
 - [x] **Main character.** The Cheerful Woodsman replaces the blocky placeholder, and he stands, walks and runs. `blender/make_character.py` makes him.
-- [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
+- [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses. Details: [chapter file](chapters/03-camp-life.md).
 - [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)*
 - [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait.
 - [ ] **Chapter 6: The glimpse.** Wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store.
@@ -154,6 +154,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 
 | Question | Claude's suggestion |
 | --- | --- |
+| How does time move? | There is no clock. Lighting the campfire starts the evening, and at the fire you can wait for the morning |
+| What are the bonuses for food and fire? | To be picked in the next step of chapter 3 |
 | What does the store buy before there are photos? | Simple things you gather, such as berries or firewood |
 | Where do sleeping and saving go? | In the store chapter |
 | When does the coffee shop come? | First a coffee corner inside the camp store, and a separate coffee shop later |

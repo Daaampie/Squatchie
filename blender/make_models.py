@@ -12,8 +12,8 @@ import math
 import os
 import random
 
+import bpy  # First, or Python can't find bmesh.
 import bmesh
-import bpy
 from mathutils import Euler, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -468,10 +468,54 @@ def fire_pit(name):
         s = m.rnd.uniform(0.16, 0.23)
         m.lump((math.cos(t) * 0.78, s * 0.45, math.sin(t) * 0.78), (s * 1.15, s, s), ROCK, 0.16, flat=-0.02, vary=0.12)
     m.pole((0, -0.02, 0), (0, 0.03, 0), 0.7, 0.66, "#2b2523", n=11)
+    # Ash and a few burnt ends from an earlier fire.
+    m.lump((0.05, 0.02, 0.02), (0.42, 0.045, 0.38), "#5d5852", 0.2, flat=0.0)
+    for a, b in (((-0.4, 0.06, 0.16), (-0.08, 0.09, 0.3)), ((0.2, 0.06, -0.3), (0.46, 0.08, -0.1))):
+        m.pole(a, b, 0.045, 0.03, "#1f1a19", n=5)
+    return m
+
+
+def fire_logs(name):
+    """The wood in a burning fire, on glowing coals."""
+    m = Model(name, 13)
     for i in range(5):
         t = math.tau * i / 5 + 0.2
         m.pole((math.cos(t) * 0.55, 0.07, math.sin(t) * 0.55), (math.cos(t + 2.8) * 0.12, 0.42, math.sin(t + 2.8) * 0.12), 0.085, 0.07, BARK_DARK, n=6, end="#8a4a28")
     m.lump((0, 0.06, 0), (0.34, 0.07, 0.34), "#ff7a2a", 0.2, mat="Glow")
+    return m
+
+
+def firewood(name):
+    """One log. It lies along z, like the logs in the wood pile."""
+    m = Model(name, 44)
+    m.pole((0, 0, -0.5), (0, 0, 0.5), 0.16, 0.155, BARK, n=7, end=WOOD_CUT, vary=0.09)
+    return m
+
+
+def wood_rack(name):
+    """The empty place where he stacks his firewood."""
+    m = Model(name, 45)
+    for x in (-0.95, 0.95):
+        m.pole((x, 0, 0.3), (x, 0.8, 0.3), 0.05, 0.045, WOOD_DARK, n=5)
+        m.pole((x, 0, -0.3), (x, 0.74, -0.3), 0.05, 0.045, WOOD_DARK, n=5)
+    for z in (-0.3, 0.3):
+        m.pole((-1.02, 0.04, z), (1.02, 0.04, z), 0.05, 0.05, WOOD, n=6, end=WOOD_CUT)
+    # Bits of bark that stayed behind.
+    for x, z, t in ((-0.3, 0.05, 20), (0.35, -0.1, -35), (0.1, 0.62, 70)):
+        m.box((x, 0.015, z), (0.2, 0.03, 0.07), BARK, turn=(t, 0, 0), vary=0.12)
+    return m
+
+
+def cut_stump(name):
+    """What stays behind of a small tree that he chopped, with chips around it."""
+    m = Model(name, 46)
+    m.pole((0, -0.05, 0), (0, 0.24, 0), 0.175, 0.15, BARK, n=7, end=WOOD_CUT, wobble=0.06)
+    for i in range(3):
+        t = math.tau * i / 3 + 0.5
+        m.pole((math.cos(t) * 0.08, 0.1, math.sin(t) * 0.08), (math.cos(t) * 0.36, -0.05, math.sin(t) * 0.36), 0.08, 0.03, BARK_DARK, n=4)
+    for i in range(7):
+        t, away = m.rnd.uniform(0, math.tau), m.rnd.uniform(0.3, 0.62)
+        m.box((math.cos(t) * away, 0.015, math.sin(t) * away), (0.11, 0.025, 0.06), WOOD_CUT, turn=(m.rnd.uniform(0, 180), 0, 0), vary=0.12)
     return m
 
 
@@ -1005,7 +1049,8 @@ if __name__ == "__main__":
         rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
         stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
         old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
-        tent("tent"), car("car"), fire_pit("fire_pit"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
+        tent("tent"), car("car"), fire_pit("fire_pit"), fire_logs("fire_logs"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
+        firewood("firewood"), wood_rack("wood_rack"), cut_stump("cut_stump"),
         chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
         sock_line("sock_line"), barrier("barrier"),
         store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),

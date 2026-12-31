@@ -29,6 +29,20 @@ sync = true
 
 [sub_resource type="AnimationNodeBlend2" id="Moving"]
 
+[sub_resource type="AnimationNodeAnimation" id="ChopPose"]
+animation = &"chop"
+
+[sub_resource type="AnimationNodeAnimation" id="TendPose"]
+animation = &"tend"
+
+[sub_resource type="AnimationNodeOneShot" id="Chop"]
+fadein_time = 0.1
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeOneShot" id="Tend"]
+fadein_time = 0.15
+fadeout_time = 0.2
+
 [sub_resource type="AnimationNodeBlendTree" id="Tree"]
 nodes/Idle/node = SubResource("Idle")
 nodes/Idle/position = Vector2(200, 40)
@@ -38,8 +52,16 @@ nodes/Strides/node = SubResource("Strides")
 nodes/Strides/position = Vector2(200, 200)
 nodes/Moving/node = SubResource("Moving")
 nodes/Moving/position = Vector2(440, 100)
-nodes/output/position = Vector2(680, 100)
-node_connections = [&"output", 0, &"Moving", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
+nodes/ChopPose/node = SubResource("ChopPose")
+nodes/ChopPose/position = Vector2(440, 260)
+nodes/Chop/node = SubResource("Chop")
+nodes/Chop/position = Vector2(680, 100)
+nodes/TendPose/node = SubResource("TendPose")
+nodes/TendPose/position = Vector2(680, 260)
+nodes/Tend/node = SubResource("Tend")
+nodes/Tend/position = Vector2(920, 100)
+nodes/output/position = Vector2(1160, 100)
+node_connections = [&"output", 0, &"Tend", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("Script")
