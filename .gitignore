@@ -1,0 +1,42 @@
+# --- Godot ---
+# Local cache. Godot rebuilds it when the project is opened.
+.godot/
+.import/
+.nomedia
+*.tmp
+~*.dll
+# Generated from the CSV translation files
+*.translation
+# KEEP in git: *.import and *.uid files, and export_presets.cfg
+
+# --- Android ---
+# Gradle build template, installed again from Godot when needed
+godot/android/
+# Exported games
+*.apk
+*.aab
+*.apk.idsig
+*.exe
+/builds/
+
+# --- Secrets: never commit these ---
+export_credentials.cfg
+*.keystore
+*.jks
+keystore.properties
+.env
+
+# --- Blender ---
+# Automatic backups (.blend1, .blend2, ...). The .blend files themselves stay.
+*.blend[0-9]
+*.blend[0-9][0-9]
+*.blend@
+# Blender simulation caches
+blendcache_*/
+
+# --- Computer and editor files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
