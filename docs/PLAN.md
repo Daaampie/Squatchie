@@ -130,7 +130,6 @@ These are Claude's suggestions. **None of them is decided yet.**
 
 | Question | Suggestion |
 | --- | --- |
-| Mood | Cozy and funny, with slightly spooky nights. No weapons. |
 | Ending | You become friends with Squatchie. The other option is one perfect photo. |
 | Store | The owner buys your blurry photos, and you spend the money on food, bait and a better camera. |
 | Buttons | One changing action button, plus a camera button |
@@ -142,6 +141,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 | Date | Decision |
 | --- | --- |
 | 2026-12-31 | New concept: you search for Bigfoot on vacation. This replaces the snack-stealing game, which was too close to Sneaky Sasquatch. |
+| 2026-12-31 | Mood: cozy and funny, with only very slightly spooky nights |
 | 2026-12-31 | Three places: campground, store and cave |
 | 2026-12-31 | The day runs from morning clues to a night photo, as described above |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
