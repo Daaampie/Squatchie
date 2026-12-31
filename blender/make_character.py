@@ -1,0 +1,437 @@
+"""Makes the vacation guy: his model, his bones and his idle, walk and run.
+
+Run from the repo root:
+    blender --background --factory-startup --python blender/make_character.py
+
+Same directions and paint as make_models.py: x is right on the screen, y is up and
+he looks along z, in meters. So his left hand is at +x.
+
+To add a movement later, such as chopping, write a function like `idle` that says
+where his hands and feet are at every moment, and add it to MOVES at the bottom.
+"""
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_models import HERE, OUT, Model
+
+SKIN, BLUSH, EYE = "#e8ae88", "#dd8a6c", "#2a211f"
+GINGER, GINGER_DARK, GINGER_LIGHT = "#bb5f30", "#9f4d27", "#cd7a42"
+RED, RED_DARK, CUFF = "#b03629", "#8a2a25", "#45201f"
+JEANS, JEANS_CUFF, BOOT, SOLE, SOCK = "#3f5876", "#6d86a3", "#7a4a2a", "#2c211c", "#d9c9a4"
+YELLOW, YELLOW_DARK, CREAM = "#e2ab3c", "#cf9428", "#f0e2bd"
+PACK, PACK_DARK, MAT, LEATHER = "#5c6f45", "#4a5b39", "#35706c", "#6b4327"
+TIN = "#c9d0cb"
+
+# Where the bones start and end, for his left side (+x).
+HIP, KNEE, ANKLE, BALL = Vector((0.135, 0.64, 0)), Vector((0.15, 0.39, 0.02)), Vector((0.165, 0.14, 0)), Vector((0.19, 0.03, 0.13))
+SHOULDER, ELBOW, WRIST, KNUCKLES = Vector((0.265, 1.15, 0)), Vector((0.42, 0.945, -0.01)), Vector((0.49, 0.72, 0.06)), Vector((0.51, 0.62, 0.085))
+BONES = {  # name: (parent, start, end)
+    "Hips": (None, (0, 0.64, 0), (0, 0.80, 0)),
+    "Chest": ("Hips", (0, 0.80, 0), (0, 1.24, 0)),
+    "Head": ("Chest", (0, 1.27, 0), (0, 1.75, 0)),
+    "Beard": ("Head", (0, 1.38, 0.15), (0, 1.08, 0.26)),
+    "Pack": ("Chest", (0, 1.22, -0.26), (0, 0.80, -0.36)),
+}
+
+
+def mirror(p, s):
+    return Vector((p[0] * s, p[1], p[2]))
+
+
+for _side, _s in (("L", 1), ("R", -1)):
+    for _name, _parent, _a, _b in (("Arm", "Chest", SHOULDER, ELBOW), ("Forearm", "Arm", ELBOW, WRIST), ("Hand", "Forearm", WRIST, KNUCKLES),
+                                   ("Thigh", "Hips", HIP, KNEE), ("Shin", "Thigh", KNEE, ANKLE), ("Foot", "Shin", ANKLE, BALL)):
+        BONES[f"{_name}.{_side}"] = (_parent if _parent in ("Chest", "Hips") else f"{_parent}.{_side}", mirror(_a, _s), mirror(_b, _s))
+
+
+class Figure(Model):
+    """A model that also remembers which bones each corner follows."""
+    bones = "Hips"  # A bone, or a function of the corner that gives {bone: share}.
+
+    def __init__(self, name, seed):
+        super().__init__(name, seed)
+        self.weights = []
+
+    def part(self, points, faces, color, **kw):
+        super().part(points, faces, color, **kw)
+        for p in points:
+            w = self.bones(Vector(p)) if callable(self.bones) else {self.bones: 1.0}
+            self.weights.append(w)
+
+    def loft(self, rings, color, n=12, **kw):
+        """Rings of (y, middle z, width, depth) from low to high, joined together."""
+        pts = [(rx * math.sin(math.tau * i / n), y, z + rz * math.cos(math.tau * i / n)) for y, z, rx, rz in rings for i in range(n)]
+        k = len(rings)
+        faces = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(k - 1) for i in range(n)]
+        self.part(pts, faces + [tuple(range(n)), tuple(range((k - 1) * n, k * n))], color, **kw)
+
+    def tube(self, path, radii, color, n=8, **kw):
+        """A bent sleeve or trouser leg through the points."""
+        path = [Vector(p) for p in path]
+        pts = []
+        for i, p in enumerate(path):
+            d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+            a = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized()
+            b = d.cross(a)
+            pts += [p + (a * math.cos(math.tau * j / n) + b * math.sin(math.tau * j / n)) * radii[i] for j in range(n)]
+        k = len(path)
+        faces = [(s * n + j, s * n + (j + 1) % n, (s + 1) * n + (j + 1) % n, (s + 1) * n + j) for s in range(k - 1) for j in range(n)]
+        self.part(pts, faces + [tuple(range(n)), tuple(range((k - 1) * n, k * n))], color, **kw)
+
+
+# --- The model ------------------------------------------------------------
+
+SHIRT = [(0.66, 0.015, 0.305, 0.27), (0.68, 0.02, 0.315, 0.28), (0.79, 0.04, 0.345, 0.32), (0.90, 0.045, 0.345, 0.32),
+         (1.01, 0.03, 0.325, 0.285), (1.12, 0.01, 0.295, 0.235), (1.21, 0, 0.24, 0.185), (1.28, 0, 0.13, 0.12)]
+
+
+def shirt_at(y, x, side):
+    """How far the shirt reaches at this height: side 1 is his belly, -1 his back."""
+    for a, b in zip(SHIRT, SHIRT[1:]):
+        if y <= b[0]:
+            t = (y - a[0]) / (b[0] - a[0])
+            z, rx, rz = (a[i] + (b[i] - a[i]) * t for i in (1, 2, 3))
+            return z + side * math.sqrt(max(0, 1 - (x / rx) ** 2)) * rz
+
+
+def band(m, x0, x1, y0, y1, width, color, side, off):
+    """A suspender or strap that lies on the shirt."""
+    pts = []
+    for i in range(9):
+        y, x = y0 + (y1 - y0) * i / 8, x0 + (x1 - x0) * i / 8
+        pts += [(x + dx, y, shirt_at(y, x + dx, side) + side * off) for dx in (-width / 2, width / 2)]
+    m.part(pts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(8)], color, fix=False)
+
+
+def plaid(p, up):
+    col = int((math.atan2(p.x, p.z) % math.tau) / math.tau * 16) % 2
+    row = sum(p.y > r[0] for r in SHIRT[1:]) % 2
+    return ["#c23b2b", RED_DARK, RED_DARK, CUFF][col + row * 2]
+
+
+def bend(low, high, y, soft):
+    """Shares corners between two bones around the height y, so joints bend smoothly."""
+    def share(p):
+        t = min(max((p.y - y) / soft + 0.5, 0), 1)
+        return {low: 1 - t, high: t}
+    return share
+
+
+def body(m):
+    m.bones = bend("Hips", "Chest", 0.78, 0.24)
+    m.loft([(0.55, 0, 0.255, 0.215), (0.70, 0.018, 0.325, 0.287)], JEANS, 16)
+    m.loft(SHIRT, plaid, 16)
+    for s in (-1, 1):
+        for side in (1, -1):
+            band(m, s * 0.135, s * 0.115, 0.665, 1.21, 0.05, "#e0a83a", side, 0.012)
+        m.box((s * 0.135, 0.70, shirt_at(0.70, 0.135, 1) + 0.018), (0.055, 0.05, 0.02), "#d8c9a0")
+        # Straps of the backpack, next to the suspenders.
+        band(m, s * 0.225, s * 0.195, 0.84, 1.20, 0.055, PACK_DARK, 1, 0.022)
+        z = [shirt_at(1.20, 0.195, side) for side in (1, -1)]
+        m.box((s * 0.195, 1.215, (z[0] + z[1]) / 2 - 0.05), (0.055, 0.035, z[0] - z[1] + 0.15), PACK_DARK)
+
+
+def limbs(m):
+    for side, s in (("L", 1), ("R", -1)):
+        at = lambda p: mirror(p, s)
+        # Leg, with the jeans rolled up over the socks.
+        hip, knee, ankle = at(HIP), at(KNEE), at(ANKLE)
+        m.bones = lambda p: ({"Hips": 0.5, f"Thigh.{side}": 0.5} if p.y > 0.61 else bend(f"Shin.{side}", f"Thigh.{side}", KNEE.y, 0.12)(p))
+        m.tube([hip + Vector((0, 0.03, 0)), hip.lerp(knee, 0.55), knee + Vector((0, 0.05, 0)), knee - Vector((0, 0.05, 0)), ankle + Vector((0, 0.07, 0))],
+               [0.138, 0.13, 0.125, 0.12, 0.112], JEANS)
+        m.bones = f"Shin.{side}"
+        m.tube([ankle + Vector((0, 0.075, 0)), ankle + Vector((0, 0.13, 0))], [0.123, 0.126], JEANS_CUFF)
+        m.tube([ankle + Vector((0, -0.01, 0)), ankle + Vector((0, 0.09, 0))], [0.092, 0.097], SOCK)
+        # Boot. The toe is its own round piece.
+        m.bones = f"Foot.{side}"
+        turn = math.radians(14 * s)
+        out = lambda d, y: (ankle.x + math.sin(turn) * d, y, ankle.z + math.cos(turn) * d)
+        deg = math.degrees(turn)
+        m.box(out(0.055, 0.018), (0.17, 0.036, 0.31), SOLE, turn=(0, deg, 0))
+        m.box(out(0.0, 0.085), (0.155, 0.10, 0.18), BOOT, turn=(0, deg, 0), taper=0.92)
+        m.lump(out(0.115, 0.05), (0.085, 0.075, 0.095), BOOT, 0, 1, flat=0.036)
+        m.tube([out(-0.01, 0.10), out(-0.01, 0.18)], [0.09, 0.096], BOOT)
+        # Arm.
+        sh, el, wr, kn = at(SHOULDER), at(ELBOW), at(WRIST), at(KNUCKLES)
+        m.bones = lambda p: {f"Arm.{side}": 0.75, "Chest": 0.25}
+        m.lump(sh, (0.103, 0.097, 0.101), RED, 0, 1)
+
+        def along(p):
+            a, b = (el - sh).normalized(), (wr - el).normalized()
+            t = min(max((p - el).dot((a + b).normalized()) / 0.10 + 0.5, 0), 1)
+            return {f"Arm.{side}": 1 - t, f"Forearm.{side}": t}
+        m.bones = along
+        m.tube([sh, sh.lerp(el, 0.5), el - (el - sh).normalized() * 0.045, el + (wr - el).normalized() * 0.045, el.lerp(wr, 0.6), wr],
+               [0.092, 0.096, 0.094, 0.091, 0.086, 0.08], lambda p, up: RED if int(p.y * 14) % 2 else RED_DARK)
+        m.bones = f"Forearm.{side}"
+        d = (wr - el).normalized()
+        m.tube([wr - d * 0.05, wr + d * 0.012], [0.09, 0.09], CUFF)
+        m.bones = f"Hand.{side}"
+        m.lump(wr + d * 0.06, (0.06, 0.07, 0.066), SKIN, 0, 1, vary=0.03)
+        m.pole(wr + d * 0.05 + Vector((-s * 0.02, 0, 0.045)), wr + d * 0.10 + Vector((-s * 0.03, 0, 0.075)), 0.024, 0.019, SKIN, n=5)
+
+
+def head(m):
+    m.bones = "Head"
+    y = 1.47
+    m.lump((0, y, 0.01), (0.215, 0.225, 0.205), SKIN, 0.0, 2, vary=0.015)
+    m.loft([(1.22, 0, 0.10, 0.10), (1.34, 0, 0.10, 0.10)], SKIN, 8)
+    for s in (-1, 1):
+        m.lump((s * 0.215, y - 0.01, -0.01), (0.035, 0.058, 0.045), BLUSH, 0.0, 1)
+        m.lump((s * 0.082, 1.51, 0.2), (0.029, 0.039, 0.02), EYE, 0, 2, vary=0)
+        m.lump((s * 0.082 + 0.01, 1.525, 0.217), (0.009, 0.011, 0.007), "#fff6e6", 0, 1, vary=0)
+        m.box((s * 0.085, 1.578, 0.2), (0.1, 0.032, 0.04), GINGER_DARK, turn=(0, s * 18, s * -10))
+        m.lump((s * 0.135, 1.45, 0.158), (0.042, 0.03, 0.03), BLUSH, 0, 1, vary=0)
+    m.lump((0, 1.462, 0.235), (0.056, 0.048, 0.056), "#e39a76", 0, 1)
+    m.loft([(1.36, -0.05, 0.205, 0.175), (1.47, -0.045, 0.232, 0.185), (1.60, -0.03, 0.22, 0.19)], GINGER, 12)
+    # The big square beard. Its lower half swings a little.
+    m.bones = bend("Beard", "Head", 1.27, 0.24)
+    m.loft([(1.06, 0.255, 0.085, 0.05), (1.13, 0.215, 0.165, 0.105), (1.24, 0.155, 0.222, 0.155),
+            (1.34, 0.10, 0.238, 0.175), (1.42, 0.055, 0.232, 0.155), (1.50, 0.0, 0.225, 0.10)],
+           lambda p, up: GINGER if p.z > 0.2 else GINGER_DARK, 12, vary=0.09)
+    m.bones = "Head"
+    m.lump((0, 1.40, 0.155), (0.11, 0.05, 0.09), SKIN, 0, 1, vary=0)
+    for s in (-1, 1):
+        m.tube([(0, 1.42, 0.275), (s * 0.085, 1.418, 0.27), (s * 0.17, 1.39, 0.22)], [0.044, 0.046, 0.008], GINGER_LIGHT, n=6)
+    # A grin: a half moon with a row of teeth.
+    top = [(0.0744 * t, 1.352 + 0.016 * t * t, 0.298 - 0.035 * t * t) for t in (-1, -0.5, 0, 0.5, 1)]
+    low = [(0.0744 * t, 1.352 + 0.016 * t * t - 0.05 * (1 - t * t), 0.294 - 0.035 * t * t) for t in (0.5, 0, -0.5)]
+    m.part(top + low, [tuple(range(8))], "#6b2a22", fix=False, vary=0)
+    m.part(top[1:4] + [(x, q - 0.014, z + 0.003) for x, q, z in top[3:0:-1]], [tuple(range(6))], "#fbf1dd", fix=False, vary=0)
+    # Beanie.
+    m.loft([(1.585, 0, 0.243, 0.24), (1.665, 0, 0.247, 0.243)],
+           lambda p, up: YELLOW_DARK if int(math.atan2(p.x, p.z) * 16 / math.tau + 40) % 2 else YELLOW, 16)
+    m.loft([(1.66, 0, 0.232, 0.228), (1.74, -0.005, 0.205, 0.20), (1.81, -0.015, 0.13, 0.13), (1.835, -0.02, 0.05, 0.05)], YELLOW, 12)
+    m.lump((0, 1.875, -0.02), (0.062, 0.058, 0.062), CREAM, 0.12, 1)
+
+
+def backpack(m):
+    m.bones = "Pack"
+    z = -0.36
+    m.box((0, 0.98, z), (0.42, 0.5, 0.2), PACK, taper=0.88)
+    m.box((0, 1.25, z - 0.005), (0.403, 0.08, 0.224), PACK_DARK, taper=0.8)
+    m.box((0, 0.88, z - 0.135), (0.277, 0.2, 0.09), PACK_DARK, taper=0.9)
+    m.pole((-0.29, 1.30, z - 0.01), (0.29, 1.30, z - 0.01), 0.085, 0.085, MAT, n=9, end="#7fb0a2")
+    for x in (-0.14, 0.14):
+        m.pole((x - 0.018, 1.30, z - 0.01), (x + 0.018, 1.30, z - 0.01), 0.091, 0.091, LEATHER, n=9)
+    m.pole((0.26, 0.80, z - 0.01), (0.26, 0.90, z - 0.01), 0.045, 0.05, TIN, n=7)
+
+
+# --- Moving ---------------------------------------------------------------
+
+def turned(x=0.0, y=0.0, z=0.0):
+    """A turn in degrees. +x bows forward, +y looks to his left, +z leans to his right."""
+    r = [math.radians(a) for a in (x, y, z)]
+    return Quaternion((0, 1, 0), r[1]) @ Quaternion((1, 0, 0), r[0]) @ Quaternion((0, 0, 1), r[2])
+
+
+def two_bones(start, end, len_a, len_b, towards):
+    """Finds the elbow or knee, bent in the direction `towards`."""
+    line = end - start
+    dist = min(line.length, (len_a + len_b) * 0.995)
+    d = line.normalized()
+    a = (len_a ** 2 - len_b ** 2 + dist ** 2) / (2 * dist)
+    out = (towards - d * towards.dot(d)).normalized()
+    mid = start + d * a + out * math.sqrt(max(len_a ** 2 - a ** 2, 0))
+    return mid, start + d * dist
+
+
+def limb(pose, side, names, points, end, towards):
+    """Turns the two bones of an arm or leg so that it reaches `end`."""
+    a, b, c = points
+    mid, tip = two_bones(a, end, (b - a).length, (c - b).length, towards)
+    first = (b - a).rotation_difference(mid - a)
+    second = (c - b).rotation_difference(tip - mid)
+    pose[f"{names[0]}.{side}"] = first
+    pose[f"{names[1]}.{side}"] = first.inverted() @ second
+    return second
+
+
+def legs(pose, feet):
+    """`feet` gives the place of each ankle and the turn of each foot, on the ground."""
+    turn, move = pose["Hips"], pose["move"]
+    pivot = Vector(BONES["Hips"][1])
+    for side, s in (("L", 1), ("R", -1)):
+        ankle, pitch = feet[side]
+        local = turn.inverted() @ (Vector(ankle) - pivot - move) + pivot
+        shin = limb(pose, side, ("Thigh", "Shin"), [mirror(p, s) for p in (HIP, KNEE, ANKLE)], local, Vector((s * 0.15, 0, 1)))
+        pose[f"Foot.{side}"] = (turn @ shin).inverted() @ turned(pitch)
+
+
+def arm(pose, side, swing, out, elbow, hand=0.0):
+    """Swings the arm forward and bends the elbow, in degrees."""
+    s = 1 if side == "L" else -1
+    pose[f"Arm.{side}"] = turned(-swing) @ turned(z=s * out)
+    pose[f"Forearm.{side}"] = turned(-elbow)
+    pose[f"Hand.{side}"] = turned(-hand)
+
+
+def smooth(t):
+    return t * t * (3 - 2 * t)
+
+
+def step(t, ground, reach, lift, strike, push_off):
+    """One foot during a stride. It stands still on the moving ground, then swings."""
+    heel, ball = Vector((0, -0.14, -0.09)), Vector((0, -0.14, 0.13))
+    if t < ground:
+        u = t / ground
+        z = reach * (1 - 2 * u)
+        pitch = strike * max(0, 1 - u / 0.22) + push_off * smooth(max(0, (u - 0.5) / 0.5))
+        up = 0.0
+    else:
+        u = (t - ground) / (1 - ground)
+        z = reach * (2 * smooth(u) - 1)
+        pitch = push_off + (strike - push_off) * smooth(min(u * 1.25, 1))
+        up = lift * math.sin(math.pi * u)
+    # The foot rolls over its heel first and over its toes at the end.
+    pivot = heel if pitch < 0 else ball
+    roll = pivot - turned(pitch) @ pivot
+    return Vector((0, 0.14 + up, z)) + roll, pitch
+
+
+def stride(t, ground, reach, lift, strike, push_off, wide):
+    feet = {}
+    for side, s, at in (("L", 1, t), ("R", -1, (t + 0.5) % 1)):
+        p, pitch = step(at, ground, reach, lift, strike, push_off)
+        feet[side] = (p + Vector((s * wide, 0, 0)), pitch)
+    return feet
+
+
+def wave(t, times=1, late=0.0):
+    return math.cos(math.tau * times * (t - late))
+
+
+def idle(t):
+    """He breathes, shifts his weight, looks around, and holds a strap of his pack."""
+    breath = wave(t, 2)
+    pose = {"move": Vector((0.018 * wave(t, 1, 0.3), -0.022 - 0.006 * breath, 0)), "Hips": turned(z=-1.2 * wave(t, 1, 0.3))}
+    pose["Chest"] = turned(-1.5 - 1.3 * breath, 0, 1.2 * wave(t, 1, 0.3))
+    look = 26 * (smooth(min(max((t - 0.12) / 0.10, 0), 1)) - smooth(min(max((t - 0.40) / 0.10, 0), 1))) \
+        - 22 * (smooth(min(max((t - 0.55) / 0.10, 0), 1)) - smooth(min(max((t - 0.85) / 0.10, 0), 1)))
+    pose["Head"] = turned(1 + 1.5 * breath, look, look * 0.08)
+    pose["Beard"] = turned(-1.5 * wave(t, 2, 0.1))
+    pose["Pack"] = turned(1.0 * breath)
+    limb(pose, "L", ("Arm", "Forearm"), [SHOULDER, ELBOW, WRIST], Vector((0.27, 0.985 + 0.004 * breath, 0.335)), Vector((1, -0.75, -0.3)))
+    pose["Hand.L"] = turned(-25, 0, 0)
+    arm(pose, "R", 4 + 2 * breath, 2, 14, 6)
+    legs(pose, {"L": (Vector((0.165, 0.14, 0.03)), 0), "R": (Vector((-0.165, 0.14, -0.01)), 0)})
+    return pose
+
+
+def walk(t):
+    """A relaxed, steady stroll: his body stays upright and his arms swing along."""
+    on = 0.28  # The moment he stands on his left leg.
+    side = wave(t, 1, on)
+    pose = {"move": Vector((0.010 * side, -0.052 + 0.014 * wave(t, 2, on), 0)), "Hips": turned(2, 6 * wave(t, 1, 0.5), -0.8 * side)}
+    pose["Chest"] = turned(2 + 1.0 * wave(t, 2, 0.1), -11 * wave(t, 1, 0.5), 0.8 * side)
+    pose["Head"] = turned(-3 - 1.0 * wave(t, 2, 0.16), 5 * wave(t, 1, 0.5))
+    pose["Beard"] = turned(-3 + 4 * wave(t, 2, 0.14), 0, 1.5 * wave(t, 1, on + 0.12))
+    pose["Pack"] = turned(1.5 * wave(t, 2, 0.12), 0, -0.8 * wave(t, 1, on + 0.1))
+    for name, away in (("L", 0.5), ("R", 0.0)):
+        w = wave(t, 1, away)
+        arm(pose, name, 3 + 28 * w, 4, 22 + 10 * wave(t, 1, away + 0.06), 8)
+    legs(pose, stride(t, 0.56, 0.262, 0.07, -16, 34, 0.135))
+    return pose
+
+
+def run(t):
+    """An easy jog, leaning forward, with a small hop between the steps."""
+    on = 0.17
+    side = wave(t, 1, on)
+    pose = {"move": Vector((0.008 * side, -0.03 - 0.036 * wave(t, 2, on), 0)), "Hips": turned(7, 9 * wave(t, 1, 0.5), -0.8 * side)}
+    pose["Chest"] = turned(7 + 2 * wave(t, 2, on + 0.04), -18 * wave(t, 1, 0.5), 0.8 * side)
+    pose["Head"] = turned(-11 - 2 * wave(t, 2, on + 0.1), 9 * wave(t, 1, 0.5))
+    pose["Beard"] = turned(-9 + 8 * wave(t, 2, on + 0.12), 0, 2 * wave(t, 1, on + 0.12))
+    pose["Pack"] = turned(-1 + 3 * wave(t, 2, on + 0.12), 0, -1 * wave(t, 1, on + 0.1))
+    for name, away in (("L", 0.5), ("R", 0.0)):
+        w = wave(t, 1, away)
+        arm(pose, name, -2 + 42 * w, 8, 80 + 12 * w, 8)
+    legs(pose, stride(t, 0.34, 0.33, 0.17, -10, 48, 0.12))
+    return pose
+
+
+# Name, seconds and function. One round of the walk and run is two steps and
+# lasts one second here. Godot plays them faster, to match his speed.
+MOVES = [("idle", 6.0, idle), ("walk", 1.0, walk), ("run", 1.0, run)]
+FPS = 30
+
+
+# --- Putting it together ---------------------------------------------------
+
+def to_blender(p):
+    return Vector((p[0], -p[2], p[1]))
+
+
+def make_bones():
+    data = bpy.data.armatures.new("Bones")
+    rig = bpy.data.objects.new("Bones", data)
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, (parent, a, b) in BONES.items():
+        bone = data.edit_bones.new(name)
+        bone.head, bone.tail = to_blender(a), to_blender(b)
+        if parent:
+            bone.parent = data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return rig
+
+
+def animate(rig, name, seconds, move):
+    action = bpy.data.actions.new(name + "-loop")  # Godot repeats names with -loop.
+    action.use_fake_user = True
+    rig.animation_data_create().action = action
+    frames = round(seconds * FPS)
+    last = {}
+    for f in range(frames + 1):
+        pose = move(f / frames % 1.0)
+        for bone in rig.pose.bones:
+            bone.rotation_mode = "QUATERNION"
+            q = pose.get(bone.name, Quaternion())
+            rest = bone.bone.matrix_local.to_quaternion()
+            turn = Quaternion((q.w, q.x, -q.z, q.y))
+            local = rest.inverted() @ turn @ rest
+            if bone.name in last:
+                local.make_compatible(last[bone.name])
+            last[bone.name] = local.copy()
+            bone.rotation_quaternion = local
+            bone.keyframe_insert("rotation_quaternion", frame=f)
+            if bone.name == "Hips":
+                bone.location = rest.inverted() @ to_blender(pose["move"])
+                bone.keyframe_insert("location", frame=f)
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps = FPS
+    m = Figure("vacation_guy", 21)
+    for piece in (body, limbs, head, backpack):
+        piece(m)
+    rig = make_bones()
+    weights = m.weights
+    guy = m.save(export=False)
+    for name in BONES:
+        guy.vertex_groups.new(name=name)
+    for i, shares in enumerate(weights):
+        for bone, share in shares.items():
+            if share > 0:
+                guy.vertex_groups[bone].add([i], share, "REPLACE")
+    guy.parent = rig
+    guy.modifiers.new("Bones", "ARMATURE").object = rig
+    for name, seconds, move in MOVES:
+        animate(rig, name, seconds, move)
+    bpy.ops.object.select_all(action="DESELECT")
+    guy.select_set(True)
+    rig.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "vacation_guy.glb"), use_selection=True, export_yup=True,
+                              export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "vacation_guy.blend"), compress=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -2,75 +2,44 @@
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="Script"]
 
-[sub_resource type="StandardMaterial3D" id="Shirt"]
-albedo_color = Color(0.55, 0.16, 0.13, 1)
-roughness = 1.0
-specular_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Pants"]
-albedo_color = Color(0.2, 0.25, 0.33, 1)
-roughness = 1.0
-specular_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Boots"]
-albedo_color = Color(0.24, 0.15, 0.1, 1)
-roughness = 1.0
-specular_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Skin"]
-albedo_color = Color(0.87, 0.65, 0.5, 1)
-roughness = 1.0
-specular_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Beanie"]
-albedo_color = Color(0.88, 0.66, 0.18, 1)
-roughness = 1.0
-specular_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Pack"]
-albedo_color = Color(0.38, 0.45, 0.3, 1)
-roughness = 1.0
-specular_mode = 2
-
-[sub_resource type="BoxMesh" id="Torso"]
-material = SubResource("Shirt")
-size = Vector3(0.58, 0.62, 0.36)
-
-[sub_resource type="BoxMesh" id="Leg"]
-material = SubResource("Pants")
-size = Vector3(0.22, 0.42, 0.24)
-
-[sub_resource type="BoxMesh" id="Boot"]
-material = SubResource("Boots")
-size = Vector3(0.25, 0.16, 0.36)
-
-[sub_resource type="BoxMesh" id="Arm"]
-material = SubResource("Shirt")
-size = Vector3(0.16, 0.48, 0.2)
-
-[sub_resource type="BoxMesh" id="Hand"]
-material = SubResource("Skin")
-size = Vector3(0.15, 0.13, 0.17)
-
-[sub_resource type="BoxMesh" id="Head"]
-material = SubResource("Skin")
-size = Vector3(0.46, 0.4, 0.42)
-
-[sub_resource type="BoxMesh" id="Hat"]
-material = SubResource("Beanie")
-size = Vector3(0.52, 0.24, 0.48)
-
-[sub_resource type="BoxMesh" id="Backpack"]
-material = SubResource("Pack")
-size = Vector3(0.48, 0.56, 0.26)
-
-[sub_resource type="BoxMesh" id="Nose"]
-material = SubResource("Skin")
-size = Vector3(0.12, 0.1, 0.1)
+[ext_resource type="PackedScene" path="res://assets/models/vacation_guy.glb" id="Guy"]
 
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.35
 height = 1.8
+
+[sub_resource type="AnimationNodeAnimation" id="Idle"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="Walk"]
+animation = &"walk"
+
+[sub_resource type="AnimationNodeAnimation" id="Run"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="Pace"]
+blend_point_0/node = SubResource("Walk")
+blend_point_0/pos = 0.0
+blend_point_1/node = SubResource("Run")
+blend_point_1/pos = 1.0
+min_space = 0.0
+sync = true
+
+[sub_resource type="AnimationNodeTimeScale" id="Strides"]
+
+[sub_resource type="AnimationNodeBlend2" id="Moving"]
+
+[sub_resource type="AnimationNodeBlendTree" id="Tree"]
+nodes/Idle/node = SubResource("Idle")
+nodes/Idle/position = Vector2(200, 40)
+nodes/Pace/node = SubResource("Pace")
+nodes/Pace/position = Vector2(-40, 200)
+nodes/Strides/node = SubResource("Strides")
+nodes/Strides/position = Vector2(200, 200)
+nodes/Moving/node = SubResource("Moving")
+nodes/Moving/position = Vector2(440, 100)
+nodes/output/position = Vector2(680, 100)
+node_connections = [&"output", 0, &"Moving", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("Script")
@@ -81,66 +50,9 @@ shape = SubResource("Shape")
 
 [node name="Body" type="Node3D" parent="."]
 
-[node name="Torso" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.87, 0)
-mesh = SubResource("Torso")
+[node name="Guy" parent="Body" instance=ExtResource("Guy")]
 
-[node name="Head" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.4, 0)
-mesh = SubResource("Head")
-
-[node name="Nose" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.36, 0.24)
-mesh = SubResource("Nose")
-
-[node name="Beanie" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.66, 0)
-mesh = SubResource("Hat")
-
-[node name="Backpack" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.92, -0.3)
-mesh = SubResource("Backpack")
-
-[node name="LeftLeg" type="Node3D" parent="Body"]
-position = Vector3(0.15, 0.57, 0)
-
-[node name="Leg" type="MeshInstance3D" parent="Body/LeftLeg"]
-position = Vector3(0, -0.21, 0)
-mesh = SubResource("Leg")
-
-[node name="Boot" type="MeshInstance3D" parent="Body/LeftLeg"]
-position = Vector3(0, -0.49, 0.05)
-mesh = SubResource("Boot")
-
-[node name="LeftArm" type="Node3D" parent="Body"]
-position = Vector3(0.38, 1.13, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Body/LeftArm"]
-position = Vector3(0, -0.21, 0)
-mesh = SubResource("Arm")
-
-[node name="Hand" type="MeshInstance3D" parent="Body/LeftArm"]
-position = Vector3(0, -0.51, 0)
-mesh = SubResource("Hand")
-
-[node name="RightLeg" type="Node3D" parent="Body"]
-position = Vector3(-0.15, 0.57, 0)
-
-[node name="Leg" type="MeshInstance3D" parent="Body/RightLeg"]
-position = Vector3(0, -0.21, 0)
-mesh = SubResource("Leg")
-
-[node name="Boot" type="MeshInstance3D" parent="Body/RightLeg"]
-position = Vector3(0, -0.49, 0.05)
-mesh = SubResource("Boot")
-
-[node name="RightArm" type="Node3D" parent="Body"]
-position = Vector3(-0.38, 1.13, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Body/RightArm"]
-position = Vector3(0, -0.21, 0)
-mesh = SubResource("Arm")
-
-[node name="Hand" type="MeshInstance3D" parent="Body/RightArm"]
-position = Vector3(0, -0.51, 0)
-mesh = SubResource("Hand")
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Body/Guy")
+tree_root = SubResource("Tree")
+anim_player = NodePath("../Body/Guy/AnimationPlayer")

@@ -163,7 +163,7 @@ class Model:
         self.part(pts, [tuple(f.vertices) for f in mesh.polygons], color, fix=False, vary=0, **kw)
         bpy.data.objects.remove(obj)
 
-    def save(self):
+    def save(self, export=True):
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
         self.bm.free()
@@ -176,8 +176,9 @@ class Model:
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.context.view_layer.objects.active = obj
-        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, self.name + ".glb"),
-                                  use_selection=True, export_yup=True, export_animations=False)
+        if export:
+            bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, self.name + ".glb"),
+                                      use_selection=True, export_yup=True, export_animations=False)
         print("MODEL", self.name, len(mesh.polygons), "faces")
         return obj
 
@@ -991,28 +992,29 @@ def canoe(name):
     return m
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-os.makedirs(OUT, exist_ok=True)
-DEEP = ["#1f4640", "#285449", "#316152"]
-FRESH = ["#2b5745", "#386a4d", "#467a55"]
-models = [
-    pine("pine_a", 1, 6.0, 1.75, 5, 0.17, DEEP), pine("pine_b", 2, 5.0, 1.6, 4, 0.16, FRESH),
-    pine("pine_c", 3, 7.4, 1.8, 6, 0.24, DEEP), pine("pine_small", 4, 2.6, 0.95, 3, 0.12, ["#4c7a48", "#5d8d4f", "#70a05a"]),
-    bush("bush_a", 5, ["#2f5a43", "#386648", "#447551"]), bush("bush_berry", 6, ["#33604a", "#3d6d4b", "#4a7c52"], True),
-    fern("fern", 7, "#5a8a50"), grass("grass", 8, "#6c9254"),
-    rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
-    stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
-    old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
-    tent("tent"), car("car"), fire_pit("fire_pit"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
-    chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
-    sock_line("sock_line"), barrier("barrier"),
-    store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
-    picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), step_stone("step_stone"),
-    rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
-    pine_giant("pine_giant"), standing_stone("standing_stone"), canoe("canoe"),
-]
-objects = [m.save() for m in models]
-# Lay them out side by side, so the .blend file is easy to look through.
-for i, obj in enumerate(objects):
-    obj.location = ((i % 6) * 10, (i // 6) * 8, 0)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "models.blend"), compress=True)
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    os.makedirs(OUT, exist_ok=True)
+    DEEP = ["#1f4640", "#285449", "#316152"]
+    FRESH = ["#2b5745", "#386a4d", "#467a55"]
+    models = [
+        pine("pine_a", 1, 6.0, 1.75, 5, 0.17, DEEP), pine("pine_b", 2, 5.0, 1.6, 4, 0.16, FRESH),
+        pine("pine_c", 3, 7.4, 1.8, 6, 0.24, DEEP), pine("pine_small", 4, 2.6, 0.95, 3, 0.12, ["#4c7a48", "#5d8d4f", "#70a05a"]),
+        bush("bush_a", 5, ["#2f5a43", "#386648", "#447551"]), bush("bush_berry", 6, ["#33604a", "#3d6d4b", "#4a7c52"], True),
+        fern("fern", 7, "#5a8a50"), grass("grass", 8, "#6c9254"),
+        rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
+        stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
+        old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
+        tent("tent"), car("car"), fire_pit("fire_pit"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
+        chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
+        sock_line("sock_line"), barrier("barrier"),
+        store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
+        picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), step_stone("step_stone"),
+        rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
+        pine_giant("pine_giant"), standing_stone("standing_stone"), canoe("canoe"),
+    ]
+    objects = [m.save() for m in models]
+    # Lay them out side by side, so the .blend file is easy to look through.
+    for i, obj in enumerate(objects):
+        obj.location = ((i % 6) * 10, (i // 6) * 8, 0)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "models.blend"), compress=True)

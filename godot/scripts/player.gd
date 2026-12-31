@@ -14,13 +14,12 @@ extends CharacterBody3D
 ## How quickly he turns to face where he is going. Higher is snappier.
 @export var turn_speed := 12.0
 
-var _stride := 0.0
+## Steps per second are twice this, chosen so that his feet don't slide.
+const WALK_STRIDES := 1.9
+const RUN_STRIDES := 2.5
 
 @onready var _body: Node3D = $Body
-@onready var _left_leg: Node3D = $Body/LeftLeg
-@onready var _right_leg: Node3D = $Body/RightLeg
-@onready var _left_arm: Node3D = $Body/LeftArm
-@onready var _right_arm: Node3D = $Body/RightArm
+@onready var _animations: AnimationTree = $AnimationTree
 
 
 func _physics_process(delta: float) -> void:
@@ -39,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	if direction:
 		var facing := atan2(direction.x, direction.z)
 		_body.rotation.y = lerp_angle(_body.rotation.y, facing, 1.0 - exp(-turn_speed * delta))
-	_animate(delta)
+	_animate()
 
 
 # The trees read this, so they can fade when they stand in front of him.
@@ -54,16 +53,14 @@ func _speed_for(strength: float) -> float:
 	return lerpf(walk_speed, run_speed, smoothstep(walk_until, run_from, strength))
 
 
-# Placeholder walk: arms and legs swing, faster and wider when he runs.
-func _animate(delta: float) -> void:
+# Mixes standing, walking and running to match how fast he really goes, so he
+# also stands still when he pushes against a tree.
+func _animate() -> void:
 	var real := get_real_velocity()
 	var speed := Vector2(real.x, real.z).length()
-	_stride = fmod(_stride + (2.5 + speed * 1.9) * delta, TAU)
-	var amount := clampf(speed / run_speed, 0.0, 1.0)
-	var swing := sin(_stride) * lerpf(0.35, 0.95, amount) * smoothstep(0.0, 0.8, speed)
-	_left_leg.rotation.x = swing
-	_right_leg.rotation.x = -swing
-	_left_arm.rotation.x = -swing
-	_right_arm.rotation.x = swing
-	_body.rotation.x = amount * 0.12
-	_body.position.y = absf(sin(_stride)) * 0.07 * amount
+	var strides := remap(speed, walk_speed, run_speed, WALK_STRIDES, RUN_STRIDES)
+	if speed < walk_speed:
+		strides = WALK_STRIDES * maxf(speed / walk_speed, 0.5)
+	_animations.set(&"parameters/Moving/blend_amount", smoothstep(0.0, walk_speed * 0.7, speed))
+	_animations.set(&"parameters/Pace/blend_position", inverse_lerp(walk_speed, run_speed, speed))
+	_animations.set(&"parameters/Strides/scale", strides)
