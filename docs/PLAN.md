@@ -28,7 +28,7 @@ Anything marked *(proposed)* is Claude's idea and is not decided yet.
 
 - **Campground:** your home base, with the parked car (it does not drive), the tent and the campfire.
 - **Store:** a small roadside shop for photos and camp items.
-- **Cave:** where Squatchie maybe lives, a secret to discover. *(Proposed: it comes in an update soon after the first version.)*
+- **Cave:** where Squatchie maybe lives, a secret to discover. *(Proposed: it comes in an update, with the deep forest.)*
 
 **Taking a photo** *(proposed)*:
 
@@ -65,7 +65,7 @@ World, looks and controls. When we have to choose where to spend time, these com
 The first version is small: put up the tent, chop one tree, cook one meal, light the fire, get one night visit with a photo, and buy one camp upgrade.
 
 - [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
-- [ ] **Chapter 2: World and map.** Map sketch first, with the campground, a bit of forest and the store. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
+- [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
 - [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, light the campfire and cook a meal.
 - [ ] **Chapter 4: Night visit.** Night falls, Squatchie shows up, and you try to get a photo. In the morning he has left a trace.
 - [ ] **Chapter 5: Store.** Sell your photo and buy one camp upgrade that you can see at your camp.
@@ -146,7 +146,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 | Date | Decision |
 | --- | --- |
 | 2026-12-31 | New concept: a camping game with Bigfoot as the mystery. This replaces playing as a snack-stealing Sasquatch, which was too close to Sneaky Sasquatch. |
-| 2026-12-31 | A game we can keep adding to |
+| 2026-12-31 | A game we can keep adding to, with a map that grows through updates |
 | 2026-12-31 | Mood: cozy and funny, with only very slightly spooky nights |
 | 2026-12-31 | Three places: campground, store and cave |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
@@ -158,11 +158,14 @@ These are Claude's suggestions. **None of them is decided yet.**
 
 ## Updates (after the first version)
 
-**First extra:** fishing.
+**The map grows** *(order proposed)*. The first version has the camp in the middle, a small forest around it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later.
 
-**Ideas for after that:**
+1. **Lake,** with fishing as the first extra activity
+2. **Lookout tower,** a Daampie favorite, with a look clearly different from Firewatch's tower
+3. **Deep forest,** with the secret cave
 
-- Places: the secret cave, a lake, a lookout tower
+**Other ideas:**
+
 - Camp items: string lights, camp chairs, a hammock, a better grill
 - Recipes and food: marshmallows, pancakes, fish dishes
 - Squatchie moments: new funny poses to photograph, and pranks
