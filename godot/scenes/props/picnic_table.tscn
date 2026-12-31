@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/picnic_table.glb" id="Model"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(2.1, 0.9, 1.9)
+
+[node name="PicnicTable" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("Shape")

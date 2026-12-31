@@ -5,8 +5,8 @@ Run from the repo root:
 
 Every model is built in Godot's directions: x is right, y is up and z points
 towards the camera, in meters. Colors are painted on the faces, so there are no
-textures. Materials: Paint (normal), Leaves (sways and fades), Glow (always
-bright) and Flame (flickers).
+textures. Materials: Paint (normal), Leaves (sways and fades), House (fades when
+you are behind it), Glow (always bright) and Flame (flickers).
 """
 import math
 import os
@@ -18,6 +18,9 @@ from mathutils import Euler, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "godot", "assets", "models")
+
+# Letters on the signs. Without this font Blender uses its own, thinner one.
+FONT = "/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf"
 
 BARK = "#5e3626"
 BARK_DARK = "#46291f"
@@ -54,15 +57,18 @@ def new_material(name):
 
 
 class Model:
-    def __init__(self, name, seed=1):
+    def __init__(self, name, seed=1, mat="Paint"):
         self.name = name
+        self.mat = mat
         self.rnd = random.Random(seed)
         self.bm = bmesh.new()
         self.paint = self.bm.loops.layers.float_color.new("Color")
         self.materials = []
 
-    def part(self, points, faces, color, mat="Paint", vary=0.05, fix=True):
-        """Adds a piece. `color` is one color, or a function of the face middle."""
+    def part(self, points, faces, color, mat="Paint", vary=0.05, fix=True, glow=False):
+        """Adds a piece. `color` is one color, or a function of the face middle.
+        `glow` marks lit windows of a House with see-through paint."""
+        mat = self.mat if mat == "Paint" else mat
         if mat not in self.materials:
             self.materials.append(mat)
         verts = [self.bm.verts.new((p[0], -p[2], p[1])) for p in points]
@@ -79,6 +85,8 @@ class Model:
             up = face.normal.z
             c = color(Vector((m.x, m.z, -m.y)), up) if callable(color) else color
             value = rgb(c, 1 + self.rnd.uniform(-vary, vary))
+            if glow:
+                value = (*value[:3], 0.0)
             for loop in face.loops:
                 loop[self.paint] = value
 
@@ -137,6 +145,22 @@ class Model:
         mid = a + d * 0.45 + Vector((0, bend, 0))
         self.part([a, mid + side * width, b, mid - side * width],
                   [(0, 1, 2), (0, 2, 3)], color, fix=False, **kw)
+
+    def text(self, words, at, height, color, turn=0.0, **kw):
+        """Flat letters that face +z, centered on `at`. `turn` tips them over."""
+        curve = bpy.data.curves.new("text", "FONT")
+        curve.body, curve.size, curve.align_x, curve.align_y = words, height * 1.5, "CENTER", "CENTER"
+        curve.resolution_u = 2
+        if os.path.exists(FONT):
+            curve.font = bpy.data.fonts.load(FONT, check_existing=True)
+        obj = bpy.data.objects.new("text", curve)
+        bpy.context.scene.collection.objects.link(obj)
+        bpy.context.view_layer.update()
+        mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        pts = [Vector(at) + Vector((v.co.x * c - v.co.y * s, v.co.x * s + v.co.y * c, 0)) for v in mesh.vertices]
+        self.part(pts, [tuple(f.vertices) for f in mesh.polygons], color, fix=False, vary=0, **kw)
+        bpy.data.objects.remove(obj)
 
     def save(self):
         mesh = bpy.data.meshes.new(self.name)
@@ -482,6 +506,253 @@ def barrier(name):
     return m
 
 
+# --- The rest of the map ---------------------------------------------------
+
+def window(m, x, y, z, w, h, frame, turn=0.0):
+    """A lit window on a wall that faces +z."""
+    m.box((x, y, z), (w, h, 0.08), frame, turn=(0, 0, turn))
+    for s in (-1, 1):
+        m.box((x + s * w * 0.225, y, z + 0.03), (w * 0.36, h * 0.74, 0.06), "#ffd987", turn=(0, 0, turn), glow=True, vary=0.03)
+
+
+def gable(m, w, d, y0, y1, over, color, edge, x=0.0, rows=5):
+    """A roof with its ridge from left to right, in uneven strips."""
+    for s in (-1, 1):
+        for i in range(rows):
+            a, b = i / rows, (i + 1) / rows + 0.03
+            za, zb = s * (d / 2 + over) * (1 - a), s * (d / 2 + over) * (1 - b)
+            ya, yb = y0 + (y1 - y0) * a, y0 + (y1 - y0) * b
+            l = w / 2 + over + m.rnd.uniform(-0.07, 0.07)
+            t = 0.07 + 0.02 * (rows - i)
+            pts = [(x - l, ya, za), (x + l, ya, za), (x + l, yb, zb), (x - l, yb, zb)]
+            pts += [(p[0], p[1] + t, p[2]) for p in pts]
+            m.part(pts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
+                   color if i % 2 else edge, vary=0.06)
+    m.box((x, y1 + 0.09, 0), (w + 2 * over + 0.1, 0.12, 0.2), edge)
+
+
+def store(name):
+    """The camp store: barn red, a green roof and a porch full of stuff."""
+    m = Model(name, 31, "House")
+    w, d, h = 8.6, 4.0, 2.55
+    m.box((0, 0.12, 0.35), (w + 0.4, 0.24, d + 1.5), WOOD_DARK)
+    m.box((0, h / 2 + 0.2, -0.3), (w, h, d - 0.4), BARN_RED, vary=0.02)
+    for i in range(18):
+        m.box((-w / 2 + 0.25 + i * 0.477, h / 2 + 0.2, d / 2 - 0.49), (0.44, h, 0.06), BARN_RED, vary=0.1)
+    for s in (-1, 1):
+        m.part([(s * w / 2, h + 0.15, -d / 2 - 0.1), (s * w / 2, h + 0.15, d / 2 - 0.5), (s * w / 2, 4.1, -0.3)], [(0, 1, 2)], "#7a2723", fix=False)
+    green, deep = "#3f7a5c", "#34684e"
+    gable(m, w, d, h + 0.05, 4.15, 0.45, green, deep)
+    m.box((3.1, 3.9, -0.9), (0.55, 1.5, 0.55), ROCK, vary=0.1)
+    m.box((3.1, 4.68, -0.9), (0.68, 0.14, 0.68), "#5f6a68")
+    # Porch.
+    z = d / 2 + 0.85
+    m.box((0, 0.27, d / 2 + 0.3), (w + 0.4, 0.07, 1.6), WOOD, vary=0.05)
+    for x in (-4.1, -1.45, 1.45, 4.1):
+        m.pole((x, 0.25, z), (x + m.rnd.uniform(-0.05, 0.05), 2.4, z), 0.075, 0.065, WOOD, n=6)
+    pts = [(-4.7, 2.36, z + 0.3), (4.7, 2.44, z + 0.3), (4.7, 2.95, d / 2 - 0.6), (-4.7, 2.95, d / 2 - 0.6)]
+    m.part(pts + [(p[0], p[1] + 0.1, p[2]) for p in pts],
+           [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "#4a8566", vary=0.02)
+    f = d / 2 - 0.42
+    window(m, -2.75, 1.4, f, 1.7, 1.15, "#e6b02f", 1.5)
+    window(m, 2.75, 1.42, f, 1.7, 1.15, "#e6b02f", -1.0)
+    m.box((0, 1.25, f), (1.25, 2.05, 0.08), "#e6b02f")
+    m.box((0, 1.22, f + 0.03), (1.02, 1.9, 0.08), "#4d7466")
+    m.box((0, 1.6, f + 0.06), (0.7, 0.75, 0.06), "#ffd987", glow=True)
+    m.box((0, 0.33, z + 0.6), (1.7, 0.16, 0.5), WOOD_DARK, turn=(2, 0, 0))
+    m.box((0, 0.12, z + 0.95), (1.8, 0.16, 0.5), WOOD_DARK, turn=(-1, 0, 0))
+    # A row of little lamps along the edge of the porch roof.
+    for i in range(12):
+        x = -4.4 + i * 0.8
+        m.lump((x, 2.24 + 0.05 * math.sin(i * 1.7), z + 0.34), (0.075, 0.09, 0.075), ("#ffcf6e", "#ff9d5c", "#ffe7a6")[i % 3], 0, glow=True)
+    # Crooked sign on the porch roof.
+    m.box((-0.2, 3.35, z - 0.05), (3.5, 1.0, 0.12), "#e6b02f", turn=(0, 0, -3))
+    m.box((-0.2, 3.35, z - 0.08), (3.7, 1.2, 0.1), "#7a4c31", turn=(0, 0, -3))
+    for x in (-1.5, 1.1):
+        m.pole((x, 2.6, z - 0.12), (x, 3.3, z - 0.12), 0.06, 0.06, WOOD_DARK, n=5)
+    m.text("CAMP STORE", (-0.2, 3.36, z + 0.03), 0.42, "#3a231a", turn=-3)
+    # Stuff for sale.
+    m.pole((-3.9, 0.3, z - 0.35), (-3.9, 1.05, z - 0.35), 0.3, 0.3, "#4d7f86", n=10, end="#3b5f64")
+    m.box((-1.0, 0.5, z - 0.45), (0.6, 0.4, 0.5), WOOD_CUT, turn=(8, 0, 0))
+    for i in range(6):
+        m.lump((-1.18 + (i % 3) * 0.18, 0.74, z - 0.56 + (i // 3) * 0.2), (0.1, 0.1, 0.1), "#c0482f" if i % 2 else "#d8932e", 0.05)
+    m.box((3.7, 0.62, z - 0.4), (0.75, 0.7, 0.6), "#e9dfc6", vary=0.02)
+    m.box((3.7, 1.0, z - 0.4), (0.8, 0.09, 0.64), "#4d7f86")
+    m.pole((1.1, 0.3, z - 0.5), (1.0, 1.9, z - 0.8), 0.02, 0.012, WOOD_DARK, n=4)
+    m.pole((1.25, 0.3, z - 0.5), (1.3, 1.8, z - 0.8), 0.02, 0.012, WOOD_DARK, n=4)
+    return m
+
+
+def coffee_shop(name):
+    """A small log cabin with a cup on the roof. It is not open yet."""
+    m = Model(name, 32, "House")
+    w, d = 5.4, 3.4
+    m.box((0, 0.1, 0), (w + 0.3, 0.22, d + 0.3), ROCK, vary=0.05)
+    m.box((0, 1.25, 0), (w - 0.25, 2.2, d - 0.25), "#b98d5b", vary=0.02)
+    for i in range(7):
+        y = 0.36 + i * 0.31
+        for z in (-d / 2 + 0.1, d / 2 - 0.1):
+            m.pole((-w / 2 - 0.2, y, z), (w / 2 + 0.2, y + m.rnd.uniform(-0.02, 0.02), z), 0.165, 0.16, "#c99f6b", n=7, end="#e6c793", vary=0.07)
+        for x in (-w / 2 + 0.1, w / 2 - 0.1):
+            m.pole((x, y + 0.12, -d / 2 - 0.2), (x, y + 0.12, d / 2 + 0.2), 0.15, 0.15, "#bb905e", n=7, end="#e6c793", vary=0.07)
+    for s in (-1, 1):
+        m.part([(s * (w / 2 - 0.1), 2.45, -d / 2), (s * (w / 2 - 0.1), 2.45, d / 2), (s * (w / 2 - 0.1), 3.6, 0)], [(0, 1, 2)], "#a87d4e", fix=False)
+    gable(m, w, d, 2.4, 3.7, 0.5, "#6b4433", "#59382b")
+    m.pole((1.7, 2.9, -0.5), (1.7, 4.3, -0.5), 0.16, 0.16, METAL, n=8)
+    m.pole((1.7, 4.3, -0.5), (1.7, 4.45, -0.5), 0.26, 0.05, DARK, n=8)
+    f = d / 2 + 0.08
+    window(m, -1.15, 1.45, f, 1.9, 1.05, "#2f6a62")
+    m.box((1.55, 1.17, f), (1.1, 1.95, 0.1), "#234f49")
+    m.box((1.55, 1.15, f + 0.03), (0.92, 1.8, 0.1), "#2f7a6f")
+    m.pole((1.55, 1.62, f + 0.06), (1.55, 1.62, f + 0.1), 0.24, 0.24, "#ffd987", n=10, glow=True)
+    m.box((1.55, 0.14, f + 0.45), (1.3, 0.2, 0.7), WOOD, turn=(2, 0, 0))
+    # Striped awning.
+    for i in range(8):
+        x = -2.25 + i * 0.275
+        m.part([(x, 2.28, f), (x + 0.275, 2.28, f), (x + 0.275, 1.98, f + 0.75), (x, 1.98, f + 0.75), (x + 0.275, 1.84, f + 0.75), (x, 1.84, f + 0.75)],
+               [(0, 1, 2, 3), (3, 2, 4, 5)], "#2f7a6f" if i % 2 else "#f2e6cb", fix=False, vary=0.02)
+    # Round sign with a steaming cup.
+    y, z = 3.9, 1.0
+    m.pole((-1.2, 2.9, z - 0.1), (-1.2, 3.6, z - 0.1), 0.06, 0.06, WOOD_DARK, n=5)
+    m.pole((-1.2, y, z - 0.06), (-1.2, y, z + 0.06), 0.82, 0.82, "#2f6a62", n=16, end="#2f6a62", vary=0)
+    front = z + 0.075
+    m.part([(-1.62, y - 0.02, front), (-0.9, y - 0.02, front), (-1.02, y - 0.5, front), (-1.5, y - 0.5, front)], [(0, 3, 2, 1)], "#f2e6cb", fix=False, vary=0)
+    for a, b, c, e in ((-0.9, -0.08, 0.2, 0.08), (-0.76, -0.2, 0.08, 0.22), (-0.92, -0.34, 0.22, 0.08)):
+        m.box((a + 0.03, y + b, front), (c, e, 0.02), "#f2e6cb", vary=0)
+    for x in (-1.45, -1.25, -1.05):
+        m.box((x - 0.03, y + 0.16, front), (0.055, 0.2, 0.02), "#f2e6cb", turn=(0, 0, 18), vary=0)
+        m.box((x - 0.03, y + 0.34, front), (0.055, 0.2, 0.02), "#f2e6cb", turn=(0, 0, -18), vary=0)
+    return m
+
+
+def soon_sign(name):
+    m = Model(name, 33)
+    for x in (-0.75, 0.75):
+        m.pole((x, -0.05, 0), (x * 1.02, 1.5, 0), 0.06, 0.05, WOOD_DARK, n=5)
+    m.box((0, 1.05, 0.07), (2.0, 1.0, 0.07), "#efe0bd", turn=(0, 0, 2.5), vary=0.02)
+    m.box((0, 1.05, 0.04), (2.14, 1.14, 0.07), "#2f6a62", turn=(0, 0, 2.5), vary=0.02)
+    m.text("OPENING", (-0.01, 1.27, 0.12), 0.28, "#3a231a", turn=2.5)
+    m.text("SOON", (0.01, 0.84, 0.12), 0.28, "#b0392c", turn=2.5)
+    return m
+
+
+def forest_sign(name):
+    """The welcome sign along the road."""
+    m = Model(name, 34)
+    for x in (-1.9, 1.9):
+        m.pole((x, -0.1, 0), (x * 1.01, 2.5, 0), 0.15, 0.12, BARK, n=7, end=WOOD_CUT)
+        m.lump((x, 0.1, 0.05), (0.42, 0.26, 0.36), ROCK, 0.15, flat=0)
+    for i, (l, y) in enumerate(((3.9, 1.98), (4.15, 1.58), (4.0, 1.18))):
+        m.box((0, y, 0.1), (l, 0.385, 0.1), WOOD_DARK, turn=(0, 0, (0.8, -0.6, 0.4)[i]), vary=0.08)
+    m.text("GIFFORD", (0, 1.98, 0.17), 0.27, "#f0dca8", turn=0.8)
+    m.text("PINECONE", (0, 1.57, 0.17), 0.27, "#f0dca8", turn=-0.6)
+    m.text("FOREST", (0, 1.17, 0.17), 0.27, "#f0dca8", turn=0.4)
+    for y, r in ((2.42, 0.2), (2.58, 0.17), (2.73, 0.11)):
+        m.pole((0, y, 0.05), (0, y + 0.16, 0.05), r, r * 0.55, "#8a5a38", n=7)
+    return m
+
+
+def picnic_shelter(name):
+    m = Model(name, 35, "House")
+    w, d = 4.2, 2.7
+    for x in (-w / 2, w / 2):
+        for z in (-d / 2, d / 2):
+            m.pole((x, -0.05, z), (x + m.rnd.uniform(-0.05, 0.05), 2.05, z), 0.1, 0.085, BARK, n=6)
+            m.pole((x, 1.55, z), (x * 0.78, 2.03, z), 0.05, 0.05, BARK_DARK, n=5)
+        m.pole((x, 2.04, -d / 2 - 0.4), (x, 2.04, d / 2 + 0.4), 0.08, 0.08, BARK, n=6, end=WOOD_CUT)
+    gable(m, w, d, 2.05, 2.95, 0.45, "#66804a", "#546d40", rows=4)
+    return m
+
+
+def picnic_table(name):
+    m = Model(name, 36)
+    for i in range(4):
+        m.box((0, 0.78, -0.33 + i * 0.22), (2.1 + m.rnd.uniform(-0.05, 0.05), 0.06, 0.2), WOOD, vary=0.12)
+    for s in (-1, 1):
+        m.box((0, 0.45, s * 0.8), (2.1, 0.06, 0.3), WOOD, vary=0.1)
+        m.pole((s * 0.75, 0, -0.75), (s * 0.75, 0.76, 0.2), 0.05, 0.05, WOOD_DARK, n=4)
+        m.pole((s * 0.75, 0, 0.75), (s * 0.75, 0.76, -0.2), 0.05, 0.05, WOOD_DARK, n=4)
+        m.box((s * 0.75, 0.42, 0), (0.08, 0.08, 1.75), WOOD_DARK)
+    m.pole((0.5, 0.81, 0.1), (0.5, 0.94, 0.1), 0.06, 0.07, "#e9dfc6", n=8, end="#3b2116")
+    m.box((-0.4, 0.825, 0), (0.62, 0.02, 0.44), "#dfe3cf", turn=(18, 0, 0))
+    m.box((-0.36, 0.84, 0.02), (0.2, 0.012, 0.03), BARN_RED, turn=(60, 0, 0))
+    return m
+
+
+def bridge_rail(name):
+    """One side of the road bridge, along x."""
+    m = Model(name, 37)
+    m.box((0, 0.02, 0), (7.6, 0.34, 0.42), "#6b7472", vary=0.04)
+    for i in range(6):
+        x = -3.5 + i * 1.4
+        m.box((x, 0.55, 0), (0.2, 1.0, 0.2), WOOD_DARK, turn=(0, 0, m.rnd.uniform(-2, 2)))
+    for y, t in ((0.95, 0.5), (0.55, -0.4)):
+        m.box((0, y, 0.02), (7.7, 0.15, 0.12), WOOD, turn=(0, 0, t), vary=0.03)
+    return m
+
+
+def step_stone(name):
+    m = Model(name, 38)
+    pts = []
+    n = 9
+    for y, k in ((-0.12, 1.12), (0.035, 1.0)):
+        for i in range(n):
+            t = math.tau * i / n
+            q = 0.62 * k * (1 + 0.12 * math.sin(i * 2.4))
+            pts.append((math.cos(t) * q, y, math.sin(t) * q * 0.86))
+    m.part(pts, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))], lambda p, up: "#a3ada8" if up > 0.5 else "#5e6b6a")
+    return m
+
+
+def rockslide(name):
+    m = Model(name, 39)
+    for x, y, z, s in ((0, 0.8, 0, 1.45), (-1.9, 0.6, 0.3, 1.15), (1.9, 0.65, 0.1, 1.25), (-0.9, 1.75, -0.3, 0.95), (1.0, 1.7, -0.4, 0.9),
+                       (-3.2, 0.4, -0.1, 0.85), (3.2, 0.4, 0.3, 0.8), (-0.8, 0.35, 1.3, 0.6), (1.2, 0.3, 1.4, 0.5), (0.1, 2.3, -0.7, 0.6),
+                       (-2.4, 0.2, 1.4, 0.35), (2.5, 0.2, 1.5, 0.4), (0.3, 0.15, 2.0, 0.28)):
+        m.lump((x, y, z), (s, s * 0.82, s * 0.9), lambda p, up: MOSS if up > 0.86 and p.y > 1.2 else ROCK, 0.16, flat=-0.05, vary=0.1)
+    m.pole((-2.2, 1.0, 0.9), (-0.5, 1.7, 1.0), 0.12, 0.05, BARK, n=5)
+    return m
+
+
+def fallen_tree(name):
+    """A giant that fell across the trail, roots and all."""
+    m = Model(name, 40)
+    m.pole((-4.2, 0.75, 0.1), (3.6, 0.55, -0.1), 0.72, 0.45, BARK, n=10, end=WOOD_CUT, wobble=0.06, vary=0.09)
+    m.lump((-1.4, 1.4, 0.1), (1.4, 0.13, 0.42), MOSS, 0.15)
+    m.lump((1.3, 1.18, 0), (0.9, 0.1, 0.34), "#5c7a40", 0.15)
+    m.lump((-4.4, 0.8, 0.1), (0.35, 1.0, 0.95), "#5a4030", 0.2)
+    for i in range(10):
+        t = math.tau * i / 10
+        m.pole((-4.4, 0.85 + math.sin(t) * 0.5, math.cos(t) * 0.5), (-4.9 - m.rnd.uniform(0, 0.4), max(0.02, 0.85 + math.sin(t) * m.rnd.uniform(1.1, 1.6)), math.cos(t) * m.rnd.uniform(1.1, 1.6)), 0.14, 0.04, BARK_DARK, n=5)
+    for x, y, z, l in ((0.6, 1.0, 0.2, 1.1), (1.8, 0.9, -0.2, 1.3), (2.6, 0.8, 0.2, 1.0), (3.2, 0.7, -0.1, 0.9)):
+        m.pole((x, y, z), (x + 0.5, y + l, z + 0.3), 0.09, 0.03, BARK_DARK, n=5)
+    for i in range(14):
+        x = m.rnd.uniform(2.2, 4.6)
+        s = m.rnd.choice((-1, 1))
+        m.leaf((x, 0.6, 0), (x + 0.6, m.rnd.uniform(0.1, 1.5), s * m.rnd.uniform(0.8, 1.5)), 0.24, "#3c6b4b", bend=0.15, vary=0.15)
+    return m
+
+
+def brambles(name):
+    m = Model(name, 41)
+    r = m.rnd
+    for i in range(7):
+        x = -2.7 + i * 0.9
+        s = r.uniform(0.6, 0.95)
+        m.lump((x, s * 0.55, r.uniform(-0.4, 0.4)), (s, s * 0.95, s * 0.9), ("#6a4763", "#77506c", "#59505f")[i % 3], 0.22, flat=0, vary=0.1)
+    for i in range(26):
+        x, z, t = r.uniform(-3, 3), r.uniform(-0.7, 0.7), r.uniform(0, math.tau)
+        last = Vector((x, 0.1, z))
+        high, wide = r.uniform(1.1, 2.0), r.uniform(0.7, 1.3)
+        for k in range(1, 5):
+            f = k / 4
+            p = Vector((x + math.cos(t) * wide * f, 0.1 + math.sin(math.pi * f * 0.85) * high, z + math.sin(t) * wide * f * 0.7))
+            m.pole(last, p, 0.05, 0.04, "#b0788c", n=4, vary=0.1)
+            m.pole(p, p + Vector((r.uniform(-0.1, 0.1), 0.17, r.uniform(-0.1, 0.1))), 0.03, 0.004, "#c99aa2", n=3)
+            last = p
+    return m
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 os.makedirs(OUT, exist_ok=True)
 DEEP = ["#1f4640", "#285449", "#316152"]
@@ -496,9 +767,12 @@ models = [
     tent("tent"), car("car"), fire_pit("fire_pit"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
     chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
     sock_line("sock_line"), barrier("barrier"),
+    store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
+    picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge_rail("bridge_rail"), step_stone("step_stone"),
+    rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
 ]
 objects = [m.save() for m in models]
 # Lay them out side by side, so the .blend file is easy to look through.
 for i, obj in enumerate(objects):
-    obj.location = ((i % 6) * 5, (i // 6) * 6, 0)
+    obj.location = ((i % 6) * 10, (i // 6) * 8, 0)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "models.blend"), compress=True)

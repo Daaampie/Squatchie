@@ -1,6 +1,6 @@
 # Chapter 2: World and map
 
-**Status:** the camp corner is approved. The rest of the map is next.
+**Status:** the whole map is ready for Daampie to try.
 
 **Goal:** a small forest that looks cozy and a bit mysterious, and is nice to wander through.
 
@@ -14,7 +14,10 @@
 - [x] Automatic check: you can walk everywhere you should, and can't leave
 - [x] Daampie tries the camp corner on the Pixel 10a
 - [x] Daampie approves the look, with one change: no deck under the tent
-- [ ] The rest of the map
+- [x] The rest of the map: river, stepping stones, road bridge, picnic shelter, coffee shop, store and the three blocked exits
+- [x] Automatic check: you can walk every path, and the water and edges stop you
+- [ ] Daampie walks around the whole map on the Pixel 10a
+- [ ] Daampie approves the map
 
 ## The map
 
@@ -25,13 +28,15 @@
 - Paths lie far enough apart that you normally see only one at a time.
 - You can walk through the woods between the paths.
 
-## How the camp corner works
+## How the map works
 
-- `godot/scenes/camp_corner.tscn` holds everything. You can click and move every tree and prop in Godot.
-- `python3 tools/make_camp_corner.py` lays out the corner again. It overwrites changes made by hand.
+- `godot/scenes/river_bend.tscn` holds everything. You can click and move every tree and prop in Godot.
+- `python3 tools/make_map.py` lays out the map again. It overwrites changes made by hand. The approved camp comes from `tools/camp_layout.json` and stays the same.
 - `blender --background --factory-startup --python blender/make_models.py` makes all models again. `blender/models.blend` shows them side by side.
-- The striped barriers and invisible walls mark where the rest of the map will come. They go away later.
+- Trees and buildings fade when they hide the player.
+- Invisible walls run along the edges, and next to the stepping stones.
 - The tent and fire are already set up, to judge the look. Chapter 3 makes them something you do yourself.
+- You can't go inside the store yet (chapter 4). The coffee shop has an "Opening soon" sign until we decide when it opens.
 
 ## Colors and light
 
@@ -39,11 +44,13 @@
 | --- | --- |
 | Sun, sky color and fog | `scenes/main.tscn`: Sun and WorldEnvironment |
 | Ground colors | `assets/materials/ground.gdshader` |
-| Mist between the trees | `assets/materials/mist.gdshader`, and Mist1 and Mist2 in the camp corner |
+| Mist between the trees | `assets/materials/mist.gdshader`, and Mist1 and Mist2 in the map scene |
 | How trees fade and sway | `assets/materials/leaves.gdshader` |
+| How buildings fade | `assets/materials/house.gdshader` |
 
 ## Not in this step
 
-- The river, stepping stones, picnic shelter, coffee shop, store and exits
+- The inside of the store and the coffee shop
+- The areas behind the three exits
 - The real character model
 - Things to do at the camp (chapter 3)

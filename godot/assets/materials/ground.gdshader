@@ -57,11 +57,12 @@ void fragment() {
 		shade = 0.96 + 0.08 * small;
 		vec2 bent = ground + 0.35 * vec2(sin(ground.y * 3.1), sin(ground.x * 2.3)) + 0.16 * small;
 		float wet = sin(bent.x * 0.83 + 1.0) * sin(bent.y * 1.9 + bent.x * 0.4);
-		color = mix(color, asphalt * 0.72, step(0.76, wet));
-		color = mix(color, puddle, step(0.86, wet) * step(0.35, inside.b));
+		color = mix(color, asphalt * 0.72, step(0.86, wet));
+		color = mix(color, puddle, step(0.92, wet) * step(0.35, inside.b));
 	}
-	color = mix(color, sand, step(-0.9, inside.a));
-	if (inside.a > 0.0) {
+	bool road = inside.b > -0.3;
+	color = mix(color, sand, road ? 0.0 : step(-0.9, inside.a));
+	if (inside.a > 0.0 && !road) {
 		float ripple = sin(ground.x * 1.6 + ground.y * 2.3 + sin(ground.y * 1.1 - TIME * 0.7) * 1.5 - TIME * 1.1);
 		color = mix(water, water * 1.45, step(0.86, ripple));
 		shade = 1.0 - 0.25 * smoothstep(0.0, 2.2, inside.a);

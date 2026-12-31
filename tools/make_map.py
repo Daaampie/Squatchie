@@ -1,12 +1,14 @@
-"""Lays out the camp corner and writes godot/scenes/camp_corner.tscn.
+"""Lays out the "River bend" map and writes godot/scenes/river_bend.tscn.
 
 Run from the repo root (needs numpy and Pillow, and Godot must import after it):
-    python3 tools/make_camp_corner.py
+    python3 tools/make_map.py
 
 Positions are in meters and match the approved map sketch: x goes right, z comes
-towards the camera, and the whole map is about 84 by 50 meters.
-CAREFUL: this overwrites changes made to the camp corner in Godot.
+towards the camera, and the whole map is about 84 by 45 meters. The camp comes
+from camp_layout.json, because Daampie approved it. The rest is scattered here.
+CAREFUL: this overwrites changes made to the map in Godot.
 """
+import json
 import math
 import os
 import random
@@ -14,13 +16,15 @@ import random
 import numpy as np
 from PIL import Image
 
-GODOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot")
+HERE = os.path.dirname(os.path.abspath(__file__))
+GODOT = os.path.join(HERE, "..", "godot")
 rnd = random.Random(7)
 
 # The painted ground: from this corner, this big, 10 pixels per meter.
-FROM, SIZE, PER_METER = (-22, 18), (78, 60), 10
-# Where the player can go in this first corner.
-WEST, EAST, NORTH, SOUTH = 1.0, 32.5, 41.5, 63.0
+FROM, SIZE, PER_METER = (-22, -4), (128, 80), 10
+# Where the player can go. The part up to CAMP_EAST and from CAMP_NORTH is the camp.
+WEST, EAST, NORTH, SOUTH = 1.0, 84.0, 18.5, 63.0
+CAMP_EAST, CAMP_NORTH = 31.5, 40.5
 
 
 def curve(points):
@@ -36,19 +40,35 @@ def curve(points):
     return out + [points[-1]]
 
 
-ROAD = curve([(60, 53), (47, 54.4), (40, 57.6), (33, 57.2), (27.5, 58.8), (23, 59.2)])
-PATH = curve([(15.6, 53.2), (13.2, 50.2), (13.6, 47.5), (10.2, 45.2), (10.8, 41.5), (13.4, 38), (17, 35), (21.5, 32.8), (28, 29)])
-FAINT = curve([(18, 52.4), (21.5, 50.2), (24.2, 48.6), (24.6, 44.6), (27, 41.5), (30, 39.5)])
-RIVER = curve([(42, 21), (38, 28.5), (31, 33.5), (37, 40), (39, 46.5), (47, 50), (46, 58), (53, 72)])
+ROAD = curve([(108, 49.5), (97, 52), (84, 51), (72, 55.2), (60, 53.6), (47, 54.4), (40, 57.6), (33, 57.2), (27.5, 58.8), (23, 59.2)])
+# The main path, up to the stepping stones and on from the other side.
+MAIN_WEST = curve([(15.6, 53.2), (13.2, 50.2), (13.6, 47.5), (10.2, 45.2), (10.8, 41.5), (13.4, 38), (17, 35), (21.5, 32.8), (28, 29), (34.4, 27.2)])
+MAIN_EAST = curve([(41.4, 30.2), (47, 32), (53, 34.2), (60, 35.5), (62, 41), (58, 46), (58.8, 51.6)])
+TO_LAKE = curve([(13.4, 38), (7.5, 31), (9, 24.5), (12, 19), (17, 13.5), (24, 11), (31, 7.5)])
+TO_TOWER = curve([(60, 35.5), (66, 29), (73, 25.5), (77, 18.5), (79, 14), (83, 9), (88, 4)])
+TO_CAVE = curve([(61.8, 40), (68, 39.5), (76, 41.8), (85, 40.6), (92, 40.5), (104, 38)])
+PATHS = [MAIN_WEST, MAIN_EAST, TO_LAKE, TO_TOWER, TO_CAVE]
+# Two faint trails to the water, for people who look around.
+FAINT = [curve([(18, 52.4), (21.5, 50.2), (24.2, 48.6), (24.6, 44.6), (27, 41.5), (30, 39.5)]),
+         curve([(47, 32), (44.5, 37), (47.4, 42.6)])]
+RIVER = curve([(48, 2), (50, 15), (42, 21), (38, 28.5), (31, 33.5), (37, 40), (39, 46.5), (47, 50), (46, 58), (53, 72), (54, 78)])
+LAKE = (46, -2, 17, 9)
+STONES = [(35.1, 27.4), (36.2, 28.0), (37.3, 28.35), (38.4, 28.8), (39.5, 29.3), (40.6, 29.85)]
+BRIDGE = (46.7, 54.4)
 CLEARING = (15.0, 54.2, 9.6, 6.6)  # middle x, middle z, half width, half depth
 
 TENT, FIRE, CAR = (9.6, 52.2), (15.2, 54.6), (22.0, 58.6)
+STORE, COFFEE, SHELTER = (66.2, 48.0), (56.6, 28.9), (17.6, 27.8)
+# Open grass: x, z, size.
+GLADES = [(27.5, 50.5, 2.4), (5, 45.5, 1.9), (20.5, 44.2, 1.8), (-6, 50, 2.5), (36, 62, 2), (17.8, 29.2, 4.2), (56.5, 31.6, 4.4),
+          (66, 51.2, 5.0), (75, 33.5, 2.6), (52, 44.5, 2.4), (7, 35.5, 2.2), (28, 24.5, 2.4), (72, 60, 2.6), (47, 25.5, 1.8), (78, 47, 2.2), (26.5, 36.2, 1.8)]
 
 
 # --- Ground ---------------------------------------------------------------
 
 def to_line(xs, zs, line):
     best = np.full(xs.shape, 1e9)
+    line = line[::3] + [line[-1]]  # Fewer steps look the same and are much faster.
     for (ax, az), (bx, bz) in zip(line, line[1:]):
         dx, dz = bx - ax, bz - az
         t = np.clip(((xs - ax) * dx + (zs - az) * dz) / max(dx * dx + dz * dz, 1e-9), 0, 1)
@@ -60,9 +80,13 @@ def paint_mask():
     w, h = SIZE[0] * PER_METER, SIZE[1] * PER_METER
     xs, zs = np.meshgrid(FROM[0] + (np.arange(w) + 0.5) / PER_METER, FROM[1] + (np.arange(h) + 0.5) / PER_METER)
     wobble = 0.28 * np.sin(xs * 1.1 + np.sin(zs * 0.9)) + 0.2 * np.sin(zs * 1.7 + xs * 0.6)
-    path = np.maximum(0.85 + 0.6 * wobble - to_line(xs, zs, PATH), 0.42 + 0.7 * wobble - to_line(xs, zs, FAINT))
+    path = np.full(xs.shape, -9.0)
+    for line in PATHS:
+        path = np.maximum(path, 0.85 + 0.6 * wobble - to_line(xs, zs, line))
+    for line in FAINT:
+        path = np.maximum(path, 0.42 + 0.7 * wobble - to_line(xs, zs, line))
     # Trampled earth around the fire, in front of the tent and under the car.
-    for x, z, r in ((*FIRE, 2.3), (TENT[0] + 0.8, TENT[1] + 2.9, 1.3), (12.4, 54.8, 1.2)):
+    for x, z, r in ((*FIRE, 2.3), (TENT[0] + 0.8, TENT[1] + 2.9, 1.3), (12.4, 54.8, 1.2), (57.4, 32.3, 1.7), (17.6, 28.4, 1.6), (59.4, 51.4, 1.4)):
         path = np.maximum(path, r + wobble - np.hypot(xs - x, (zs - z) * 1.15))
     path = np.maximum(path, 2.5 + 1.2 * wobble - np.hypot((xs - CAR[0]) * 0.8, (zs - CAR[1]) * 1.25))
     cx, cz, rx, rz = CLEARING
@@ -70,11 +94,15 @@ def paint_mask():
     edge = 1 + 0.1 * np.sin(a * 3 + 1) + 0.07 * np.sin(a * 7) + 0.04 * np.sin(a * 13 + 2)
     camp = (edge - np.hypot((xs - cx) / rx, (zs - cz) / rz)) * rz
     glades = np.full(xs.shape, -9.0)
-    for x, z, r in ((27.5, 50.5, 2.4), (5, 45.5, 1.9), (20.5, 44.2, 1.8), (-6, 50, 2.5), (36, 62, 2)):
+    for x, z, r in GLADES:
         glades = np.maximum(glades, r + 2 * wobble - np.hypot(xs - x, (zs - z) * 1.3))
     camp = np.maximum(camp, glades)
     road = 2.15 + 0.25 * wobble - to_line(xs, zs, ROAD)
+    # The parking spot in front of the store.
+    road = np.maximum(road, np.minimum(5.2 - np.abs(xs - STORE[0]), 1.1 - np.abs(zs - 52.2)) + 0.3 * wobble)
     river = 2.5 + 0.5 * wobble - to_line(xs, zs, RIVER)
+    lx, lz, lw, ld = LAKE
+    river = np.maximum(river, (1 - np.hypot((xs - lx) / lw, (zs - lz) / ld)) * ld + wobble)
     channels = [np.clip(0.5 + c / 6, 0, 1) * 255 for c in (path, camp, road, river)]
     Image.fromarray(np.stack(channels, -1).astype(np.uint8), "RGBA").save(os.path.join(GODOT, "assets/textures/ground_mask.png"))
 
@@ -102,6 +130,10 @@ PROPS = {
     "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
     "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
     "sock_line": None, "fire_pit": ("cylinder", (0.9, 1), 0.5),
+    "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": ("box", (5.8, 4, 4.0), 2), "soon_sign": ("box", (1.8, 1.6, 0.3), 0.8),
+    "forest_sign": ("box", (4.6, 2.6, 0.6), 1.3), "picnic_shelter": None, "picnic_table": ("box", (2.1, 0.9, 1.9), 0.45),
+    "bridge_rail": ("box", (7.6, 2, 0.5), 1), "step_stone": None,
+    "rockslide": ("box", (8.0, 4, 2.6), 2), "fallen_tree": ("box", (9.0, 3, 1.6), 1.5), "brambles": ("box", (7.4, 3, 1.8), 1.5),
 }
 
 
@@ -140,7 +172,27 @@ def clumps(x, z):
     return (math.sin(x * 0.31 + 1.3 * math.sin(z * 0.23 + 2)) + math.sin(z * 0.42 + 1.1 * math.sin(x * 0.19 + 4) + 1)) / 2
 
 
-camp, forest, small = [], [], []
+def in_camp(x, z):
+    return x < CAMP_EAST and z > CAMP_NORTH
+
+
+def in_glade(x, z, part):
+    return any(math.hypot(x - a, (z - b) * 1.3) < r * part for a, b, r in GLADES)
+
+
+def in_way(x, z, path, faint, road, river):
+    """Is this spot too close to a path, the road, the water or a building?"""
+    return (any(near((x, z), p) < path for p in PATHS) or any(near((x, z), p) < faint for p in FAINT)
+            or near((x, z), ROAD) < road or near((x, z), RIVER) < river
+            or math.hypot((x - LAKE[0]) / (LAKE[2] + 1), (z - LAKE[1]) / (LAKE[3] + 1)) < 1
+            or abs(x - STORE[0]) < 6.4 and -3.4 < z - STORE[1] < 5.5 or abs(x - COFFEE[0]) < 4.2 and -3 < z - COFFEE[1] < 5
+            or abs(x - SHELTER[0]) < 3.4 and -2.6 < z - SHELTER[1] < 3.4 or abs(x - 78.3) < 3 and -1 < z - 47.6 < 2)
+
+
+with open(os.path.join(HERE, "camp_layout.json")) as f:
+    saved = json.load(f)
+camp, forest, small = ([tuple(p) for p in saved[k]] for k in ("camp", "forest", "small"))
+places = []
 
 
 def put(group, prop, x, z, turn=0.0, size=1.0, lean=0.0):
@@ -148,80 +200,83 @@ def put(group, prop, x, z, turn=0.0, size=1.0, lean=0.0):
 
 
 def lay_out():
-    # The camp itself, all a little crooked.
-    put(camp, "tent", *TENT, 14)
-    put(camp, "fire_pit", *FIRE)
-    put(camp, "car", *CAR, 9)
-    put(camp, "log_bench", 15.0, 56.9, 5)
-    put(camp, "log_bench", 17.7, 53.9, 74)
-    put(camp, "camp_chair", 12.6, 53.5, 62)
-    put(camp, "lantern", 12.4, 51.3, 20)
-    put(camp, "cooler", 18.6, 56.4, -24)
-    put(camp, "wood_pile", 7.2, 56.5, 24)
-    put(camp, "chopping_block", 9.6, 57.6, 30)
-    put(camp, "sock_line", 18.0, 49.9, -10)
-    put(camp, "barrier", 10.9, 41.7, 6)
-    put(camp, "barrier", 32.3, 56.0, 84)
-    put(camp, "barrier", 32.6, 58.8, 96)
+    # Buildings and other big things, all a little crooked.
+    put(places, "store", *STORE, -4)
+    put(places, "coffee_shop", *COFFEE, 5)
+    put(places, "soon_sign", 60.2, 32.3, -8)
+    put(places, "picnic_shelter", *SHELTER, 7)
+    put(places, "picnic_table", SHELTER[0], SHELTER[1] + 0.1, 11)
+    put(places, "forest_sign", 78.3, 47.6, -5)
+    put(places, "bridge_rail", BRIDGE[0], BRIDGE[1] - 2.55, 2)
+    put(places, "bridge_rail", BRIDGE[0], BRIDGE[1] + 2.55, 183)
+    for i, (x, z) in enumerate(STONES):
+        put(places, "step_stone", x, z, i * 67, 1.0 + 0.12 * math.sin(i * 2))
+    put(places, "rockslide", 11.6, 20.0, 12)
+    put(places, "fallen_tree", 76.8, 19.6, -9, 1.05)
+    put(places, "brambles", 83.0, 41.0, 84)
+    put(places, "barrier", 83.0, 49.9, 84)
+    put(places, "barrier", 83.2, 52.4, 96)
+    put(places, "log_bench", 53.3, 32.6, 28)
+    put(places, "stump", 55.2, 33.0, 10, 0.8)
+    put(places, "log_bench", 72.2, 51.0, 76)
+    put(places, "wood_pile", 60.6, 48.2, 82)
 
-    big = []
-    for x, z, name, size in ((5.6, 49.4, "pine_c", 1.25), (13.8, 45.6, "pine_c", 1.15), (22.2, 52.6, "pine_a", 1.1),
-                             (4.2, 53.6, "pine_a", 1.05), (25.6, 54.6, "pine_b", 1.0), (18.9, 47.2, "pine_b", 1.1)):
+    big = [(p[1], p[2]) for p in forest + camp] + [(p[1], p[2]) for p in places]
+    # A thicker row right behind the buildings, so nobody walks out of sight.
+    for x, z, name, size in ((62.2, 43.6, "pine_c", 1.05), (65.0, 43.0, "pine_a", 1.1), (68.0, 43.7, "pine_c", 1.15), (70.9, 43.9, "pine_b", 1.2), (73.0, 46.6, "pine_a", 1.0),
+                             (53.4, 25.4, "pine_a", 1.1), (56.2, 24.8, "pine_c", 1.1), (59.2, 25.6, "pine_b", 1.15), (13.4, 25.6, "pine_b", 1.0), (20.8, 24.6, "pine_c", 1.0)):
         put(forest, name, x, z, rnd.uniform(0, 360), size, rnd.uniform(-2, 2))
         big.append((x, z))
-    put(forest, "pine_small", 21.0, 55.1, 40, 1.1)
-    put(forest, "pine_small", 8.0, 47.8, 90, 0.9)
-    big += [(21.0, 55.1), (8.0, 47.8)]
-    for _ in range(16000):
-        x, z = rnd.uniform(-21, 54), rnd.uniform(19, 74)
+    for _ in range(42000):
+        x, z = rnd.uniform(-20, 104), rnd.uniform(1, 75)
+        if in_camp(x, z) or in_way(x, z, 1.9, 1.4, 3.1, 3.5) or in_glade(x, z, 0.85):
+            continue
+        # Trees just in front of a path or an exit would hide it from the camera.
+        if any(near((x, z - 2.4), p) < 1.5 or near((x, z - 4), p) < 0.9 for p in PATHS):
+            continue
+        if any(math.hypot(x - a, z - b - 1.5) < 5 for a, b in ((11.6, 20), (76.8, 19.6), (82, 41), (81, 51), (76.5, 50))):
+            continue
         open_ = WEST < x < EAST and NORTH < z < SOUTH
-        room = 2.7 + 2.0 * max(0, clumps(x, z) + 0.3) if open_ else 2.15
-        if in_clearing(x, z, 1.2) or near((x, z), ROAD) < 3.1 or near((x, z), PATH) < 1.9 or near((x, z), RIVER) < 3.4:
-            continue
-        if near((x, z), FAINT) < 1.4 or any(math.dist((x, z), q) < room for q in big):
-            continue
-        if math.dist((x, z), CAR) < 3.6 or 17 < x < 28 and 57 < z < 63.5 or -7 < x < 5 and 56 < z < 61.5 or math.dist((x, z), (27.5, 50.5)) < 2.2 or math.dist((x, z), (20.5, 44.2)) < 1.7:
+        room = 2.75 + 2.1 * max(0, clumps(x, z) + 0.3) if open_ else 2.3
+        if any(abs(x - a) < room and math.dist((x, z), (a, b)) < room for a, b in big):
             continue
         name = rnd.choices(["pine_a", "pine_b", "pine_c", "pine_small"], [4, 4, 3, 2 if open_ else 1])[0]
-        size = rnd.uniform(0.85, 1.3)
-        if z > SOUTH - 2:
-            size *= 0.85
+        size = rnd.uniform(0.85, 1.3) * (0.85 if z > SOUTH - 2 else 1)
         put(forest, name, x, z, rnd.uniform(0, 360), size, rnd.uniform(-3, 3))
         big.append((x, z))
 
-    used = list(big) + [(c[1], c[2]) for c in camp] + [(9.6, 53.8), (8, 51), (11, 51)]
+    used = big + [(p[1], p[2]) for p in small]
 
-    def scatter(name, count, gap, low, high, inside=False):
+    def scatter(name, count, gap, low, high):
         made = 0
-        for _ in range(4000):
+        for _ in range(6000):
             if made == count:
                 return
-            x, z = rnd.uniform(-8, 42), rnd.uniform(33, 66)
-            if in_clearing(x, z, -1.6 if inside else 0.4) or near((x, z), ROAD) < 2.7 or near((x, z), PATH) < 1.3 or near((x, z), RIVER) < 3:
+            x, z = rnd.uniform(-8, 94), rnd.uniform(11, 66)
+            if in_camp(x, z) or in_way(x, z, 1.3, 0.9, 2.7, 3.0):
                 continue
-            if near((x, z), FAINT) < 0.9 or math.dist((x, z), CAR) < 2.6 or any(math.dist((x, z), q) < gap for q in used):
+            if any(abs(x - a) < gap and math.dist((x, z), (a, b)) < gap for a, b in used):
                 continue
             put(small, name, x, z, rnd.uniform(0, 360), rnd.uniform(low, high))
             used.append((x, z))
             made += 1
 
-    put(small, "bush_berry", 26.6, 49.6, 0, 1.0)
-    put(small, "bush_berry", 28.6, 51.0, 120, 0.9)
-    put(small, "fallen_log", 20.2, 44.4, 24, 1.0)
-    put(small, "fallen_log", 28.4, 61.6, -14, 1.0)
-    put(small, "stump", 23.6, 50.4, 0, 1.0)
-    put(small, "rock_a", 6.0, 47.0, 30, 1.2)
-    put(small, "rock_b", 7.3, 46.7, 80, 1.1)
-    put(small, "rock_a", 16.7, 61.3, 200, 0.9)
-    used.extend([(s[1], s[2]) for s in small])
-    scatter("fallen_log", 6, 1.9, 0.85, 1.1)
-    scatter("rock_a", 15, 1.2, 0.6, 1.3)
-    scatter("rock_b", 18, 0.8, 0.7, 1.4)
-    scatter("stump", 7, 1.1, 0.7, 1.0)
-    scatter("bush_a", 46, 1.1, 0.7, 1.25)
-    scatter("bush_berry", 5, 1.2, 0.8, 1.0)
-    scatter("mushrooms", 16, 0.7, 0.9, 1.5)
-    scatter("fern", 95, 0.7, 0.8, 1.4)
+    scatter("fallen_log", 17, 1.9, 0.85, 1.1)
+    scatter("rock_a", 38, 1.2, 0.6, 1.4)
+    scatter("rock_b", 44, 0.8, 0.7, 1.4)
+    scatter("stump", 18, 1.1, 0.7, 1.0)
+    scatter("bush_a", 120, 1.1, 0.7, 1.25)
+    scatter("bush_berry", 15, 1.2, 0.8, 1.0)
+    scatter("mushrooms", 42, 0.7, 0.9, 1.5)
+    scatter("fern", 250, 0.7, 0.8, 1.4)
+    # Rocks along and in the water.
+    for i in range(12, len(RIVER) - 8, 5):
+        (x, z), (a, b) = RIVER[i], RIVER[i + 1]
+        length = math.dist((x, z), (a, b)) or 1
+        side = rnd.choice((-1, 1)) * rnd.uniform(1.5, 2.9)
+        x, z = x - (b - z) / length * side, z + (a - x) / length * side
+        if near((x, z), ROAD) > 3.4 and near((x, z), STONES) > 2.2 and rnd.random() < 0.8:
+            put(small, "rock_b" if rnd.random() < 0.6 else "rock_a", x, z, rnd.uniform(0, 360), rnd.uniform(0.6, 1.1))
 
 
 def basis(turn, size, lean=0.0):
@@ -234,19 +289,32 @@ def basis(turn, size, lean=0.0):
 
 
 def grass_spots():
-    spots = []
-    while len(spots) < 620:
-        x, z = rnd.uniform(-10, 44), rnd.uniform(32, 66)
-        path = near((x, z), PATH) - 1.0
-        if path < 0 or near((x, z), ROAD) < 2.4 or near((x, z), RIVER) < 2.9 or math.dist((x, z), FIRE) < 2.9 or math.dist((x, z), CAR) < 2.7:
+    spots = [tuple(g) for g in saved["grass"]]
+    for _ in range(9000):
+        if len(spots) >= 1900:
+            break
+        x, z = rnd.uniform(-10, 94), rnd.uniform(10, 66)
+        if in_camp(x, z) or in_way(x, z, 1.0, 0.4, 2.4, 2.9):
             continue
-        if abs(x - TENT[0]) < 2.6 and -2.4 < z - TENT[1] < 4:
-            continue
-        # Grass likes the edges of the path and the clearing.
-        chance = 0.9 if path < 0.7 or in_clearing(x, z, 0.8) and not in_clearing(x, z, -2) else 0.3
-        if rnd.random() < chance:
-            spots.append((x, z))
+        # Grass likes open spots, the water and the edges of the paths.
+        edge = in_glade(x, z, 1.2) or near((x, z), RIVER) < 4.2 or any(near((x, z), p) < 1.8 for p in PATHS)
+        if rnd.random() < (0.9 if edge else 0.25):
+            spots.append((x, z, rnd.uniform(0, 360), rnd.uniform(0.75, 1.5)))
     return spots
+
+
+def river_blocks():
+    """Boxes that keep you out of the water, except on the stones and the bridge."""
+    blocks = []
+    for i in range(0, len(RIVER) - 3, 3):
+        (ax, az), (bx, bz) = RIVER[i], RIVER[i + 3]
+        x, z = (ax + bx) / 2, (az + bz) / 2
+        if z < NORTH - 3 or z > SOUTH + 3 or abs(z - BRIDGE[1]) < 2.9 and abs(x - BRIDGE[0]) < 4:
+            continue
+        if near((x, z), STONES) < 1.9:
+            continue
+        blocks.append((x, z, math.degrees(math.atan2(-(bz - az), bx - ax)), math.dist((ax, az), (bx, bz)) + 0.6))
+    return blocks
 
 
 def number(v):
@@ -279,14 +347,14 @@ def write_scene():
     out.append(f'[sub_resource type="BoxShape3D" id="WallShort"]\nsize = Vector3(1, 6, {SOUTH - NORTH + 2})\n')
     buffer = []
     spots = grass_spots()
-    for x, z in spots:
-        b = basis(rnd.uniform(0, 360), rnd.uniform(0.75, 1.5))
+    for x, z, turn, size in spots:
+        b = basis(turn, size)
         for row, pos in zip(b, (x, 0, z)):
             buffer += [number(v) for v in row] + [number(pos)]
     out.append(f'[sub_resource type="MultiMesh" id="Grass"]\ntransform_format = 1\ninstance_count = {len(spots)}\n'
                f'mesh = ExtResource("grass")\nbuffer = PackedFloat32Array({", ".join(buffer)})\n')
 
-    out.append('[node name="CampCorner" type="Node3D"]\n')
+    out.append('[node name="RiverBend" type="Node3D"]\n')
     out.append('[node name="Ground" type="StaticBody3D" parent="."]\n')
     out.append(f'[node name="Mesh" type="MeshInstance3D" parent="Ground"]\nposition = Vector3({middle[0]}, 0, {middle[1]})\ncast_shadow = 0\nmesh = SubResource("GroundMesh")\n')
     out.append('[node name="Collision" type="CollisionShape3D" parent="Ground"]\nshape = SubResource("GroundShape")\n')
@@ -297,17 +365,29 @@ def write_scene():
     walked, n = 0.0, 0
     for a, b in zip(ROAD, ROAD[1:]):
         walked += math.dist(a, b)
-        if walked > 2.9 and 25 < b[0] < 53:
+        if walked > 2.9 and 25 < b[0] < 100:
             walked, n = 0.0, n + 1
             turn = math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))
             m = basis(turn, 1)
             out.append(f'[node name="Dash{n}" type="MeshInstance3D" parent="RoadLines"]\ntransform = Transform3D({", ".join(number(v) for v in m.flatten())}, {number(b[0])}, 0.005, {number(b[1])})\ncast_shadow = 0\nmesh = SubResource("Dash")\n')
-    # Nobody can see these walls. They stay until the rest of the map is built.
+    # Nobody can see these walls. They run along the thick forest at the edges.
     out.append('[node name="Edges" type="StaticBody3D" parent="."]\n')
     cx, cz = (WEST + EAST) / 2, (NORTH + SOUTH) / 2
     for name, x, z, shape in (("North", cx, NORTH - 0.5, "Long"), ("South", cx, SOUTH + 0.5, "Long"), ("West", WEST - 0.5, cz, "Short"), ("East", EAST + 0.5, cz, "Short")):
         out.append(f'[node name="{name}" type="CollisionShape3D" parent="Edges"]\nposition = Vector3({x}, 3, {z})\nshape = SubResource("Wall{shape}")\n')
-    for title, group in (("Camp", camp), ("Forest", forest), ("Small", small)):
+    # The river, and low rails so you stay on the stepping stones.
+    out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), '[sub_resource type="BoxShape3D" id="Rail"]\nsize = Vector3(7.6, 4, 0.4)\n')
+    out.append('[node name="Water" type="StaticBody3D" parent="."]\n')
+    for i, (x, z, turn, long) in enumerate(river_blocks()):
+        out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Water{i}"]\nsize = Vector3({long:.2f}, 4, 4.2)\n')
+        out.append(f'[node name="Block{i + 1}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, 1, {z:.2f})\nrotation_degrees = Vector3(0, {turn:.1f}, 0)\nshape = SubResource("Water{i}")\n')
+    (ax, az), (bx, bz) = STONES[0], STONES[-1]
+    turn, long = math.atan2(-(bz - az), bx - ax), math.dist(STONES[0], STONES[-1])
+    for name, side in (("North", -1), ("South", 1)):
+        x = (ax + bx) / 2 + math.sin(turn) * side * 1.2
+        z = (az + bz) / 2 + math.cos(turn) * side * 1.2
+        out.append(f'[node name="Stones{name}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, 1, {z:.2f})\nrotation_degrees = Vector3(0, {math.degrees(turn):.1f}, 0)\nshape = SubResource("Rail")\n')
+    for title, group in (("Camp", camp), ("Places", places), ("Forest", forest), ("Small", small)):
         out.append(f'[node name="{title}" type="Node3D" parent="."]\n')
         count = {}
         for prop, x, z, turn, size, lean in group:
@@ -321,7 +401,10 @@ def write_scene():
                'light_color = Color(1, 0.72, 0.36, 1)\nlight_energy = 1.6\nomni_range = 4.5\nscript = ExtResource("firelight")\nflicker = 0.06\nspeed = 2.0\n')
     out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.4, 1.1, 51.5)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')
-    with open(os.path.join(GODOT, "scenes/camp_corner.tscn"), "w") as f:
+    for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):
+        out.append(f'[node name="{name}" type="OmniLight3D" parent="Places"]\nposition = Vector3({x}, 1.7, {z + front})\n'
+                   f'light_color = Color(1, 0.74, 0.4, 1)\nlight_energy = {energy}\nomni_range = 6.5\n')
+    with open(os.path.join(GODOT, "scenes/river_bend.tscn"), "w") as f:
         f.write("\n".join(out))
     print(len(forest), "trees,", len(small), "small things,", len(spots), "tufts of grass")
 

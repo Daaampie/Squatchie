@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Build the rest of the map in the style of the camp corner.
+**Next task:** Daampie walks around the whole map on the Pixel 10a. After a yes, chapter 2 is done and chapter 3 (camp life) can start.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
