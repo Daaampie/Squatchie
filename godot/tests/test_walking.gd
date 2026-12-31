@@ -24,14 +24,18 @@ func _run() -> void:
 	await _wait(20)
 	_check("a resting thumb does nothing", _speed() < 0.01)
 
+	_check("he stands still", _pose(&"Moving/blend_amount") == 0.0)
+
 	_drag(0, Vector2(300, 400) + Vector2(0.4, 0) * _joystick.radius)
 	await _wait(40)
 	_check("a small push walks", absf(_speed() - _player.walk_speed) < 0.05)
+	_check("he walks", _pose(&"Moving/blend_amount") == 1.0 and _pose(&"Pace/blend_position") < 0.05)
 	_check("pushing right goes right", _player.velocity.x > 0.0 and absf(_player.velocity.z) < 0.01)
 
 	_drag(0, Vector2(300, 400) + Vector2(0, -1) * _joystick.radius)
 	await _wait(40)
 	_check("a full push runs", absf(_speed() - _player.run_speed) < 0.05)
+	_check("he runs", _pose(&"Pace/blend_position") > 0.95)
 	_check("pushing up goes away from the camera", _player.velocity.z < 0.0)
 
 	_touch(1, Vector2(1000, 400), true)
@@ -228,6 +232,11 @@ func _walk(points: Array[Vector2]) -> bool:
 func _wait(frames: int) -> void:
 	for i in frames:
 		await physics_frame
+
+
+# How he moves his body right now.
+func _pose(what: StringName) -> float:
+	return _player.get_node("AnimationTree").get("parameters/" + what)
 
 
 func _speed() -> float:
