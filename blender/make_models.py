@@ -767,23 +767,26 @@ def bridge(name):
     """The deck of the road bridge, along x: planks on beams, over the lower river."""
     m = Model(name, 42)
     r = m.rnd
-    for i in range(20):
-        m.box((-4.275 + i * 0.45, -0.04, 0), (0.42, 0.13, 5.5 + r.uniform(-0.12, 0.12)), ("#7f6350", "#755a49", "#8a6d58")[i * 7 % 3],
+    for i in range(24):
+        m.box((-5.175 + i * 0.45, -0.04, 0), (0.42, 0.13, 5.5 + r.uniform(-0.12, 0.12)), ("#7f6350", "#755a49", "#8a6d58")[i * 7 % 3],
               turn=(0, r.uniform(-0.5, 0.5), 0), vary=0.07)
     for z in (-2.45, 0, 2.45):
-        m.box((0, -0.28, z), (9.0, 0.36, 0.3), WOOD_DARK, vary=0.03)
-    # Two frames that stand in the river.
-    for x in (-1.45, 1.45):
+        m.box((0, -0.28, z), (10.8, 0.36, 0.3), WOOD_DARK, vary=0.03)
+    # Three frames that stand in the river, with a crossed pair of beams.
+    for x in (-2.3, 0, 2.3):
         m.box((x, -0.52, 0), (0.32, 0.26, 5.6), "#5d3b28")
         for z in (-2.3, 0, 2.3):
-            m.pole((x, -1.6, z * 1.06), (x, -0.5, z), 0.17, 0.15, BARK, n=7)
+            m.pole((x, -2.0, z * 1.08), (x, -0.5, z), 0.17, 0.15, BARK, n=7)
+        for z in (-2.35, 2.35):
+            m.pole((x - 0.95, -0.4, z), (x, -1.3, z * 1.04), 0.07, 0.07, WOOD_DARK, n=5)
+            m.pole((x + 0.95, -0.4, z), (x, -1.3, z * 1.04), 0.07, 0.07, WOOD_DARK, n=5)
     # Stacked stones where it rests on the banks.
     for s in (-1, 1):
-        m.box((s * 3.95, -0.8, 0), (0.9, 0.95, 5.3), "#5e6b6a")
+        m.box((s * 4.95, -0.9, 0), (0.9, 1.3, 5.3), "#5e6b6a")
         for i in range(8):
             z = -2.75 + i * 0.786
-            m.lump((s * 3.75, -0.95, z), (0.5, 0.42, 0.45), ROCK, 0.16, vary=0.12)
-            m.lump((s * 3.9, -0.5, z + 0.2), (0.42, 0.24, 0.4), ROCK, 0.14, vary=0.12)
+            for y, x, size in ((-1.3, 4.55, 0.5), (-0.85, 4.7, 0.46), (-0.45, 4.85, 0.4)):
+                m.lump((s * x, y, z + (0.2 if y == -0.85 else 0)), (size, 0.3, 0.44), ROCK, 0.15, vary=0.12)
     return m
 
 
@@ -791,33 +794,33 @@ def bridge_rail(name):
     """One side of the bridge, along x. The outside faces +z."""
     m = Model(name, 37)
     r = m.rnd
-    for i in range(7):
-        x = -4.35 + i * 1.45
-        end = i in (0, 6)
+    for i in range(8):
+        x = -5.25 + i * 1.5
+        end = i in (0, 7)
         w = 0.3 if end else 0.18
         high = 1.22 if end else 1.05
         m.box((x, high / 2 - 0.2, 0), (w, high + 0.4, w), WOOD_DARK, turn=(0, 0, r.uniform(-1.5, 1.5)))
         if end:
             m.box((x, high + 0.03, 0), (0.42, 0.1, 0.42), WOOD, turn=(0, r.uniform(-4, 4), 0))
     for y, t in ((0.92, 0.3), (0.52, -0.3)):
-        m.box((0, y, -0.11), (8.8, 0.16, 0.08), WOOD, turn=(0, 0, t), vary=0.03)
-    m.box((0, 0.1, 0), (8.6, 0.14, 0.2), "#6a452e", vary=0.03)
+        m.box((0, y, -0.11), (10.6, 0.16, 0.08), WOOD, turn=(0, 0, t), vary=0.03)
+    m.box((0, 0.1, 0), (10.4, 0.14, 0.2), "#6a452e", vary=0.03)
     return m
 
 
 def step_stone(name):
-    """A tall flat boulder that stands on the river bed. Its top is as high as the banks."""
+    """A big flat boulder that stands on the river bed. Its top is at 0."""
     m = Model(name, 38)
     pts = []
     n = 9
-    for y, k in ((-1.45, 1.25), (-0.45, 1.14), (-0.06, 1.05), (0.02, 0.92)):
+    for y, k in ((-0.95, 1.3), (-0.3, 1.18), (-0.06, 1.06), (0.02, 0.93)):
         for i in range(n):
             t = math.tau * i / n
             q = 0.62 * k * (1 + 0.12 * math.sin(i * 2.4) + m.rnd.uniform(-0.04, 0.04))
             pts.append((math.cos(t) * q, y, math.sin(t) * q * 0.92))
     faces = [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(3) for i in range(n)]
     m.part(pts, faces + [tuple(range(3 * n, 4 * n))],
-           lambda p, up: "#939d98" if up > 0.5 else ("#4e5c5c" if p.y < -0.7 else "#75827f"), vary=0.07)
+           lambda p, up: "#939d98" if up > 0.5 else ("#4e5c5c" if p.y < -0.4 else "#75827f"), vary=0.07)
     return m
 
 
@@ -882,6 +885,112 @@ def brambles(name):
     return m
 
 
+# --- Small sights ----------------------------------------------------------
+
+def pine_giant(name):
+    """The oldest tree of the forest. You could sleep in the hollow at its foot."""
+    m = Model(name, 48)
+    r = m.rnd
+    n = 14
+    rings = ((-0.1, 2.0), (0.5, 1.55), (1.6, 1.25), (3.2, 1.08), (6.0, 0.85), (10.5, 0.3))
+    pts = []
+    for y, rad in rings:
+        for i in range(n):
+            t = math.tau * i / n
+            ridge = 1 + (0.14 if i % 2 else -0.06) * (1.3 if y < 1 else 0.7) + r.uniform(-0.03, 0.03)
+            pts.append((math.sin(t) * rad * ridge, y, math.cos(t) * rad * ridge))
+    m.part(pts, [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(5) for i in range(n)],
+           lambda p, up: "#7a4a33" if p.y > 0.6 else "#6a4030", mat="Leaves", vary=0.12)
+    # Roots that crawl over the ground.
+    for i in range(9):
+        t = math.tau * (i + 0.5) / 9
+        long = r.uniform(2.6, 3.5)
+        mid = Vector((math.sin(t + 0.12) * 2.1, 0.22, math.cos(t + 0.12) * 2.1))
+        m.pole((math.sin(t) * 1.2, 0.85, math.cos(t) * 1.2), mid, 0.42, 0.24, "#6a4030", n=6, mat="Leaves", vary=0.1)
+        m.pole(mid, (math.sin(t - 0.08) * long, -0.08, math.cos(t - 0.08) * long), 0.24, 0.07, "#5c382a", n=6, mat="Leaves", vary=0.1)
+    # The hollow, on the side of the camera.
+    door = [(-0.62, 0.02), (-0.66, 0.7), (-0.42, 1.35), (0.05, 1.75), (0.45, 1.3), (0.62, 0.65), (0.6, 0.02)]
+    lean = lambda y: 1.86 - 0.36 * min(y, 1.6)
+    m.part([(x * 1.22, y * 1.1, lean(y) - 0.02) for x, y in door], [tuple(range(7))], "#4a2b20", mat="Leaves", fix=False)
+    m.part([(x, y, lean(y) + 0.03) for x, y in door], [tuple(range(7))], "#1d120e", mat="Leaves", fix=False, vary=0)
+    for x, y, z, s in ((-1.25, 0.55, 0.95, 0.4), (1.3, 0.8, 0.6, 0.34), (0.9, 0.35, 1.5, 0.3)):
+        m.lump((x, y, z), (s, s * 0.45, s * 0.7), MOSS, 0.15, mat="Leaves")
+    for x, y in ((-0.98, 2.2), (-0.8, 2.6), (-1.02, 2.95)):
+        m.lump((x, y, 0.72), (0.3, 0.06, 0.22), "#d9a066", 0.08, mat="Leaves")
+    for a, y in ((0.9, 3.6), (4.2, 3.2), (2.6, 4.1)):
+        m.pole((math.sin(a) * 0.9, y, math.cos(a) * 0.9), (math.sin(a) * 2.3, y + 0.5, math.cos(a) * 2.3), 0.16, 0.05, BARK_DARK, n=5, mat="Leaves")
+    tiers = 7
+    for k in range(tiers):
+        f = k / (tiers - 1)
+        low, tall, wide = 4.4 + 7.0 * f, 3.4 - 1.0 * f, 3.9 * (1 - f * 0.76)
+        c = 13 if k < 5 else 9
+        turn = r.uniform(0, math.tau)
+        p = [(0, low + tall, 0), (0, low + tall * 0.25, 0)]
+        for i in range(2 * c):
+            t = turn + math.pi * i / c
+            out = wide * (r.uniform(0.9, 1.1) if i % 2 == 0 else r.uniform(0.66, 0.78))
+            p.append((math.cos(t) * out, low + (-r.uniform(0.05, 0.16) * tall if i % 2 == 0 else tall * 0.1), math.sin(t) * out))
+        faces = []
+        for i in range(2 * c):
+            a, b = 2 + i, 2 + (i + 1) % (2 * c)
+            faces += [(0, a, b), (1, b, a)]
+        green = ("#1f4a3c", "#25533f", "#2c5f45", "#336a4a")[min(3, int(f * 4))]
+        m.part(p, faces, lambda q, up, g=green: g if up > 0 else "#1b3f36", mat="Leaves", vary=0.08)
+    return m
+
+
+def standing_stone(name):
+    """One stone of the ring. Nobody knows who put them there."""
+    m = Model(name, 49)
+    r = m.rnd
+    n = 7
+    pts = []
+    for y, k, off in ((-0.1, 1.15, 0), (0.5, 1.05, 0.02), (1.25, 0.9, 0.05), (1.75, 0.55, 0.1)):
+        for i in range(n):
+            t = math.tau * i / n
+            q = k * r.uniform(0.9, 1.1)
+            pts.append((math.cos(t) * 0.5 * q + off, y + (r.uniform(-0.12, 0.12) if y > 1.5 else 0), math.sin(t) * 0.36 * q))
+    m.part(pts, [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(3) for i in range(n)] + [tuple(range(3 * n, 4 * n))],
+           lambda p, up: MOSS if up > 0.45 or p.y < 0.3 and p.x < 0 else "#87918c", vary=0.1)
+    # A worn mark: a big foot, or just moss?
+    m.lump((0.02, 0.98, 0.33), (0.1, 0.16, 0.05), "#5f6d69", 0.05)
+    for i in range(4):
+        m.lump((-0.09 + i * 0.065, 1.19 + 0.02 * math.sin(i + 1), 0.31), (0.028, 0.035, 0.04), "#5f6d69", 0.05)
+    for x, z, s in ((0.55, 0.3, 0.2), (-0.5, 0.35, 0.15)):
+        m.lump((x, s * 0.3, z), (s, s * 0.7, s), ROCK, 0.15)
+    return m
+
+
+def canoe(name):
+    """An old canoe on the bank, along x. It has a hole, so nobody paddles away in it."""
+    m = Model(name, 50)
+    half, n = 2.3, 9
+    rim, keel, side = [], [], []
+    for i in range(n):
+        f = -1 + 2 * i / (n - 1)
+        wide = 0.46 * (1 - abs(f) ** 2.6) + 0.015
+        up = 0.52 + 0.2 * abs(f) ** 3
+        rim.append((f * half, up, wide))
+        side.append((f * half * 0.97, 0.16 + 0.12 * abs(f) ** 3, wide * 0.86))
+        keel.append((f * half * 0.93, 0.02 + 0.14 * abs(f) ** 4, 0))
+    red, inside = "#a8492f", "#b98a58"
+    for s in (-1, 1):
+        flip = lambda row: [(x, y, z * s) for x, y, z in row]
+        shrink = lambda row: [(x * 0.97, y + 0.035, z * s * 0.9) for x, y, z in row]
+        for rows, color in ((flip(rim) + flip(side) + flip(keel), red), (shrink(rim) + shrink(side) + shrink(keel), inside)):
+            m.part(rows, [(k * n + i, k * n + i + 1, k * n + n + i + 1, k * n + n + i) for k in range(2) for i in range(n - 1)],
+                   lambda p, up, c=color: "#d9c79c" if c == red and p.y > 0.3 else c, fix=False, vary=0.07)
+        for a, b in zip(flip(rim), flip(rim)[1:]):
+            m.pole(a, b, 0.035, 0.035, WOOD, n=4)
+    for x in (-1.05, 0.95):
+        m.box((x, 0.47, 0), (0.26, 0.04, 0.72), WOOD)
+    m.lump((0.35, 0.24, 0.37), (0.22, 0.13, 0.05), "#2c1d17", 0.2)
+    m.pole((-0.9, 0.52, -0.55), (1.15, 0.62, 0.25), 0.026, 0.026, WOOD_CUT, n=5)
+    m.box((1.35, 0.63, 0.33), (0.5, 0.03, 0.17), WOOD_CUT, turn=(0, -21, 3))
+    m.lump((-1.3, 0.16, 0.05), (0.5, 0.08, 0.2), MOSS, 0.15)
+    return m
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 os.makedirs(OUT, exist_ok=True)
 DEEP = ["#1f4640", "#285449", "#316152"]
@@ -900,6 +1009,7 @@ models = [
     store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
     picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), step_stone("step_stone"),
     rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
+    pine_giant("pine_giant"), standing_stone("standing_stone"), canoe("canoe"),
 ]
 objects = [m.save() for m in models]
 # Lay them out side by side, so the .blend file is easy to look through.

@@ -9,7 +9,7 @@ uniform vec2 mask_size = vec2(1.0);
 uniform vec3 water : source_color = vec3(0.24, 0.45, 0.5);
 uniform vec3 foam : source_color = vec3(0.5, 0.68, 0.69);
 // How far from the bank the water starts, in meters.
-uniform float shore = 0.45;
+uniform float shore = 0.0;
 
 varying vec2 ground;
 

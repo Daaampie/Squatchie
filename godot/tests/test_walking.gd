@@ -76,38 +76,58 @@ func _run() -> void:
 	_check("you can walk through the woods to the berries", await _walk(
 			[Vector2(17, 51.6), Vector2(21.5, 50.2), Vector2(24.2, 48.6), Vector2(24.6, 45)]))
 	_check("you can walk from the camp over the stones to the store", await _walk(
-			[Vector2(10.8, 43), Vector2(10.8, 41.5), Vector2(13.4, 38), Vector2(17, 35), Vector2(21.5, 32.8), Vector2(28, 29), Vector2(34, 27.1),
-			Vector2(37.3, 28.4), Vector2(41.6, 30.4), Vector2(47, 32), Vector2(53, 34.2), Vector2(57.4, 33.6), Vector2(60, 35.5), Vector2(61.6, 40),
-			Vector2(58, 46), Vector2(58.8, 51.6), Vector2(66, 53.2)]))
+			[Vector2(10.8, 43), Vector2(10.8, 41.5), Vector2(13.4, 38), Vector2(13.6, 32), Vector2(10.2, 25), Vector2(16.5, 17), Vector2(22, 14.8),
+			Vector2(28, 11.8), Vector2(34, 13.4), Vector2(40, 15), Vector2(45.5, 13.2), Vector2(50, 9.8), Vector2(57, 9.4), Vector2(63.2, 12.3),
+			Vector2(68.8, 15.8), Vector2(72, 17.6), Vector2(77, 16.6), Vector2(82, 14), Vector2(88, 14.4), Vector2(94, 12.9), Vector2(100, 13.6),
+			Vector2(106, 18), Vector2(109, 23), Vector2(112, 28), Vector2(107.5, 36), Vector2(104.6, 44.5), Vector2(105.6, 51.2), Vector2(113, 53.4)]))
 	_check("you can walk back along the road and over the bridge", await _walk(
-			[Vector2(66, 54), Vector2(60, 53.6), Vector2(47, 54.3), Vector2(40, 54.8), Vector2(33, 57), Vector2(27.5, 60), Vector2(18, 61), Vector2(13, 59.5)]))
-	_check("you can walk to the rockslide", await _walk([Vector2(13.4, 38), Vector2(7.5, 31), Vector2(9, 24.5), Vector2(10.6, 22.4)]))
-	_check("you can walk to the fallen tree", await _walk([Vector2(60, 35.5), Vector2(66, 29), Vector2(73, 25.5), Vector2(75.6, 22)]))
-	_check("you can walk to the brambles", await _walk([Vector2(61.8, 40), Vector2(68, 39.5), Vector2(76, 41.8), Vector2(81, 41.2)]))
+			[Vector2(113, 54.4), Vector2(101, 54), Vector2(87, 54.3), Vector2(76, 54.9), Vector2(58, 55.6), Vector2(45, 58), Vector2(33, 56.8),
+			Vector2(27.5, 60), Vector2(18, 61), Vector2(13, 59.5)]))
+	_check("you can walk to the rockslide", await _walk([Vector2(16.5, 17), Vector2(13.5, 11), Vector2(9, 6), Vector2(13.4, 0), Vector2(13.8, -6),
+			Vector2(8.4, -12), Vector2(9.6, -18), Vector2(10.6, -19.9)]))
+	_check("you can walk to the fallen tree", await _walk([Vector2(106, 18), Vector2(111, 11.5), Vector2(117, 8), Vector2(124, 6.4), Vector2(129, 1),
+			Vector2(128.4, -6), Vector2(133, -12), Vector2(136.4, -18), Vector2(137, -20.4)]))
+	_check("you can walk to the brambles", await _walk([Vector2(112, 28), Vector2(117, 31), Vector2(123, 30.4), Vector2(129, 34), Vector2(135, 34.4),
+			Vector2(141, 31), Vector2(143, 30.8)]))
+
+	# Down the slope to the water, and back up.
+	_put(Vector3(78, 0, 37.4))
+	await _wait(5)
+	var top := _player.position.y
+	await _push_for(Vector2.LEFT, 10)
+	await _push_for(Vector2(-0.8, 0.6), 130)
+	var shore := _player.position.y
+	_check("you can walk down to the water", top > -0.3 and shore < -0.75 and shore > -1.2)
+	await _push_for(Vector2(0.9, -0.4), 130)
+	_check("and back up", _player.position.y > -0.2)
 
 	var wet := 0
-	for bank: Vector2 in [Vector2(29.5, 39), Vector2(33, 44), Vector2(42, 59), Vector2(36, 24)]:
+	for bank: Vector2 in [Vector2(54, 24), Vector2(60, 36), Vector2(66, 48), Vector2(74, 60), Vector2(70, -8), Vector2(80, -20)]:
 		for from_z: float in [-1.0, 0.0, 1.0]:
 			_put(Vector3(bank.x, 0, bank.y + from_z))
-			await _push_for(Vector2.RIGHT, 100)
-			wet += int(_player.position.x > 48.0)
+			await _push_for(Vector2.RIGHT, 140)
+			wet += int(_player.position.x > bank.x + 9.0)
 	_check("the river stops you", wet == 0)
 	# He may slide along the stones to the other side, but never off them.
 	var furthest := 0.0
+	var lowest := 0.0
+	var along := Vector2(0.84, 0.54).normalized()
 	for way: Vector2 in [Vector2.UP, Vector2.DOWN]:
-		_put(Vector3(38, 0, 28.6))
+		_put(Vector3(66, -0.8, 14))
 		_touch(0, Vector2(300, 400), true)
 		_drag(0, Vector2(300, 400) + way * _joystick.radius)
 		for i in 60:
 			await physics_frame
-			if _player.position.x > 35.5 and _player.position.x < 40.0:
-				furthest = maxf(furthest, absf(_player.position.z - 27.4 - (_player.position.x - 35.1) * 0.445))
+			var off := Vector2(_player.position.x - 66, _player.position.z - 14)
+			if absf(off.dot(along)) < 2.6:
+				furthest = maxf(furthest, absf(off.cross(along)))
+				lowest = minf(lowest, _player.position.y)
 		_touch(0, Vector2(300, 400), false)
-	_check("you can't fall off the stepping stones", furthest < 1.1)
+	_check("you can't fall off the stepping stones", furthest < 1.1 and lowest > -0.95)
 
-	var inside := Rect2(1, 18.5, 83, 44.5)
+	var inside := Rect2(1, -24, 145, 87)
 	var outside := 0
-	for from: Vector2 in [Vector2(80, 51), Vector2(10.6, 22.4), Vector2(75.6, 22), Vector2(81, 41.2), Vector2(12.5, 61), Vector2(4, 58.5)]:
+	for from: Vector2 in [Vector2(142, 51), Vector2(10.6, -19.9), Vector2(137, -20.4), Vector2(143, 31), Vector2(12.5, 61), Vector2(4, 58.5)]:
 		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			_put(Vector3(from.x, 0, from.y))
 			await _push_for(way, 110)
@@ -115,8 +135,7 @@ func _run() -> void:
 				print("      outside from ", from, " going ", way)
 				outside += 1
 	_check("you stay inside the map", outside == 0)
-
-	_check("nobody can stand over the river", _dry_everywhere(main))
+	_check("nobody can stand in the river", _dry_everywhere(main))
 
 	print("Failed checks: %d" % _failed)
 	quit(1 if _failed else 0)
@@ -148,10 +167,10 @@ func _dry_everywhere(main: Node3D) -> bool:
 		var spot: Vector2i = to_do.pop_back()
 		var at := Vector2(spot) * STEP
 		var inside := (mask.get_pixelv(Vector2i((at - from) * pixels)).a - 0.5) * 6.0
-		if inside > -0.2:
+		if inside > 0.1:
 			var on_bridge := bridge.to_local(Vector3(at.x, 0, at.y))
 			var on_stone := stones.any(func(s: Node3D) -> bool: return Vector2(s.position.x, s.position.z).distance_to(at) < 1.5)
-			if not on_stone and (absf(on_bridge.x) > 4.6 or absf(on_bridge.z) > 2.6):
+			if not on_stone and (absf(on_bridge.x) > 5.6 or absf(on_bridge.z) > 2.6):
 				wet += 1
 				if wet < 9:
 					print("      over the water at ", at)
@@ -164,6 +183,11 @@ func _dry_everywhere(main: Node3D) -> bool:
 			if space.intersect_shape(query, 1).is_empty():
 				to_do.append(next)
 	print("      looked at %d spots" % seen.size())
+	# He has to be able to reach the small sights too.
+	for sight: Vector2 in [Vector2(44, 37), Vector2(40, -6), Vector2(108, -12.5), Vector2(77, 38)]:
+		if not seen.has(Vector2i(sight / STEP)):
+			print("      can't reach ", sight)
+			return false
 	return wet == 0
 
 

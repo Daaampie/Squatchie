@@ -2,6 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/bridge.glb" id="Model"]
 
-[node name="Bridge" type="Node3D"]
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(11.0, 0.5, 5.0)
+
+[node name="Bridge" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, -0.22, 0)
+shape = SubResource("Shape")
