@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the new main character on the Pixel 10a. After that comes chapter 3, camp life, when Daampie says yes.
+**Next task:** Chapter 3, camp life.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -77,7 +77,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 
 - [x] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera. Details: [chapter file](chapters/01-player-movement.md).
 - [x] **Chapter 2: World and map.** Map sketch first (approved), with the camp in the bottom left corner, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player. Details: [chapter file](chapters/02-world-and-map.md).
-- [ ] **Main character.** The Cheerful Woodsman replaces the blocky placeholder, and he stands, walks and runs. In the game, waiting for Daampie to try him. `blender/make_character.py` makes him.
+- [x] **Main character.** The Cheerful Woodsman replaces the blocky placeholder, and he stands, walks and runs. `blender/make_character.py` makes him.
 - [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
 - [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)*
 - [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait.
@@ -189,6 +189,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2026-12-31 | Daampie loves the look of the camp corner, and it runs well on the Pixel 10a. The rest of the map gets the same style. |
 | 2026-12-31 | The tent stands on the ground, without a wooden deck |
 | 2026-12-31 | The main character is "The Cheerful Woodsman", picked from four versions: ginger hair, a big beard, slightly chubby, with a yellow beanie, red flannel shirt, suspenders and a green backpack |
+| 2026-12-31 | He walks and runs upright and relaxed, without rocking from side to side. Daampie: "its great!" |
 
 ## Later (not in the MVP)
 
