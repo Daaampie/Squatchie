@@ -49,6 +49,7 @@ The order below is a proposal. It moves danger up from last place to fourth, bec
 ### Phase 3: Google Play
 
 - [ ] Google Play developer account
+- [ ] Check that the name Squatchie is free to use
 - [ ] App icon, screenshots, store text and privacy policy
 - [ ] Signed release build (`.aab`) that meets Google's current target Android version
 - [ ] Closed test. New personal accounts need [at least 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), so find testers early.
@@ -63,18 +64,26 @@ The order below is a proposal. It moves danger up from last place to fourth, bec
 - Warm golden light glowing from inside tents and the cave.
 - Firewatch is inspiration for color and mood only. We never copy it.
 
+## Controls: what other games do
+
+- [Among Us](https://www.ludo.guide/guide/among-us/introduction-to-among-us/1-4-understanding-the-ui-controls): joystick on the left, Use button on the right, and extra buttons that appear only when they can be used.
+- [Brawl Stars](https://www.memuplay.com/blog/best-brawl-stars-control-and-sensitivity-settings.html): the right thumb handles every action button, with the main one where the thumb rests.
+- [Call of Duty: Mobile](https://blog.activision.com/call-of-duty/2019-10/Getting-a-Grip-on-the-Call-of-Duty-Mobile-Controls): joystick on the left, and pushing it forward sprints.
+- [Apple's game design guide](https://developer.apple.com/design/human-interface-guidelines/game-controls.md): show the joystick wherever the thumb lands, and combine walking and sprinting in one control.
+
 ## Open questions
 
 These are Claude's suggestions. **None of them is decided yet.**
 
 | Question | Suggestion |
 | --- | --- |
-| Controls | Landscape. A joystick appears under the left thumb: a small push sneaks, a full push runs. One right-hand button changes between steal, hide and enter. |
+| Controls: details | Landscape. The joystick appears where the left thumb lands: a small push sneaks, a full push runs. A big right button is for Grab and Enter. A smaller Hide button lights up near a bush. |
 | Blur Meter | Moving keeps you blurry. Standing in a flashlight beam makes the photo sharper. Bushes hide you completely, but running makes noise. |
 | Forest name | Gifford Pinecone Forest, a wink at Washington's real Gifford Pinchot National Forest |
 | Test phone | Which Android phone does Daampie have to try builds on? |
 | Sunrise | It is in the core loop but not in the MVP list. Suggestion: leave the time limit for later. |
 | Chapter order | Danger fourth, before reward and cave |
+| Standing out | [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) (Apple Arcade, not on Android) is also about a Sasquatch who steals food from campers, hides from rangers and wears disguises. Suggestion: make staying blurry in photos the heart of the game, and keep our name, art and story clearly different. |
 
 ## Decisions
 
@@ -82,6 +91,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 | --- | --- |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
+| 2026-12-31 | Controls: a virtual joystick for walking, plus separate buttons for certain actions. The details are still open. |
 | 2026-12-31 | The MVP has one campground, one camper and one cave upgrade |
 
 ## Later (not in the MVP)
