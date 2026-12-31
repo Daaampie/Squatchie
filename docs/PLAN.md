@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the first test build on the Pixel 10a.
+**Next task:** Chapter 1, player movement: walk around a plain test area with the joystick.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -68,8 +68,8 @@ World, looks and controls. When we have to choose where to spend time, these com
 - [x] First version of this plan
 - [x] Plan rewritten for the new concept
 - [x] Daampie approves the plan
-- [ ] Empty Godot 4.8 project in `godot/`, set up for phones (made, waiting for Daampie to try it)
-- [ ] First test build opens on the Pixel 10a
+- [x] Empty Godot 4.8 project in `godot/`, set up for phones
+- [x] First test build opens on the Pixel 10a
 
 ### Phase 1: MVP
 
