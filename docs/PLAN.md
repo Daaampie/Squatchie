@@ -32,11 +32,11 @@ Anything marked *(proposed)* is Claude's idea and is not decided yet.
 - **Store:** a small roadside shop for photos and camp items.
 - **Cave:** where Squatchie maybe lives, a secret to discover. *(Proposed: it comes in an update, with the deep forest.)*
 
-**Gentle survival** *(proposed)*:
+**No failing.** You can't lose, die or do it wrong. Looking after yourself gives you nice extras, and skipping it costs nothing. *(The bonuses are proposed.)*
 
-- **Food gives energy.** Being hungry only slows you down.
-- **The fire keeps you warm.** If you get too cold, the night ends early and you wake up in your tent.
-- **You never die** and you never lose your camp.
+- **A good meal** gives extra energy for the day.
+- **A warm fire** makes the night longer and nicer.
+- **A missed photo** is fine. Squatchie always comes back another night.
 
 **Taking a photo** *(proposed)*:
 
@@ -74,7 +74,7 @@ The first version is small: put up the tent, chop one tree, cook one meal, light
 
 - [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
 - [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
-- [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, light the campfire and cook a meal. Food gives energy and the fire keeps you warm.
+- [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, light the campfire and cook a meal. A good meal and a warm fire give bonuses.
 - [ ] **Chapter 4: Night visit.** Night falls, Squatchie shows up, and you try to get a photo. In the morning he has left a trace.
 - [ ] **Chapter 5: Store.** Sell your photo and buy one camp upgrade that you can see at your camp.
 - [ ] **Chapter 6: Day after day.** Sleep, start the next day, and save the game.
@@ -108,6 +108,7 @@ The first version is small: put up the tent, chop one tree, cook one meal, light
 - Accents: deep barn red, faded forest green, bright mustard yellow.
 - Warm golden light glowing from the tent, the campfire and the store.
 - Firewatch is inspiration for color and mood only. We never copy it.
+- Animal Crossing and Tomodachi are inspiration for the relaxed, no-failing feel only. We never copy them.
 
 ## Controls
 
@@ -146,7 +147,6 @@ These are Claude's suggestions. **None of them is decided yet.**
 | Ending | None. You can always keep camping. |
 | First version | The small MVP and the chapter order above |
 | Buttons | One changing action button, plus a camera button |
-| How hard is survival? | Gentle: hunger slows you down, cold ends the night early, and you never die |
 | Hunting | Daampie's idea, still being discussed. Suggestion: "hunt" animals with the camera, because shooting them would clash with the cozy mood. |
 
 ## Decisions
@@ -156,6 +156,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 | 2026-12-31 | New concept: a cozy survival game with Bigfoot in it. This replaces playing as a snack-stealing Sasquatch, which was too close to Sneaky Sasquatch. |
 | 2026-12-31 | A game we can keep adding to, with a map that grows through updates |
 | 2026-12-31 | Mood: cozy and funny, with only very slightly spooky nights |
+| 2026-12-31 | No failing. Food and warmth give bonuses, never penalties. |
 | 2026-12-31 | Three places: campground, store and cave |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
