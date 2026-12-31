@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pine_small.glb" id="Model"]
+
+[sub_resource type="CylinderShape3D" id="Shape"]
+radius = 0.22
+height = 2.0
+
+[node name="PineSmall" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shape")

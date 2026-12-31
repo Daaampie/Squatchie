@@ -1,0 +1,504 @@
+"""Makes the low-poly models and saves them as .blend and .glb.
+
+Run from the repo root:
+    blender --background --factory-startup --python blender/make_models.py
+
+Every model is built in Godot's directions: x is right, y is up and z points
+towards the camera, in meters. Colors are painted on the faces, so there are no
+textures. Materials: Paint (normal), Leaves (sways and fades), Glow (always
+bright) and Flame (flickers).
+"""
+import math
+import os
+import random
+
+import bmesh
+import bpy
+from mathutils import Euler, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "godot", "assets", "models")
+
+BARK = "#5e3626"
+BARK_DARK = "#46291f"
+WOOD = "#9a6a43"
+WOOD_DARK = "#74492f"
+WOOD_CUT = "#d3a066"
+MOSS = "#6d8a45"
+ROCK = "#7c8784"
+CANVAS = "#e2c98f"
+MUSTARD = "#dda32c"
+BARN_RED = "#8e2f2a"
+METAL = "#8d9694"
+DARK = "#26292a"
+
+
+def rgb(code, shade=1.0):
+    """Turns "#rrggbb" into the linear color Blender and glTF store."""
+    out = []
+    for i in (1, 3, 5):
+        c = min(int(code[i:i + 2], 16) / 255 * shade, 1.0)
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return (*out, 1.0)
+
+
+def new_material(name):
+    """A material that shows the painted colors. Godot swaps it for its own."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    paint = nodes.new("ShaderNodeVertexColor")
+    paint.layer_name = "Color"
+    mat.node_tree.links.new(paint.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
+class Model:
+    def __init__(self, name, seed=1):
+        self.name = name
+        self.rnd = random.Random(seed)
+        self.bm = bmesh.new()
+        self.paint = self.bm.loops.layers.float_color.new("Color")
+        self.materials = []
+
+    def part(self, points, faces, color, mat="Paint", vary=0.05, fix=True):
+        """Adds a piece. `color` is one color, or a function of the face middle."""
+        if mat not in self.materials:
+            self.materials.append(mat)
+        verts = [self.bm.verts.new((p[0], -p[2], p[1])) for p in points]
+        made = []
+        for f in faces:
+            face = self.bm.faces.new([verts[i] for i in f])
+            face.material_index = self.materials.index(mat)
+            made.append(face)
+        if fix:
+            bmesh.ops.recalc_face_normals(self.bm, faces=made)
+        for face in made:
+            m = face.calc_center_median()
+            face.normal_update()
+            up = face.normal.z
+            c = color(Vector((m.x, m.z, -m.y)), up) if callable(color) else color
+            value = rgb(c, 1 + self.rnd.uniform(-vary, vary))
+            for loop in face.loops:
+                loop[self.paint] = value
+
+    def box(self, at, size, color, turn=(0, 0, 0), taper=1.0, **kw):
+        """`turn` is in degrees. `taper` makes the top smaller."""
+        r = Euler([math.radians(a) for a in turn], "YXZ")
+        pts = []
+        for y in (-0.5, 0.5):
+            t = taper if y > 0 else 1.0
+            for x, z in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5)):
+                v = Vector((x * size[0] * t, y * size[1], z * size[2] * t))
+                v.rotate(r)
+                pts.append(v + Vector(at))
+        self.part(pts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
+                        (2, 3, 7, 6), (3, 0, 4, 7)], color, **kw)
+
+    def pole(self, a, b, r0, r1, color, n=7, end=None, wobble=0.0, **kw):
+        """A round beam from a to b."""
+        a, b = Vector(a), Vector(b)
+        axis = (b - a).normalized()
+        side = axis.cross(Vector((0, 0, 1) if abs(axis.z) < 0.9 else (1, 0, 0))).normalized()
+        other = axis.cross(side)
+        pts = []
+        for c, r in ((a, r0), (b, r1)):
+            for i in range(n):
+                t = math.tau * i / n
+                q = r * (1 + self.rnd.uniform(-wobble, wobble))
+                pts.append(c + side * math.cos(t) * q + other * math.sin(t) * q)
+        self.part(pts, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+                  + [tuple(range(n)), tuple(range(n, 2 * n))],
+                  color if end is None else (
+                      lambda m, up: end if min((m - a).length, (m - b).length) < 0.02 else color),
+                  **kw)
+
+    def lump(self, at, size, color, rough=0.12, detail=1, flat=None, **kw):
+        """A rock, bush or other rounded shape. `flat` cuts it off at that height."""
+        tmp = bmesh.new()
+        bmesh.ops.create_icosphere(tmp, subdivisions=detail, radius=1)
+        pts = []
+        for v in tmp.verts:
+            k = 1 + self.rnd.uniform(-rough, rough)
+            p = Vector((v.co.x * size[0] * k, v.co.z * size[1] * k, v.co.y * size[2] * k)) + Vector(at)
+            if flat is not None:
+                p.y = max(p.y, flat)
+            pts.append(p)
+        faces = [[v.index for v in f.verts] for f in tmp.faces]
+        tmp.free()
+        self.part(pts, faces, color, **kw)
+
+    def leaf(self, a, b, width, color, bend=0.0, **kw):
+        """A thin pointed leaf, visible from both sides."""
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        side = Vector((-d.z, 0, d.x))
+        side = side.normalized() if side.length > 0.001 else Vector((1, 0, 0))
+        mid = a + d * 0.45 + Vector((0, bend, 0))
+        self.part([a, mid + side * width, b, mid - side * width],
+                  [(0, 1, 2), (0, 2, 3)], color, fix=False, **kw)
+
+    def save(self):
+        mesh = bpy.data.meshes.new(self.name)
+        self.bm.to_mesh(mesh)
+        self.bm.free()
+        mesh.color_attributes.active_color = mesh.color_attributes["Color"]
+        mesh.color_attributes.render_color_index = 0  # The exporter takes this one.
+        for m in self.materials:
+            mesh.materials.append(bpy.data.materials.get(m) or new_material(m))
+        obj = bpy.data.objects.new(self.name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, self.name + ".glb"),
+                                  use_selection=True, export_yup=True, export_animations=False)
+        print("MODEL", self.name, len(mesh.polygons), "faces")
+        return obj
+
+
+# --- Forest ---------------------------------------------------------------
+
+def pine(name, seed, height, radius, tiers, bare, greens):
+    m = Model(name, seed)
+    r = m.rnd
+    m.pole((0, -0.1, 0), (0, height * 0.75, 0), 0.055 * height ** 0.75 + 0.06, 0.05, BARK, n=6, wobble=0.12, mat="Leaves")
+    for i in range(3):
+        t = r.uniform(0, math.tau)
+        m.pole((0, 0.28, 0), (math.cos(t) * 0.42, -0.08, math.sin(t) * 0.42), 0.13, 0.05, BARK_DARK, n=4, mat="Leaves")
+    lean = Vector((r.uniform(-0.12, 0.12), 0, r.uniform(-0.12, 0.12)))
+    for k in range(tiers):
+        f = k / (tiers - 1)
+        low = height * (bare + (0.86 - bare) * f)
+        tall = height * (1 - bare) / tiers * (1.9 if k < tiers - 1 else 1.5)
+        wide = radius * (1 - f * 0.78) * r.uniform(0.93, 1.07)
+        n = 9 if k < tiers - 2 else 7
+        turn = r.uniform(0, math.tau)
+        c = lean * f
+        top = c * 1.1 + Vector((0, min(low + tall, height), 0))
+        pts = [top, c + Vector((0, low + tall * 0.22, 0))]
+        for i in range(2 * n):
+            t = turn + math.pi * i / n
+            out = wide * (r.uniform(0.92, 1.1) if i % 2 == 0 else r.uniform(0.62, 0.74))
+            drop = -r.uniform(0.02, 0.14) * tall if i % 2 == 0 else tall * 0.12
+            pts.append(c + Vector((math.cos(t) * out, low + drop, math.sin(t) * out)))
+        faces = []
+        for i in range(2 * n):
+            a, b = 2 + i, 2 + (i + 1) % (2 * n)
+            faces += [(0, a, b), (1, b, a)]
+        green = greens[min(int(f * len(greens)), len(greens) - 1)]
+        under = greens[0]
+        m.part(pts, faces, lambda p, up, g=green, u=under: g if up > 0 else u, mat="Leaves", vary=0.07)
+    return m
+
+
+def bush(name, seed, colors, berries=False):
+    m = Model(name, seed)
+    for i in range(4):
+        t = math.tau * i / 4 + m.rnd.uniform(-0.4, 0.4)
+        s = m.rnd.uniform(0.34, 0.5)
+        m.lump((math.cos(t) * 0.36, s * 0.7, math.sin(t) * 0.3), (s, s * 0.85, s), colors[i % 2], 0.16, mat="Leaves", flat=0)
+    m.lump((0, 0.6, 0), (0.5, 0.42, 0.46), colors[2], 0.16, mat="Leaves")
+    if berries:
+        for i in range(16):
+            t, h = m.rnd.uniform(0, math.tau), m.rnd.uniform(0.35, 1.0)
+            w = 0.72 * math.sqrt(max(0.1, 1 - (h - 0.3) ** 2 / 0.6))
+            m.lump((math.cos(t) * w, h, math.sin(t) * w * 0.9), (0.055, 0.055, 0.055), "#c22f3f", 0, 0 + 1, mat="Leaves")
+    return m
+
+
+def fern(name, seed, color):
+    m = Model(name, seed)
+    for i in range(9):
+        t = math.tau * i / 9 + m.rnd.uniform(-0.2, 0.2)
+        l = m.rnd.uniform(0.5, 0.75)
+        m.leaf((0, 0.03, 0), (math.cos(t) * l, m.rnd.uniform(0.12, 0.3), math.sin(t) * l), 0.09, color, bend=0.22, mat="Leaves", vary=0.14)
+    return m
+
+
+def grass(name, seed, color):
+    m = Model(name, seed)
+    for i in range(7):
+        t = m.rnd.uniform(0, math.tau)
+        o = Vector((m.rnd.uniform(-0.12, 0.12), 0, m.rnd.uniform(-0.12, 0.12)))
+        m.leaf(o, o + Vector((math.cos(t) * 0.12, m.rnd.uniform(0.2, 0.38), math.sin(t) * 0.1)), 0.028, color, mat="Leaves", vary=0.14)
+    return m
+
+
+def rock(name, seed, size, moss):
+    m = Model(name, seed)
+    m.lump((0, size[1] * 0.45, 0), size, lambda p, up: MOSS if moss and up > 0.72 else ROCK, 0.17, detail=1, flat=-0.05, vary=0.09)
+    return m
+
+
+def stump(name):
+    m = Model(name, 5)
+    m.pole((0, -0.05, 0), (0, 0.5, 0), 0.42, 0.32, BARK, n=9, end=WOOD_CUT, wobble=0.08)
+    m.pole((0, 0.49, 0), (0, 0.515, 0), 0.17, 0.17, "#b98550", n=8)
+    for i in range(5):
+        t = math.tau * i / 5 + 0.3
+        m.pole((math.cos(t) * 0.25, 0.2, math.sin(t) * 0.25), (math.cos(t) * 0.68, -0.05, math.sin(t) * 0.68), 0.13, 0.05, BARK_DARK, n=5)
+    return m
+
+
+def fallen_log(name):
+    m = Model(name, 6)
+    m.pole((-1.7, 0.3, 0.1), (1.6, 0.27, -0.08), 0.34, 0.27, BARK, n=8, end=WOOD_CUT, wobble=0.07)
+    m.lump((-0.5, 0.53, 0.02), (0.75, 0.1, 0.25), MOSS, 0.15)
+    m.lump((0.8, 0.5, -0.04), (0.4, 0.08, 0.2), "#5c7a40", 0.15)
+    m.pole((0.4, 0.4, 0), (0.7, 0.95, 0.15), 0.08, 0.04, BARK_DARK, n=5)
+    return m
+
+
+def mushrooms(name):
+    m = Model(name, 7)
+    for x, z, h in ((0, 0, 0.26), (0.2, 0.08, 0.17), (-0.14, 0.12, 0.13)):
+        m.pole((x, 0, z), (x, h, z), h * 0.2, h * 0.16, "#eadcc0", n=6)
+        m.pole((x, h * 0.8, z), (x, h * 1.35, z), h * 0.62, h * 0.18, "#b8432f", n=8)
+        for t in (0.4, 2.4, 4.3):
+            m.box((x + math.cos(t) * h * 0.36, h * 1.15, z + math.sin(t) * h * 0.36), (h * 0.14,) * 3, "#f3e6cd")
+    return m
+
+
+# --- Camp -----------------------------------------------------------------
+
+def tent(name):
+    m = Model(name, 11)
+    y0, w, top = 0.0, 1.45, 2.4
+    back, front = -1.55, 1.15
+    wall = 0.55
+
+    def slice_(z, sag=0.0):
+        return [(-w, y0, z), (-w - 0.06, y0 + wall, z), (0, top - sag, z), (w + 0.06, y0 + wall, z), (w, y0, z)]
+    mid = (back + front) / 2
+    a, b, c = slice_(back), slice_(mid, 0.12), slice_(front)
+    pts = a + b + c
+    shade = lambda p, up: CANVAS if up > 0.1 else "#cdb27a"
+    m.part(pts, [(i + s, i + s + 1, i + s + 6, i + s + 5) for s in (0, 5) for i in range(4)], shade, fix=False, vary=0.04)
+    m.part(a, [(0, 1, 2, 3, 4)], "#c2a66e", fix=False)
+    # Front: warm light inside, with the two flaps tied open.
+    f = front - 0.02
+    m.part([(-0.72, y0 + 0.01, f), (0.72, y0 + 0.01, f), (0.0, top - 0.5, f)], [(0, 1, 2)],
+           "#ffb44d", mat="Glow", fix=False)
+    m.part([(-0.42, y0 + 0.02, f + 0.01), (0.42, y0 + 0.02, f + 0.01), (0, y0 + 1.15, f + 0.01)], [(0, 1, 2)],
+           "#ffdf94", mat="Glow", fix=False)
+    for s in (-1, 1):
+        m.part([(s * w, y0, front), (s * (w + 0.06), y0 + wall, front), (0, top, front), (0, top - 0.45, front + 0.02), (s * 0.7, y0, front + 0.02)],
+               [(0, 1, 2, 3, 4)], "#e9d4a0", fix=False)
+        m.part([(s * 0.68, y0, front + 0.03), (0, top - 0.45, front + 0.03), (s * 0.62, y0 + 0.75, front + 0.34), (s * 0.95, y0, front + 0.42)],
+               [(0, 1, 2), (0, 2, 3)], "#f0dcab", fix=False)
+        # Ropes and pegs.
+        for z in (back, front):
+            m.pole((s * (w + 0.06), y0 + wall, z), (s * 2.5, 0.05, z + (0.35 if z > 0 else -0.35)), 0.016, 0.016, "#d9cfb4", n=3)
+            m.pole((s * 2.5, 0.2, z + (0.35 if z > 0 else -0.35)), (s * 2.46, -0.05, z + (0.35 if z > 0 else -0.35)), 0.035, 0.02, MUSTARD, n=4)
+    m.pole((0, top - 0.02, back - 0.18), (0, top - 0.02, front + 0.22), 0.045, 0.045, WOOD_DARK, n=5)
+    # Patches: this tent has seen a few summers.
+    slope = math.degrees(math.atan2(top - y0 - wall, w + 0.06))
+    m.box((0.82, 1.48, 0.35), (0.42, 0.03, 0.4), BARN_RED, turn=(8, 0, -slope))
+    m.box((-0.95, 1.33, -0.6), (0.36, 0.03, 0.46), "#4d7466", turn=(-6, 0, slope))
+    # Rolled mat and boots by the door.
+    m.pole((1.25, 0.13, 1.6), (1.8, 0.13, 1.55), 0.13, 0.13, "#4d7466", n=8, end="#7aa08f")
+    for x in (-1.2, -1.45):
+        m.box((x, 0.1, 1.62), (0.15, 0.2, 0.17), "#4a2f20")
+        m.box((x, 0.05, 1.72), (0.15, 0.1, 0.24), "#4a2f20")
+    return m
+
+
+def car(name):
+    """A small, tired hatchback. Its front points to +x."""
+    m = Model(name, 12)
+    red, light, glass = "#b0573a", "#c4694a", "#9fbdb8"
+    # Lower body with wheel gaps suggested by dark arches.
+    m.box((0, 0.62, 0), (3.5, 0.5, 1.56), red, taper=0.99, vary=0.02)
+    m.box((1.22, 0.93, 0), (1.05, 0.16, 1.5), light, turn=(0, 0, -4), taper=0.96, vary=0.02)
+    m.box((-1.5, 0.92, 0), (0.45, 0.16, 1.48), light, taper=0.96, vary=0.02)
+    # Cabin: windows below, roof on top.
+    y0, y1 = 0.86, 1.42
+    low, high = (-1.62, 0.78), (-1.32, 0.3)
+    pts = [(low[0], y0, -0.72), (low[1], y0, -0.72), (low[1], y0, 0.72), (low[0], y0, 0.72),
+           (high[0], y1, -0.6), (high[1], y1, -0.6), (high[1], y1, 0.6), (high[0], y1, 0.6)]
+    m.part(pts, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], glass, vary=0.03)
+    m.box(((high[0] + high[1]) / 2, y1 + 0.03, 0), (1.72, 0.08, 1.28), light, vary=0.02)
+    for z in (-1, 1):
+        for x0, x1 in ((low[0], high[0]), (-0.42, -0.42), (low[1], high[1])):
+            m.pole((x0, y0, z * 0.725), (x1, y1, z * 0.605), 0.045, 0.045, red, n=4)
+        # Doors. The driver's one came from another car.
+        m.box((0.2, 0.68, z * 0.785), (1.12, 0.44, 0.03), "#6f8f86" if z > 0 else red, vary=0.02)
+        m.box((0.58, 0.82, z * 0.81), (0.16, 0.035, 0.03), DARK)
+        m.box((0.78, 1.0, z * 0.86), (0.1, 0.13, 0.2), DARK)
+        for x in (-1.12, 1.12):
+            m.pole((x, 0.44, z * 0.6), (x, 0.44, z * 0.795), 0.42, 0.42, "#3d2a24", n=10)
+            m.pole((x, 0.33, z * 0.55), (x, 0.33, z * 0.83), 0.33, 0.33, DARK, n=10)
+            if not (z > 0 and x < 0):  # One hubcap is long gone.
+                m.pole((x, 0.33, z * 0.83), (x, 0.33, z * 0.86), 0.18, 0.15, "#b9bdb2", n=8)
+    # Front: round lamps, one of them blind. Bumper held up with tape.
+    for z in (-0.52, 0.52):
+        m.pole((1.72, 0.7, z), (1.79, 0.7, z), 0.15, 0.15, "#f3e3b0" if z > 0 else "#6d706a", n=8)
+        m.box((-1.76, 0.72, z), (0.05, 0.16, 0.26), "#d2452f")
+    m.box((1.76, 0.68, 0), (0.05, 0.16, 0.6), DARK)
+    m.box((1.8, 0.4, 0), (0.14, 0.15, 1.6), METAL, turn=(0, 5, 0))
+    m.box((1.81, 0.42, 0.45), (0.17, 0.2, 0.1), MUSTARD, turn=(0, 5, 0))
+    m.box((-1.8, 0.42, 0), (0.14, 0.15, 1.58), METAL)
+    m.box((-1.88, 0.55, 0), (0.03, 0.14, 0.42), "#e8dcb8")
+    # Rust and mud.
+    m.box((-1.0, 0.45, 0.79), (0.0 + 0.5, 0.1, 0.02), "#6b3a26", turn=(0, 0, 4))
+    m.box((1.45, 0.5, 0.79), (0.34, 0.14, 0.02), "#6b3a26", turn=(0, 0, -8))
+    # Roof rack, stacked too high.
+    for x in (-1.1, 0.1):
+        m.box((x, 1.52, 0), (0.06, 0.06, 1.3), DARK)
+    m.box((-0.75, 1.72, 0.12), (0.85, 0.34, 0.72), "#7a4c31", turn=(6, 0, 0))
+    m.box((-0.75, 1.72, 0.12), (0.1, 0.36, 0.74), "#d8b071", turn=(6, 0, 0))
+    m.pole((-0.1, 1.68, -0.5), (-0.1, 1.68, 0.5), 0.17, 0.17, MUSTARD, n=8, end="#b9811d")
+    m.box((-0.7, 1.99, 0.05), (0.6, 0.2, 0.5), "#4d7466", turn=(-10, 0, 3))
+    m.pole((-1.3, 1.62, -0.45), (0.45, 1.62, -0.42), 0.035, 0.035, WOOD_CUT, n=5)
+    return m
+
+
+def fire_pit(name):
+    m = Model(name, 13)
+    for i in range(11):
+        t = math.tau * i / 11
+        s = m.rnd.uniform(0.16, 0.23)
+        m.lump((math.cos(t) * 0.78, s * 0.45, math.sin(t) * 0.78), (s * 1.15, s, s), ROCK, 0.16, flat=-0.02, vary=0.12)
+    m.pole((0, -0.02, 0), (0, 0.03, 0), 0.7, 0.66, "#2b2523", n=11)
+    for i in range(5):
+        t = math.tau * i / 5 + 0.2
+        m.pole((math.cos(t) * 0.55, 0.07, math.sin(t) * 0.55), (math.cos(t + 2.8) * 0.12, 0.42, math.sin(t + 2.8) * 0.12), 0.085, 0.07, BARK_DARK, n=6, end="#8a4a28")
+    m.lump((0, 0.06, 0), (0.34, 0.07, 0.34), "#ff7a2a", 0.2, mat="Glow")
+    return m
+
+
+def flames(name):
+    m = Model(name, 14)
+    for x, z, h, w, c in ((0, 0, 1.05, 0.3, "#ff7d1f"), (0.17, 0.1, 0.72, 0.2, "#ff9a2e"), (-0.17, 0.06, 0.8, 0.21, "#ff8a25"),
+                          (0.02, 0.2, 0.62, 0.19, "#ffd45c"), (-0.04, -0.16, 0.7, 0.2, "#f2641c")):
+        n = 5
+        pts = [(x, 0.08, z), (x, h, z)]
+        for i in range(n):
+            t = math.tau * i / n
+            pts.append((x + math.cos(t) * w, h * 0.32, z + math.sin(t) * w))
+        m.part(pts, [f for i in range(n) for f in ((0, 2 + i, 2 + (i + 1) % n), (1, 2 + (i + 1) % n, 2 + i))], c, mat="Flame", vary=0.06)
+    return m
+
+
+def log_bench(name):
+    m = Model(name, 15)
+    m.pole((-0.95, 0.32, 0), (0.95, 0.34, 0), 0.24, 0.22, BARK, n=8, end=WOOD_CUT, wobble=0.05)
+    m.box((0, 0.53, 0), (1.75, 0.05, 0.3), WOOD, turn=(0, 0, 0.6))
+    for x in (-0.6, 0.6):
+        m.pole((x, 0.09, -0.3), (x, 0.09, 0.3), 0.11, 0.11, BARK_DARK, n=6, end=WOOD_CUT)
+    return m
+
+
+def wood_pile(name):
+    m = Model(name, 16)
+    for row, count in enumerate((5, 4, 3)):
+        for i in range(count):
+            x = (i - (count - 1) / 2) * 0.33 + m.rnd.uniform(-0.02, 0.02)
+            m.pole((x, 0.16 + row * 0.28, -0.5 + m.rnd.uniform(-0.06, 0.06)), (x, 0.16 + row * 0.28, 0.5 + m.rnd.uniform(-0.06, 0.06)), 0.16, 0.155, BARK, n=7, end=WOOD_CUT, vary=0.09)
+    for x in (-0.95, 0.95):
+        m.pole((x, 0, 0.3), (x, 0.8, 0.3), 0.05, 0.045, WOOD_DARK, n=5)
+    return m
+
+
+def chopping_block(name):
+    m = Model(name, 17)
+    m.pole((0, -0.02, 0), (0, 0.5, 0), 0.36, 0.33, BARK, n=9, end=WOOD_CUT)
+    m.pole((0.02, 0.5, 0), (0.5, 1.1, 0.12), 0.028, 0.034, WOOD, n=5)
+    m.box((0.02, 0.53, 0.0), (0.34, 0.1, 0.06), METAL, turn=(-14, 0, 48))
+    m.box((-0.04, 0.6, -0.01), (0.12, 0.12, 0.09), BARN_RED, turn=(-14, 0, 48))
+    for x, z, t in ((0.6, 0.45, 20), (-0.55, 0.35, -40), (-0.3, 0.62, 80)):
+        m.box((x, 0.07, z), (0.4, 0.13, 0.15), WOOD_CUT, turn=(t, 0, 0), vary=0.1)
+    return m
+
+
+def camp_chair(name):
+    """Folding chair, facing +z."""
+    m = Model(name, 18)
+    for s in (-1, 1):
+        m.pole((s * 0.33, 0, 0.3), (s * 0.33, 0.95, -0.33), 0.022, 0.022, METAL, n=4)
+        m.pole((s * 0.33, 0, -0.3), (s * 0.33, 0.5, 0.28), 0.022, 0.022, METAL, n=4)
+        m.box((s * 0.34, 0.66, 0.02), (0.07, 0.035, 0.5), WOOD)
+    seat, dark = BARN_RED, "#a8443a"
+    for i in range(4):
+        x = -0.24 + i * 0.16
+        m.box((x, 0.44, 0), (0.158, 0.03, 0.5), seat if i % 2 else "#e6d3a5", turn=(0, 6, 0))
+        m.box((x, 0.76, -0.24), (0.158, 0.44, 0.03), seat if i % 2 else "#e6d3a5", turn=(0, -14, 0))
+    return m
+
+
+def cooler(name):
+    m = Model(name, 19)
+    m.box((0, 0.2, 0), (0.72, 0.36, 0.44), "#4d7f86", vary=0.02)
+    m.box((0, 0.42, 0), (0.76, 0.1, 0.48), "#ece3cb", vary=0.02)
+    m.box((0, 0.3, 0.23), (0.14, 0.07, 0.03), "#ece3cb")
+    m.box((0.12, 0.55, 0), (0.26, 0.12, 0.2), MUSTARD, turn=(20, 0, 0))
+    m.pole((-0.2, 0.47, 0.05), (-0.2, 0.61, 0.05), 0.065, 0.065, "#c04a35", n=7, end="#3b2116")
+    return m
+
+
+def lantern(name):
+    m = Model(name, 20)
+    for y in (0.06, 0.2, 0.34):
+        for z in (-0.24, 0.24):
+            m.box((0, y, z), (0.56, 0.1, 0.03), WOOD, vary=0.12)
+        for x in (-0.27, 0.27):
+            m.box((x, y, 0), (0.03, 0.1, 0.48), WOOD_DARK, vary=0.12)
+    m.box((0, 0.4, 0), (0.6, 0.04, 0.54), WOOD)
+    m.pole((0, 0.42, 0), (0, 0.5, 0), 0.12, 0.1, DARK, n=8)
+    m.pole((0, 0.5, 0), (0, 0.7, 0), 0.085, 0.085, "#ffd980", n=8, mat="Glow")
+    m.pole((0, 0.7, 0), (0, 0.8, 0), 0.12, 0.04, DARK, n=8)
+    return m
+
+
+def sock_line(name):
+    """Two posts with a rope and drying socks. One pair is suspiciously big."""
+    m = Model(name, 21)
+    m.pole((-1.6, -0.05, 0), (-1.65, 1.75, 0), 0.06, 0.05, WOOD_DARK, n=5)
+    m.pole((1.6, -0.05, 0), (1.66, 1.7, 0), 0.06, 0.05, WOOD_DARK, n=5)
+    pts = [(-1.65, 1.66), (-0.8, 1.52), (0, 1.47), (0.8, 1.5), (1.66, 1.62)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        m.pole((x0, y0, 0), (x1, y1, 0), 0.015, 0.015, "#d9cfb4", n=3)
+    for x, s, c, tip in ((-1.15, 1.0, BARN_RED, "#e6d3a5"), (-0.85, 1.0, BARN_RED, "#e6d3a5"), (-0.2, 1.75, "#4d7466", MUSTARD),
+                         (0.3, 1.75, "#4d7466", MUSTARD), (0.95, 1.0, "#e6d3a5", BARN_RED)):
+        top = 1.52
+        m.box((x, top - 0.17 * s, 0), (0.14 * s, 0.32 * s, 0.05), c, turn=(0, 0, 2))
+        m.box((x + 0.06 * s, top - 0.36 * s, 0), (0.26 * s, 0.12 * s, 0.055), c, turn=(0, 0, -6))
+        m.box((x + 0.17 * s, top - 0.375 * s, 0), (0.07 * s, 0.115 * s, 0.06), tip, turn=(0, 0, -6))
+        m.box((x, top + 0.02, 0), (0.035, 0.09, 0.08), WOOD_CUT)
+    return m
+
+
+def barrier(name):
+    """Marks where the rest of the map is not built yet."""
+    m = Model(name, 22)
+    for x in (-1.15, 1.15):
+        m.pole((x, 0, -0.35), (x, 1.05, 0.02), 0.06, 0.06, WOOD_DARK, n=5)
+        m.pole((x, 0, 0.35), (x, 1.05, -0.02), 0.06, 0.06, WOOD_DARK, n=5)
+    for y, t in ((0.85, 1.5), (0.5, -2)):
+        for i in range(6):
+            m.box((-1.25 + i * 0.5, y + math.sin(math.radians(t)) * (i - 2.5) * 0.5, 0.08), (0.5, 0.2, 0.05),
+                  MUSTARD if i % 2 else "#efe4c8", turn=(0, 0, t))
+    return m
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+os.makedirs(OUT, exist_ok=True)
+DEEP = ["#1f4640", "#285449", "#316152"]
+FRESH = ["#2b5745", "#386a4d", "#467a55"]
+models = [
+    pine("pine_a", 1, 6.0, 1.75, 5, 0.17, DEEP), pine("pine_b", 2, 5.0, 1.6, 4, 0.16, FRESH),
+    pine("pine_c", 3, 7.4, 1.8, 6, 0.24, DEEP), pine("pine_small", 4, 2.6, 0.95, 3, 0.12, ["#4c7a48", "#5d8d4f", "#70a05a"]),
+    bush("bush_a", 5, ["#2f5a43", "#386648", "#447551"]), bush("bush_berry", 6, ["#33604a", "#3d6d4b", "#4a7c52"], True),
+    fern("fern", 7, "#5a8a50"), grass("grass", 8, "#6c9254"),
+    rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
+    stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
+    tent("tent"), car("car"), fire_pit("fire_pit"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
+    chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
+    sock_line("sock_line"), barrier("barrier"),
+]
+objects = [m.save() for m in models]
+# Lay them out side by side, so the .blend file is easy to look through.
+for i, obj in enumerate(objects):
+    obj.location = ((i % 6) * 5, (i // 6) * 6, 0)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "models.blend"), compress=True)

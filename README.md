@@ -4,7 +4,7 @@ A cozy camping survival game with a Bigfoot mystery, for Android phones.
 
 You are on vacation in Gifford Pinecone Forest, and you want to find Bigfoot. You arrive in a crappy car with a tent and a camera, and make yourself a cozy camp. Squatchie always hides, so you have to unravel the clues to get even a glimpse of him. You can't fail, and there is no ending.
 
-**Status:** early prototype. The project setup is done, and player movement is next. The full plan and checklist are in [docs/PLAN.md](docs/PLAN.md).
+**Status:** early prototype. You can walk around, and the camp corner of the map is ready to try. The full plan and checklist are in [docs/PLAN.md](docs/PLAN.md).
 
 ## Made with
 
