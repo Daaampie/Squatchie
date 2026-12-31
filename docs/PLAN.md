@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Chapter 2, world and map: a sketch of the map, once Daampie says to start.
+**Next task:** Daampie tries the camp corner on the Pixel 10a and judges the look. After a yes: build the rest of the map.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -76,7 +76,7 @@ World, looks and controls. When we have to choose where to spend time, these com
 Only build walking, a small map, one tent, one tree to chop, one meal, a campfire, three clues, one glimpse to photograph, and a simple store with one camp upgrade.
 
 - [x] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera. Details: [chapter file](chapters/01-player-movement.md).
-- [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
+- [ ] **Chapter 2: World and map.** Map sketch first (approved), with the camp in the bottom left corner, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player. Details: [chapter file](chapters/02-world-and-map.md).
 - [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses.
 - [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)*
 - [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait.
@@ -180,10 +180,12 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2026-12-31 | Walking 1.8 and running 5 meters per second, the camera distance and the joystick size stay as they are. Daampie tried them on the Pixel 10a and likes all three. |
 | 2026-12-31 | No ending. We keep adding new mysteries, places and things to do. |
 | 2026-12-31 | The core loop and the small first version, as described above |
+| 2026-12-31 | The camp sits in the bottom left corner of the map, so new areas grow up and to the right |
+| 2026-12-31 | The first map is "River bend": a river between the camp and the store, one winding main path, three blocked exits, and messy woods you can walk through |
 
 ## Later (not in the MVP)
 
-The first version has the camp in the middle, a small forest around it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later.
+The first version has the camp in the bottom left corner, a small forest next to it, and the roadside store. Blocked exits, such as a fallen tree or a broken bridge, show where new areas open later.
 
 1. **Lake** with fishing
 2. **Lookout tower,** a Daampie favorite, with a look clearly different from Firewatch's tower
@@ -203,7 +205,8 @@ Squatchie/
 ├── docs/
 │   ├── PLAN.md          this checklist
 │   └── chapters/        one file per chapter, made when it starts
-├── blender/             raw .blend files, outside Godot's import folder
+├── blender/             the models, and the script that makes them
+├── tools/               the script that lays out the map
 └── godot/               Godot project root
     └── assets/models/   exported .glb files
 ```

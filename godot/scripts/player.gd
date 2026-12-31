@@ -42,6 +42,12 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 
 
+# The trees read this, so they can fade when they stand in front of him.
+func _process(_delta: float) -> void:
+	var here := get_global_transform_interpolated().origin
+	RenderingServer.global_shader_parameter_set(&"player_position", here)
+
+
 func _speed_for(strength: float) -> float:
 	if strength == 0.0:
 		return 0.0
