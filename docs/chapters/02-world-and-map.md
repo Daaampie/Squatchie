@@ -1,6 +1,6 @@
 # Chapter 2: World and map
 
-**Status:** the whole map is ready for Daampie to try.
+**Status:** Daampie walked the whole map ("works beautifully"). The lower river and new bridge are ready to try, and a map three times as big is being sketched.
 
 **Goal:** a small forest that looks cozy and a bit mysterious, and is nice to wander through.
 
@@ -16,7 +16,14 @@
 - [x] Daampie approves the look, with one change: no deck under the tent
 - [x] The rest of the map: river, stepping stones, road bridge, picnic shelter, coffee shop, store and the three blocked exits
 - [x] Automatic check: you can walk every path, and the water and edges stop you
-- [ ] Daampie walks around the whole map on the Pixel 10a
+- [x] Daampie walks around the whole map on the Pixel 10a
+- [x] Fix from that: a real wooden bridge, a river that lies lower than the ground, and mist that no longer cuts lines through things
+- [x] A second look at every model and its place: new logs, rocks, mushrooms, flowers and reeds, better brambles, nothing that floats
+- [x] Automatic check: you can't stand over the river anywhere, except on the bridge and the stones
+- [ ] Daampie tries the river and bridge
+- [ ] Sketch of a map three times as big (about 145 by 87 meters), with long stretches of forest
+- [ ] Daampie approves the bigger sketch
+- [ ] Build the bigger map, and keep it smooth on the Pixel 10a
 - [ ] Daampie approves the map
 
 ## The map
@@ -34,6 +41,7 @@
 - `python3 tools/make_map.py` lays out the map again. It overwrites changes made by hand. The approved camp comes from `tools/camp_layout.json` and stays the same.
 - `blender --background --factory-startup --python blender/make_models.py` makes all models again. `blender/models.blend` shows them side by side.
 - Trees and buildings fade when they hide the player.
+- The river bed is part of the ground (`assets/models/ground.obj`, made by `make_map.py`). The water is a flat surface 75 cm lower.
 - Invisible walls run along the edges, and next to the stepping stones.
 - The tent and fire are already set up, to judge the look. Chapter 3 makes them something you do yourself.
 - You can't go inside the store yet (chapter 4). The coffee shop has an "Opening soon" sign until we decide when it opens.
@@ -44,6 +52,7 @@
 | --- | --- |
 | Sun, sky color and fog | `scenes/main.tscn`: Sun and WorldEnvironment |
 | Ground colors | `assets/materials/ground.gdshader` |
+| Water and foam | `assets/materials/water.gdshader` |
 | Mist between the trees | `assets/materials/mist.gdshader`, and Mist1 and Mist2 in the map scene |
 | How trees fade and sway | `assets/materials/leaves.gdshader` |
 | How buildings fade | `assets/materials/house.gdshader` |

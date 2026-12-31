@@ -80,7 +80,7 @@ func _run() -> void:
 			Vector2(37.3, 28.4), Vector2(41.6, 30.4), Vector2(47, 32), Vector2(53, 34.2), Vector2(57.4, 33.6), Vector2(60, 35.5), Vector2(61.6, 40),
 			Vector2(58, 46), Vector2(58.8, 51.6), Vector2(66, 53.2)]))
 	_check("you can walk back along the road and over the bridge", await _walk(
-			[Vector2(66, 54), Vector2(60, 53.6), Vector2(47, 54.4), Vector2(40, 57.6), Vector2(27.5, 60), Vector2(18, 61), Vector2(13, 59.5)]))
+			[Vector2(66, 54), Vector2(60, 53.6), Vector2(47, 54.3), Vector2(40, 54.8), Vector2(33, 57), Vector2(27.5, 60), Vector2(18, 61), Vector2(13, 59.5)]))
 	_check("you can walk to the rockslide", await _walk([Vector2(13.4, 38), Vector2(7.5, 31), Vector2(9, 24.5), Vector2(10.6, 22.4)]))
 	_check("you can walk to the fallen tree", await _walk([Vector2(60, 35.5), Vector2(66, 29), Vector2(73, 25.5), Vector2(75.6, 22)]))
 	_check("you can walk to the brambles", await _walk([Vector2(61.8, 40), Vector2(68, 39.5), Vector2(76, 41.8), Vector2(81, 41.2)]))
@@ -116,8 +116,55 @@ func _run() -> void:
 				outside += 1
 	_check("you stay inside the map", outside == 0)
 
+	_check("nobody can stand over the river", _dry_everywhere(main))
+
 	print("Failed checks: %d" % _failed)
 	quit(1 if _failed else 0)
+
+
+# Finds every spot he can get to from the camp, a quarter meter at a time, and
+# compares it with the painted river. Only the bridge and the stones may cross it.
+func _dry_everywhere(main: Node3D) -> bool:
+	const STEP := 0.25
+	var ground: ShaderMaterial = main.get_node("RiverBend/Ground/Mesh").material_override
+	var mask: Image = (ground.get_shader_parameter("mask") as Texture2D).get_image()
+	var from: Vector2 = ground.get_shader_parameter("mask_from")
+	var pixels := Vector2(mask.get_size()) / (ground.get_shader_parameter("mask_size") as Vector2)
+	var bridge: Node3D = main.get_node("RiverBend/Places/Bridge")
+	var stones := main.get_node("RiverBend/Places").get_children().filter(func(n: Node) -> bool: return n.name.begins_with("StepStone"))
+
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.35
+	shape.height = 1.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.exclude = [_player.get_rid()]
+	var space := _player.get_world_3d().direct_space_state
+	var start := Vector2i(Vector2(12.5, 61) / STEP)
+	var seen := {start: true}
+	var to_do: Array[Vector2i] = [start]
+	var wet := 0
+	while to_do:
+		var spot: Vector2i = to_do.pop_back()
+		var at := Vector2(spot) * STEP
+		var inside := (mask.get_pixelv(Vector2i((at - from) * pixels)).a - 0.5) * 6.0
+		if inside > -0.2:
+			var on_bridge := bridge.to_local(Vector3(at.x, 0, at.y))
+			var on_stone := stones.any(func(s: Node3D) -> bool: return Vector2(s.position.x, s.position.z).distance_to(at) < 1.5)
+			if not on_stone and (absf(on_bridge.x) > 4.6 or absf(on_bridge.z) > 2.6):
+				wet += 1
+				if wet < 9:
+					print("      over the water at ", at)
+		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := spot + way
+			if seen.has(next):
+				continue
+			seen[next] = true
+			query.transform.origin = Vector3(next.x * STEP, 0.95, next.y * STEP)
+			if space.intersect_shape(query, 1).is_empty():
+				to_do.append(next)
+	print("      looked at %d spots" % seen.size())
+	return wet == 0
 
 
 func _put(at: Vector3) -> void:

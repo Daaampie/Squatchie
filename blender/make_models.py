@@ -15,6 +15,7 @@ import random
 import bmesh
 import bpy
 from mathutils import Euler, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "godot", "assets", "models")
@@ -224,10 +225,14 @@ def bush(name, seed, colors, berries=False):
         m.lump((math.cos(t) * 0.36, s * 0.7, math.sin(t) * 0.3), (s, s * 0.85, s), colors[i % 2], 0.16, mat="Leaves", flat=0)
     m.lump((0, 0.6, 0), (0.5, 0.42, 0.46), colors[2], 0.16, mat="Leaves")
     if berries:
-        for i in range(16):
-            t, h = m.rnd.uniform(0, math.tau), m.rnd.uniform(0.35, 1.0)
-            w = 0.72 * math.sqrt(max(0.1, 1 - (h - 0.3) ** 2 / 0.6))
-            m.lump((math.cos(t) * w, h, math.sin(t) * w * 0.9), (0.055, 0.055, 0.055), "#c22f3f", 0, 0 + 1, mat="Leaves")
+        # Shoot from outside towards the middle, so every berry sits on a leaf.
+        skin = BVHTree.FromBMesh(m.bm)
+        for i in range(22):
+            t, h = m.rnd.uniform(0, math.tau), m.rnd.uniform(0.3, 1.1)
+            start = Vector((math.cos(t) * 3, math.sin(t) * 3, h + 0.6))
+            spot = skin.ray_cast(start, Vector((0, 0, h * 0.6)) - start)[0]
+            if spot:
+                m.lump((spot.x, spot.z, -spot.y), (0.055, 0.055, 0.055), "#c22f3f", 0, 1, mat="Leaves")
     return m
 
 
@@ -236,7 +241,7 @@ def fern(name, seed, color):
     for i in range(9):
         t = math.tau * i / 9 + m.rnd.uniform(-0.2, 0.2)
         l = m.rnd.uniform(0.5, 0.75)
-        m.leaf((0, 0.03, 0), (math.cos(t) * l, m.rnd.uniform(0.12, 0.3), math.sin(t) * l), 0.09, color, bend=0.22, mat="Leaves", vary=0.14)
+        m.leaf((0, -0.03, 0), (math.cos(t) * l, m.rnd.uniform(0.12, 0.3), math.sin(t) * l), 0.09, color, bend=0.22, mat="Leaves", vary=0.14)
     return m
 
 
@@ -281,6 +286,83 @@ def mushrooms(name):
         m.pole((x, h * 0.8, z), (x, h * 1.35, z), h * 0.62, h * 0.18, "#b8432f", n=8)
         for t in (0.4, 2.4, 4.3):
             m.box((x + math.cos(t) * h * 0.36, h * 1.15, z + math.sin(t) * h * 0.36), (h * 0.14,) * 3, "#f3e6cd")
+    return m
+
+
+def old_log(name):
+    """A hollow, broken log with little shelf mushrooms."""
+    m = Model(name, 43)
+    r = m.rnd
+    n = 9
+    rings = ((-1.5, 0.38, 1.0), (-0.4, 0.36, 1.0), (0.7, 0.33, 1.0), (1.35, 0.3, 1.0))
+    pts = []
+    for k, (x, rad, _) in enumerate(rings):
+        for i in range(n):
+            t = math.tau * i / n
+            q = rad * r.uniform(0.93, 1.07)
+            jag = r.uniform(-0.28, 0.28) if k in (0, 3) else 0
+            pts.append((x + jag, 0.3 + math.sin(t) * q, math.cos(t) * q))
+    skin = [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(3) for i in range(n)]
+    m.part(pts, skin, lambda p, up: MOSS if up > 0.8 and p.x < 0.6 else "#6b4a38", vary=0.1)
+    inner = [(p[0] * 0.985, 0.3 + (p[1] - 0.3) * 0.78, p[2] * 0.78) for p in pts]
+    for k, flip in ((0, 1), (3, -1)):
+        rim = [pts[k * n + i] for i in range(n)] + [inner[k * n + i] for i in range(n)]
+        m.part(rim, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], WOOD_CUT, fix=False, vary=0.1)
+        x = -1.15 if k == 0 else 1.0
+        m.part([inner[k * n + i] for i in range(n)] + [(x, 0.3, 0)], [(i, (i + 1) % n, n) for i in range(n)], "#2c1d17", fix=False)
+    for x, y, s in ((-0.7, 0.42, 0.16), (-0.45, 0.3, 0.13), (-0.2, 0.45, 0.12), (0.5, 0.36, 0.15)):
+        m.lump((x, y, 0.36), (s, 0.035, s * 0.8), "#d9a066", 0.08, vary=0.08)
+    return m
+
+
+def rock_pile(name):
+    m = Model(name, 44)
+    for x, z, sx, sy, sz in ((0, 0, 0.62, 0.7, 0.55), (0.62, 0.22, 0.42, 0.36, 0.38), (-0.5, 0.36, 0.34, 0.26, 0.3), (0.2, 0.62, 0.2, 0.15, 0.18)):
+        m.lump((x, sy * 0.45, z), (sx, sy, sz), lambda p, up: MOSS if up > 0.8 and p.y > 0.6 else ROCK, 0.17, flat=-0.05, vary=0.1)
+    return m
+
+
+def mushrooms_tan(name):
+    """A small crowd of thin forest mushrooms."""
+    m = Model(name, 45)
+    r = m.rnd
+    for i in range(7):
+        t, a, h = math.tau * i / 7 + r.uniform(-0.3, 0.3), r.uniform(0.08, 0.3), r.uniform(0.1, 0.24)
+        x, z = math.cos(t) * a, math.sin(t) * a
+        m.pole((x, -0.02, z), (x * 1.15, h, z * 1.15), 0.022, 0.018, "#e6d8b8", n=5)
+        m.pole((x * 1.15, h * 0.92, z * 1.15), (x * 1.18, h + 0.07, z * 1.18), 0.085, 0.02, "#c08a4c", n=7, vary=0.1)
+    return m
+
+
+def flowers(name):
+    """Wildflowers for the open spots."""
+    m = Model(name, 46)
+    r = m.rnd
+    for i in range(9):
+        x, z, h = r.uniform(-0.42, 0.42), r.uniform(-0.36, 0.36), r.uniform(0.2, 0.42)
+        c = ("#e8dcc0", "#d9a83c", "#b98fc0")[i % 3]
+        m.leaf((x, 0, z), (x + 0.02, h, z), 0.012, "#5f8a4e", mat="Leaves")
+        m.leaf((x, 0, z), (x + r.uniform(-0.15, 0.15), 0.13, z + 0.1), 0.03, "#5f8a4e", bend=0.05, mat="Leaves")
+        for k in range(5):
+            t = math.tau * k / 5
+            m.leaf((x + 0.02, h, z), (x + 0.02 + math.cos(t) * 0.085, h + 0.025, z + math.sin(t) * 0.085), 0.03, c, mat="Leaves", vary=0.06)
+        m.lump((x + 0.02, h + 0.015, z), (0.022, 0.022, 0.022), "#e3b04a" if i % 3 != 1 else "#7a4c31", 0, mat="Leaves")
+    return m
+
+
+def reeds(name):
+    """Cattails at the edge of the water."""
+    m = Model(name, 47)
+    r = m.rnd
+    for i in range(12):
+        t, a = r.uniform(0, math.tau), r.uniform(0.02, 0.3)
+        o = Vector((math.cos(t) * a, 0, math.sin(t) * a))
+        m.leaf(o, o + Vector((math.cos(t) * 0.22, r.uniform(0.6, 1.1), math.sin(t) * 0.22)), 0.035, "#6d8f56", mat="Leaves", vary=0.15)
+    for i in range(4):
+        t, h = math.tau * i / 4 + 0.5, r.uniform(0.95, 1.3)
+        x, z = math.cos(t) * 0.14, math.sin(t) * 0.14
+        m.pole((x, 0, z), (x * 1.3, h, z * 1.3), 0.012, 0.01, "#7d9a5e", n=4, mat="Leaves")
+        m.pole((x * 1.3, h - 0.22, z * 1.3), (x * 1.3, h, z * 1.3), 0.042, 0.038, "#6b4329", n=6, mat="Leaves")
     return m
 
 
@@ -647,8 +729,10 @@ def forest_sign(name):
     m.text("GIFFORD", (0, 1.98, 0.17), 0.27, "#f0dca8", turn=0.8)
     m.text("PINECONE", (0, 1.57, 0.17), 0.27, "#f0dca8", turn=-0.6)
     m.text("FOREST", (0, 1.17, 0.17), 0.27, "#f0dca8", turn=0.4)
-    for y, r in ((2.42, 0.2), (2.58, 0.17), (2.73, 0.11)):
-        m.pole((0, y, 0.05), (0, y + 0.16, 0.05), r, r * 0.55, "#8a5a38", n=7)
+    # A pinecone sits on top.
+    for i, r in enumerate((0.15, 0.22, 0.23, 0.2, 0.15, 0.09)):
+        y = 2.14 + i * 0.09
+        m.pole((0, y, 0.1), (0, y + 0.13, 0.1), r, r * 0.6, "#8a5a38" if i % 2 else "#774a2d", n=7)
     return m
 
 
@@ -679,28 +763,61 @@ def picnic_table(name):
     return m
 
 
+def bridge(name):
+    """The deck of the road bridge, along x: planks on beams, over the lower river."""
+    m = Model(name, 42)
+    r = m.rnd
+    for i in range(20):
+        m.box((-4.275 + i * 0.45, -0.04, 0), (0.42, 0.13, 5.5 + r.uniform(-0.12, 0.12)), ("#7f6350", "#755a49", "#8a6d58")[i * 7 % 3],
+              turn=(0, r.uniform(-0.5, 0.5), 0), vary=0.07)
+    for z in (-2.45, 0, 2.45):
+        m.box((0, -0.28, z), (9.0, 0.36, 0.3), WOOD_DARK, vary=0.03)
+    # Two frames that stand in the river.
+    for x in (-1.45, 1.45):
+        m.box((x, -0.52, 0), (0.32, 0.26, 5.6), "#5d3b28")
+        for z in (-2.3, 0, 2.3):
+            m.pole((x, -1.6, z * 1.06), (x, -0.5, z), 0.17, 0.15, BARK, n=7)
+    # Stacked stones where it rests on the banks.
+    for s in (-1, 1):
+        m.box((s * 3.95, -0.8, 0), (0.9, 0.95, 5.3), "#5e6b6a")
+        for i in range(8):
+            z = -2.75 + i * 0.786
+            m.lump((s * 3.75, -0.95, z), (0.5, 0.42, 0.45), ROCK, 0.16, vary=0.12)
+            m.lump((s * 3.9, -0.5, z + 0.2), (0.42, 0.24, 0.4), ROCK, 0.14, vary=0.12)
+    return m
+
+
 def bridge_rail(name):
-    """One side of the road bridge, along x."""
+    """One side of the bridge, along x. The outside faces +z."""
     m = Model(name, 37)
-    m.box((0, 0.02, 0), (7.6, 0.34, 0.42), "#6b7472", vary=0.04)
-    for i in range(6):
-        x = -3.5 + i * 1.4
-        m.box((x, 0.55, 0), (0.2, 1.0, 0.2), WOOD_DARK, turn=(0, 0, m.rnd.uniform(-2, 2)))
-    for y, t in ((0.95, 0.5), (0.55, -0.4)):
-        m.box((0, y, 0.02), (7.7, 0.15, 0.12), WOOD, turn=(0, 0, t), vary=0.03)
+    r = m.rnd
+    for i in range(7):
+        x = -4.35 + i * 1.45
+        end = i in (0, 6)
+        w = 0.3 if end else 0.18
+        high = 1.22 if end else 1.05
+        m.box((x, high / 2 - 0.2, 0), (w, high + 0.4, w), WOOD_DARK, turn=(0, 0, r.uniform(-1.5, 1.5)))
+        if end:
+            m.box((x, high + 0.03, 0), (0.42, 0.1, 0.42), WOOD, turn=(0, r.uniform(-4, 4), 0))
+    for y, t in ((0.92, 0.3), (0.52, -0.3)):
+        m.box((0, y, -0.11), (8.8, 0.16, 0.08), WOOD, turn=(0, 0, t), vary=0.03)
+    m.box((0, 0.1, 0), (8.6, 0.14, 0.2), "#6a452e", vary=0.03)
     return m
 
 
 def step_stone(name):
+    """A tall flat boulder that stands on the river bed. Its top is as high as the banks."""
     m = Model(name, 38)
     pts = []
     n = 9
-    for y, k in ((-0.12, 1.12), (0.035, 1.0)):
+    for y, k in ((-1.45, 1.25), (-0.45, 1.14), (-0.06, 1.05), (0.02, 0.92)):
         for i in range(n):
             t = math.tau * i / n
-            q = 0.62 * k * (1 + 0.12 * math.sin(i * 2.4))
-            pts.append((math.cos(t) * q, y, math.sin(t) * q * 0.86))
-    m.part(pts, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))], lambda p, up: "#a3ada8" if up > 0.5 else "#5e6b6a")
+            q = 0.62 * k * (1 + 0.12 * math.sin(i * 2.4) + m.rnd.uniform(-0.04, 0.04))
+            pts.append((math.cos(t) * q, y, math.sin(t) * q * 0.92))
+    faces = [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(3) for i in range(n)]
+    m.part(pts, faces + [tuple(range(3 * n, 4 * n))],
+           lambda p, up: "#939d98" if up > 0.5 else ("#4e5c5c" if p.y < -0.7 else "#75827f"), vary=0.07)
     return m
 
 
@@ -718,6 +835,7 @@ def fallen_tree(name):
     """A giant that fell across the trail, roots and all."""
     m = Model(name, 40)
     m.pole((-4.2, 0.75, 0.1), (3.6, 0.55, -0.1), 0.72, 0.45, BARK, n=10, end=WOOD_CUT, wobble=0.06, vary=0.09)
+    m.pole((3.55, 0.55, -0.1), (5.0, 0.42, -0.16), 0.44, 0.1, BARK, n=8, wobble=0.06)
     m.lump((-1.4, 1.4, 0.1), (1.4, 0.13, 0.42), MOSS, 0.15)
     m.lump((1.3, 1.18, 0), (0.9, 0.1, 0.34), "#5c7a40", 0.15)
     m.lump((-4.4, 0.8, 0.1), (0.35, 1.0, 0.95), "#5a4030", 0.2)
@@ -726,29 +844,40 @@ def fallen_tree(name):
         m.pole((-4.4, 0.85 + math.sin(t) * 0.5, math.cos(t) * 0.5), (-4.9 - m.rnd.uniform(0, 0.4), max(0.02, 0.85 + math.sin(t) * m.rnd.uniform(1.1, 1.6)), math.cos(t) * m.rnd.uniform(1.1, 1.6)), 0.14, 0.04, BARK_DARK, n=5)
     for x, y, z, l in ((0.6, 1.0, 0.2, 1.1), (1.8, 0.9, -0.2, 1.3), (2.6, 0.8, 0.2, 1.0), (3.2, 0.7, -0.1, 0.9)):
         m.pole((x, y, z), (x + 0.5, y + l, z + 0.3), 0.09, 0.03, BARK_DARK, n=5)
-    for i in range(14):
-        x = m.rnd.uniform(2.2, 4.6)
-        s = m.rnd.choice((-1, 1))
-        m.leaf((x, 0.6, 0), (x + 0.6, m.rnd.uniform(0.1, 1.5), s * m.rnd.uniform(0.8, 1.5)), 0.24, "#3c6b4b", bend=0.15, vary=0.15)
+    # Green branches near the top of the tree.
+    for i in range(16):
+        x, s = 1.9 + i * 0.19, 1 if i % 2 else -1
+        a = Vector((x, 0.55, -0.12))
+        b = a + Vector((m.rnd.uniform(0.5, 0.8), m.rnd.uniform(-0.25, 0.7), s * m.rnd.uniform(0.75, 1.15) * (1.25 - i * 0.045)))
+        m.pole(a, b, 0.05, 0.02, BARK_DARK, n=4)
+        for k in (0.45, 0.7, 0.95):
+            c = a.lerp(b, k)
+            for t in (-0.3, 0.3):
+                m.leaf(c, c + Vector((0.5, m.rnd.uniform(-0.12, 0.05), s * 0.25 + t)) * (1.3 - k * 0.4), 0.13, "#3c6b4b", bend=0.05, vary=0.15)
     return m
 
 
 def brambles(name):
+    """A wall of thorny blackberry canes."""
     m = Model(name, 41)
     r = m.rnd
-    for i in range(7):
-        x = -2.7 + i * 0.9
-        s = r.uniform(0.6, 0.95)
-        m.lump((x, s * 0.55, r.uniform(-0.4, 0.4)), (s, s * 0.95, s * 0.9), ("#6a4763", "#77506c", "#59505f")[i % 3], 0.22, flat=0, vary=0.1)
-    for i in range(26):
-        x, z, t = r.uniform(-3, 3), r.uniform(-0.7, 0.7), r.uniform(0, math.tau)
+    for i in range(9):
+        s = r.uniform(0.55, 0.85)
+        m.lump((-3.0 + i * 0.75, s * 0.5, r.uniform(-0.4, 0.4)), (s, s * 0.95, s * 0.9), ("#34503c", "#3e5a3f", "#4a4a38")[i % 3], 0.2, flat=0, vary=0.1)
+    for i in range(24):
+        x, z, t = -3.1 + i * 0.27, r.uniform(-0.6, 0.6), r.uniform(0, math.tau)
         last = Vector((x, 0.1, z))
-        high, wide = r.uniform(1.1, 2.0), r.uniform(0.7, 1.3)
-        for k in range(1, 5):
-            f = k / 4
-            p = Vector((x + math.cos(t) * wide * f, 0.1 + math.sin(math.pi * f * 0.85) * high, z + math.sin(t) * wide * f * 0.7))
-            m.pole(last, p, 0.05, 0.04, "#b0788c", n=4, vary=0.1)
-            m.pole(p, p + Vector((r.uniform(-0.1, 0.1), 0.17, r.uniform(-0.1, 0.1))), 0.03, 0.004, "#c99aa2", n=3)
+        high, wide = r.uniform(1.2, 2.1), r.uniform(0.7, 1.2)
+        for k in range(1, 6):
+            f = k / 5
+            p = Vector((x + math.cos(t) * wide * f, 0.1 + math.sin(math.pi * f * 0.88) * high, z + math.sin(t) * wide * f * 0.7))
+            m.pole(last, p, 0.055 - 0.006 * k, 0.049 - 0.006 * k, "#80484a", n=4, vary=0.1)
+            for q in (-1, 1):
+                m.leaf(p, p + Vector((q * 0.27, r.uniform(-0.12, 0.1), r.uniform(-0.2, 0.2))), 0.1, ("#4f7a4a", "#5d8a50", "#8a5a48")[r.randrange(3)], bend=0.03, vary=0.12)
+            thorn = last.lerp(p, 0.5)
+            m.pole(thorn, thorn + Vector((r.uniform(-0.1, 0.1), 0.13, r.uniform(-0.1, 0.1))), 0.028, 0.004, "#c08a80", n=3)
+            if k in (2, 4) and i % 2:
+                m.lump(p + Vector((0, -0.1, 0.06)), (0.07, 0.08, 0.07), "#4b2a4f" if i % 4 == 1 else "#a03a48", 0.05)
             last = p
     return m
 
@@ -764,11 +893,12 @@ models = [
     fern("fern", 7, "#5a8a50"), grass("grass", 8, "#6c9254"),
     rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
     stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
+    old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
     tent("tent"), car("car"), fire_pit("fire_pit"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
     chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
     sock_line("sock_line"), barrier("barrier"),
     store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
-    picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge_rail("bridge_rail"), step_stone("step_stone"),
+    picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), step_stone("step_stone"),
     rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
 ]
 objects = [m.save() for m in models]
