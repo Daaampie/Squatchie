@@ -1,6 +1,6 @@
 # Chapter 2: World and map
 
-**Status:** the bigger map is ready for Daampie to try.
+**Status:** done. Daampie approved it on the Pixel 10a ("looks pretty sick, plays really well").
 
 **Goal:** a small forest that looks cozy and a bit mysterious, and is nice to wander through.
 
@@ -24,8 +24,8 @@
 - [x] Build the bigger map: same layout, more forest, and four small sights away from the paths
 - [x] Gentle slopes that run down to the river, with a few steep rocky spots. You can walk down to the water
 - [x] Automatic check: you can walk every path, reach every sight, walk down to the water, and never stand in it
-- [ ] Daampie tries the bigger map on the Pixel 10a, and it runs smoothly
-- [ ] Daampie approves the map
+- [x] Daampie tries the bigger map on the Pixel 10a, and it runs smoothly
+- [x] Daampie approves the map
 
 ## The map
 
