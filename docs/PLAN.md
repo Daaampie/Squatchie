@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** set up the empty Godot 4.8 project for phones.
+**Next task:** Chapter 1, player movement: walk around a plain test area with the joystick.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -31,7 +31,8 @@ Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 **Places:**
 
 - **Campground:** your home base, with the parked car (it does not drive), the tent and the campfire.
-- **Store:** a small roadside shop where you sell photos, buy camp upgrades and hear strange stories.
+- **Camp store:** a cozy little shop where you sell photos, buy camp upgrades and hear strange stories. *(Suggestion: a small coffee corner inside.)*
+- **Coffee shop:** a cozy place of its own. *(Suggestion: it comes later, and the first version only has the coffee corner.)*
 - **Cave:** maybe Squatchie's home, which you have to find out. It comes in a later update.
 
 **No failing.** You can't lose, die or do it wrong. Looking after yourself gives you nice extras, and skipping it costs nothing.
@@ -67,8 +68,8 @@ World, looks and controls. When we have to choose where to spend time, these com
 - [x] First version of this plan
 - [x] Plan rewritten for the new concept
 - [x] Daampie approves the plan
-- [ ] Empty Godot 4.8 project in `godot/`, set up for phones
-- [ ] First test build opens on the Pixel 10a
+- [x] Empty Godot 4.8 project in `godot/`, set up for phones
+- [x] First test build opens on the Pixel 10a
 
 ### Phase 1: MVP
 
@@ -112,6 +113,15 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - Firewatch is inspiration for color and mood only. We never copy it.
 - Animal Crossing and Tomodachi are inspiration for the relaxed, no-failing feel only. We never copy them.
 
+### Reference pictures
+
+Daampie sent seven pictures. They set the mood, and we never copy a building, sign, name or brand from them.
+
+- **Light and depth:** a warm orange sunset, and forest ridges in layers that get paler with distance.
+- **Weather:** a foggy forest road, and wet ground that reflects warm lights.
+- **Camp:** a canvas tent on a wooden deck with a smoking stovepipe, a mossy log cabin, a picnic shelter, and a fire pit with log benches.
+- **Camp store:** a small barn-red building with yellow window frames and a green roof under huge trees, with a handmade, slightly crooked roadside charm.
+
 ## Controls
 
 The phone is held sideways (landscape), and a joystick appears where the left thumb lands. A small push walks quietly, a full push runs.
@@ -145,6 +155,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | --- | --- |
 | What does the store buy before there are photos? | Simple things you gather, such as berries or firewood |
 | Where do sleeping and saving go? | In the store chapter |
+| When does the coffee shop come? | First a coffee corner inside the camp store, and a separate coffee shop later |
 
 ## Decisions
 
@@ -155,7 +166,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2026-12-31 | Mood: cozy and funny, with only very slightly spooky nights |
 | 2026-12-31 | No failing. Food and warmth give bonuses, never penalties. |
 | 2026-12-31 | Squatchie keeps hiding and does not become a good friend. You unravel clues to earn a glimpse of him. |
-| 2026-12-31 | Three places: campground, store and cave |
+| 2026-12-31 | Places: campground, cozy camp store, coffee shop and cave |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
 | 2026-12-31 | Landscape, with a joystick under the left thumb |
@@ -177,7 +188,8 @@ The first version has the camp in the middle, a small forest around it, and the 
 2. **Lookout tower,** a Daampie favorite, with a look clearly different from Firewatch's tower
 3. **Deep forest** with the secret cave
 4. **Photographing other animals**
-5. **More of everything:** mysteries, camp items, recipes, weather, seasons and visitors
+5. **Coffee shop** of its own *(suggestion)*
+6. **More of everything:** mysteries, camp items, recipes, weather, seasons and visitors
 
 ## Folder layout
 
