@@ -1,27 +1,35 @@
 # Squatchie: master plan
 
-You are Squatchie, a Sasquatch with enormous feet and a bottomless appetite. Sneak into camp, steal snacks, slip away before the cameras can focus on you, and carry the loot home to your cave in Gifford Pinecone Forest.
+You are on vacation in Gifford Pinecone Forest, and you are sure Bigfoot is out there. You arrive in a crappy car, set up your tent, and live the camp life while you search. Squatchie is shy, cheeky and always one step ahead of you.
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
 **Next task:** Daampie reviews this plan and answers the open questions below.
 
+Anything marked *(proposed)* is Claude's idea and is not decided yet.
+
 ## How the game works
 
-**Core loop (MVP):**
+**A day in the game:**
 
-1. Sneak from the cave into Blurry Creek Campground.
-2. Steal snacks while avoiding the camper's flashlight and camera.
-3. Carry the loot home to earn snacks.
-4. Rest in the cave, buy the upgrade, and go again.
+1. **Morning:** find new clues around camp, such as footprints, fur or your missing sandwich.
+2. **Day:** gather wood and food, and follow the clues into the forest.
+3. **Evening:** light the campfire and put out a snack as bait.
+4. **Night:** hear a rustle, grab your camera, and try to get Squatchie in focus before he runs.
+5. **Next day:** your photo is pinned up at camp. The first ones are hilariously blurry, but each one gets you closer to a sharp photo.
 
-**Blur Meter (camera focus):**
+**Places:**
 
-- When the camper's flashlight finds you, a camera frame appears around Squatchie and slowly comes into focus.
-- Running, breaking the line of sight or diving into a bush makes it blurry again.
-- Running also makes noise, which can attract the camper.
-- When the frame is fully sharp, the camera flashes and one sharp photo is taken.
-- Three sharp photos end the night.
+- **Campground:** your home base, with the parked car (it does not drive), the tent and the campfire.
+- **Store:** a small roadside shop. *(Proposed: the owner buys your blurry photos for the tourist wall, and you spend the money on food, bait and a better camera.)*
+- **Cave:** where Squatchie maybe lives. You have to find that out yourself. *(Proposed: each clue narrows down where the cave is.)*
+
+**Taking a photo** *(proposed)*:
+
+- Raising the camera shows a frame over the normal game view. It starts blurry.
+- Keep Squatchie inside the frame and it slowly comes into focus.
+- Getting closer makes the photo better, but running makes noise and scares him off.
+- You choose when to snap. Wait for a sharper photo, and he may be gone.
 
 ## What matters most
 
@@ -42,22 +50,26 @@ World, looks and controls. When we have to choose where to spend time, these com
 
 - [x] Starter `.gitignore` for Godot and Blender
 - [x] First version of this plan
+- [x] Plan rewritten for the new concept
 - [ ] Daampie approves the plan and the open questions are answered
 - [ ] Empty Godot 4.8 project in `godot/`, set up for phones
 - [ ] First test build opens on the Pixel 10a
 
-### Phase 1: MVP
+### Phase 1: MVP *(proposed)*
 
-Danger comes fourth, because sneaking is only fun to test once something can catch you.
+The first version stays small: one campground, one tree to chop, one kind of food, one clue trail to the cave, one photo chance each night, and a simple store with one upgrade.
 
-- [ ] **Chapter 1: Player movement.** Walk Squatchie around a plain test area with touch controls and the tilted camera.
-- [ ] **Chapter 2: World and map.** Blurry Creek Campground, sketch first. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
-- [ ] **Chapter 3: Stealing snacks.** Take snacks from tents and coolers, and carry them.
-- [ ] **Chapter 4: Danger.** One camper with a flashlight and camera, hiding in bushes, and the Blur Meter (camera focus). Three sharp photos end the night.
-- [ ] **Chapter 5: Reward.** Bring loot home to the cave, where it counts as snacks to spend.
-- [ ] **Chapter 6: Cave.** Rest, buy one upgrade, save the game, and start the next night.
+The night photo comes third, because it is the heart of the game and we should find out early if it is fun.
 
-**The MVP is done when** you can play a full loop on a phone: leave the cave, steal, get home or get caught, buy the upgrade, and go again.
+- [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
+- [ ] **Chapter 2: World and map.** Map sketch first, with the campground, store, cave and forest between them. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
+- [ ] **Chapter 3: Night photo.** Squatchie shows up, you raise the camera, and you try to get him in focus before he runs.
+- [ ] **Chapter 4: Camp life.** Set up the tent, chop a tree for wood, find food, light the campfire, put out bait, and sleep until the next day.
+- [ ] **Chapter 5: Clues.** Footprints, fur and missing snacks that lead into the forest.
+- [ ] **Chapter 6: Store.** Earn a little money and buy one upgrade: a better camera.
+- [ ] **Chapter 7: Cave.** Follow the trail to the cave, reach the ending, and save the game.
+
+**The MVP is done when** you can play on a phone from arriving at camp to finding the cave, over a few in-game days.
 
 ### Phase 2: Polish
 
@@ -82,15 +94,17 @@ Danger comes fourth, because sneaking is only fun to test once something can cat
 - Flat colors, chunky trees, long shadows.
 - Base colors: dark wet greens, red-brown bark, pale grey mist.
 - Accents: deep barn red, faded forest green, bright mustard yellow.
-- Warm golden light glowing from inside tents and the cave.
+- Warm golden light glowing from the tent, the campfire and the store.
 - Firewatch is inspiration for color and mood only. We never copy it.
 
 ## Controls
 
-- The phone is held sideways (landscape).
-- **Joystick:** appears where the left thumb lands. A small push sneaks, a full push runs.
-- **Grab/Enter:** a big button on the right.
-- **Hide:** a smaller button on the right that lights up near a bush.
+**Decided:** the phone is held sideways (landscape), and a joystick appears where the left thumb lands. A small push walks quietly, a full push runs.
+
+**Proposed for the new game:**
+
+- **Action:** a big button on the right that changes with what is near you: chop, pick up, light fire, talk or enter.
+- **Camera:** a smaller button on the right. Tap it to raise or lower the camera. While it is up, the joystick moves the frame and the big button takes the photo.
 
 ### What other games do
 
@@ -99,39 +113,53 @@ Danger comes fourth, because sneaking is only fun to test once something can cat
 - [Call of Duty: Mobile](https://blog.activision.com/call-of-duty/2019-10/Getting-a-Grip-on-the-Call-of-Duty-Mobile-Controls): joystick on the left, and pushing it forward sprints.
 - [Apple's game design guide](https://developer.apple.com/design/human-interface-guidelines/game-controls.md): show the joystick wherever the thumb lands, and combine walking and sprinting in one control.
 
+## Similar games
+
+We checked these so that ours stays its own game. Bigfoot and photo games are a shared idea, so what counts is that our name, art, characters, story and text are all our own.
+
+| Game | What it is | How ours differs |
+| --- | --- | --- |
+| [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) | You play the Sasquatch and steal food (Apple Arcade) | You are the person searching |
+| [CryptidCam](https://store.steampowered.com/app/3772620) | Cozy, funny first-person photo game with eight creatures (PC and Mac) | One Squatchie with a personality, seen from above, with camp life |
+| [Bigfoot Quest](https://store.steampowered.com/app/2798250) | Point-and-click puzzles in the Pacific Northwest, with clues that lead to Bigfoot's den (PC and mobile) | Free movement, a day and night at camp, and no puzzle screens |
+| [Bigfoot Photo Hunter](https://hauntedwindow.itch.io/bigfoot-photo-hunter) | Quiet first-person walk with a camera (PC, Mac and Linux) | Funny, with clues, a store and a story |
+
 ## Open questions
 
 These are Claude's suggestions. **None of them is decided yet.**
 
 | Question | Suggestion |
 | --- | --- |
-| Standing out | [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) (Apple Arcade, not on Android) is also about a Sasquatch who steals food from campers, hides from rangers and wears disguises. Suggestion: make staying blurry in photos the heart of the game, and keep our name, art and story clearly different. |
+| Mood | Cozy and funny, with slightly spooky nights. No weapons. |
+| Ending | You become friends with Squatchie. The other option is one perfect photo. |
+| Store | The owner buys your blurry photos, and you spend the money on food, bait and a better camera. |
+| Buttons | One changing action button, plus a camera button |
+| First version | The small MVP and the chapter order above |
+| Hunger | Food is for cooking and bait. You can't starve in the first version. |
 
 ## Decisions
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-31 | New concept: you search for Bigfoot on vacation. This replaces the snack-stealing game, which was too close to Sneaky Sasquatch. |
+| 2026-12-31 | Three places: campground, store and cave |
+| 2026-12-31 | The day runs from morning clues to a night photo, as described above |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
-| 2026-12-31 | Controls: joystick, Grab/Enter button and Hide button (see "Controls") |
-| 2026-12-31 | Chapter order: danger comes fourth, before reward and cave. Daampie left the order to Claude. |
-| 2026-12-31 | No sunrise time limit in the first version |
+| 2026-12-31 | Landscape, with a joystick under the left thumb |
 | 2026-12-31 | World, looks and controls matter most |
-| 2026-12-31 | The MVP has one campground, one camper and one cave upgrade |
 | 2026-12-31 | The forest is called Gifford Pinecone Forest |
 | 2026-12-31 | Test phone: Google Pixel 10a |
-| 2026-12-31 | The Blur Meter works as camera focus (see "How the game works") |
 
 ## Later (not in the MVP)
 
-- Sunrise time limit: get home before the sun comes up
-- Strike a pose: wiggle the joystick at the flash to ruin a photo, as a possible upgrade
-- Notabear Ranger Station: rangers, trail cameras, guard dog, confiscated snacks
-- Disguises
-- Fame
-- More skills and den upgrades
-- Better snacks, more tourists and smarter hunters each night
-- More campgrounds
+- More upgrades, food, bait and tools
+- More clue trails and new places in the forest
+- Decorating the camp
+- Fishing and cooking recipes
+- Weather
+- Other campers and more people to talk to
+- Squatchie strikes a pose or plays pranks on you
 
 ## Folder layout
 
