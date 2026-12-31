@@ -264,15 +264,7 @@ def mushrooms(name):
 
 def tent(name):
     m = Model(name, 11)
-    r = m.rnd
-    # Crooked deck made of pallets and planks.
-    for x in (-1.7, 0, 1.7):
-        m.box((x, 0.1, 0), (0.16, 0.2, 3.9), WOOD_DARK)
-    for i in range(13):
-        z = -1.95 + i * 0.325
-        m.box((r.uniform(-0.06, 0.06), 0.25, z), (4.1 + r.uniform(-0.15, 0.15), 0.08, 0.29), WOOD, turn=(r.uniform(-1.2, 1.2), 0, 0), vary=0.13)
-    m.box((0.1, 0.09, 2.25), (1.3, 0.17, 0.4), WOOD_DARK, turn=(3, 0, 0))
-    y0, w, top = 0.29, 1.45, 2.65
+    y0, w, top = 0.0, 1.45, 2.4
     back, front = -1.55, 1.15
     wall = 0.55
 
@@ -302,13 +294,13 @@ def tent(name):
     m.pole((0, top - 0.02, back - 0.18), (0, top - 0.02, front + 0.22), 0.045, 0.045, WOOD_DARK, n=5)
     # Patches: this tent has seen a few summers.
     slope = math.degrees(math.atan2(top - y0 - wall, w + 0.06))
-    m.box((0.82, 1.75, 0.35), (0.42, 0.03, 0.4), BARN_RED, turn=(8, 0, -slope))
-    m.box((-0.95, 1.6, -0.6), (0.36, 0.03, 0.46), "#4d7466", turn=(-6, 0, slope))
+    m.box((0.82, 1.48, 0.35), (0.42, 0.03, 0.4), BARN_RED, turn=(8, 0, -slope))
+    m.box((-0.95, 1.33, -0.6), (0.36, 0.03, 0.46), "#4d7466", turn=(-6, 0, slope))
     # Rolled mat and boots by the door.
-    m.pole((1.25, 0.42, 1.6), (1.8, 0.42, 1.55), 0.13, 0.13, "#4d7466", n=8, end="#7aa08f")
+    m.pole((1.25, 0.13, 1.6), (1.8, 0.13, 1.55), 0.13, 0.13, "#4d7466", n=8, end="#7aa08f")
     for x in (-1.2, -1.45):
-        m.box((x, 0.38, 1.62), (0.15, 0.2, 0.17), "#4a2f20")
-        m.box((x, 0.32, 1.72), (0.15, 0.1, 0.24), "#4a2f20")
+        m.box((x, 0.1, 1.62), (0.15, 0.2, 0.17), "#4a2f20")
+        m.box((x, 0.05, 1.72), (0.15, 0.1, 0.24), "#4a2f20")
     return m
 
 

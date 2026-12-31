@@ -1,6 +1,6 @@
 # Chapter 2: World and map
 
-**Status:** the camp corner is ready for Daampie to try.
+**Status:** the camp corner is approved. The rest of the map is next.
 
 **Goal:** a small forest that looks cozy and a bit mysterious, and is nice to wander through.
 
@@ -12,9 +12,9 @@
 - [x] Camp corner: tent, crappy car, campfire, woods, mist and light
 - [x] Trees fade when they stand in front of the player
 - [x] Automatic check: you can walk everywhere you should, and can't leave
-- [ ] Daampie tries the camp corner on the Pixel 10a
-- [ ] Daampie approves the look
-- [ ] The rest of the map, one piece at a time
+- [x] Daampie tries the camp corner on the Pixel 10a
+- [x] Daampie approves the look, with one change: no deck under the tent
+- [ ] The rest of the map
 
 ## The map
 

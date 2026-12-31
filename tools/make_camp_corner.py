@@ -98,7 +98,7 @@ PROPS = {
     "pine_small": ("cylinder", (0.22, 2), 1), "rock_a": ("cylinder", (0.66, 1.2), 0.6), "rock_b": None,
     "stump": ("cylinder", (0.42, 1), 0.5), "fallen_log": ("box", (3.3, 1, 0.6), 0.5),
     "bush_a": None, "bush_berry": None, "fern": None, "mushrooms": None,
-    "tent": ("box", (4.1, 2.6, 3.9), 1.3), "car": ("box", (3.7, 1.8, 1.7), 0.9), "log_bench": ("box", (1.9, 0.8, 0.5), 0.4),
+    "tent": ("box", (3.0, 2.4, 2.9), 1.2), "car": ("box", (3.7, 1.8, 1.7), 0.9), "log_bench": ("box", (1.9, 0.8, 0.5), 0.4),
     "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
     "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
     "sock_line": None, "fire_pit": ("cylinder", (0.9, 1), 0.5),
@@ -317,7 +317,7 @@ def write_scene():
             out.append(f'[node name="{name}" parent="{title}" instance=ExtResource("{prop}")]\ntransform = Transform3D({", ".join(number(v) for v in m.flatten())}, {number(x)}, 0, {number(z)})\n')
     out.append(f'[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]\nposition = Vector3({FIRE[0]}, 0, {FIRE[1]})\n')
     glow = math.radians(14)
-    out.append(f'[node name="TentLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3({TENT[0] + math.sin(glow) * 2.1:.2f}, 1.2, {TENT[1] + math.cos(glow) * 2.1:.2f})\n'
+    out.append(f'[node name="TentLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3({TENT[0] + math.sin(glow) * 2.1:.2f}, 1.0, {TENT[1] + math.cos(glow) * 2.1:.2f})\n'
                'light_color = Color(1, 0.72, 0.36, 1)\nlight_energy = 1.6\nomni_range = 4.5\nscript = ExtResource("firelight")\nflicker = 0.06\nspeed = 2.0\n')
     out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.4, 1.1, 51.5)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')

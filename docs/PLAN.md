@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the camp corner on the Pixel 10a and judges the look. After a yes: build the rest of the map.
+**Next task:** Build the rest of the map in the style of the camp corner.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -182,6 +182,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2026-12-31 | The core loop and the small first version, as described above |
 | 2026-12-31 | The camp sits in the bottom left corner of the map, so new areas grow up and to the right |
 | 2026-12-31 | The first map is "River bend": a river between the camp and the store, one winding main path, three blocked exits, and messy woods you can walk through |
+| 2026-12-31 | Daampie loves the look of the camp corner, and it runs well on the Pixel 10a. The rest of the map gets the same style. |
+| 2026-12-31 | The tent stands on the ground, without a wooden deck |
 
 ## Later (not in the MVP)
 

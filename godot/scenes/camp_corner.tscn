@@ -2145,7 +2145,7 @@ transform = Transform3D(1.083, 0, -0.7543, 0, 1.319, 0, 0.7543, 0, 1.083, 0.6264
 position = Vector3(15.2, 0, 54.6)
 
 [node name="TentLight" type="OmniLight3D" parent="Camp"]
-position = Vector3(10.11, 1.2, 54.24)
+position = Vector3(10.11, 1.0, 54.24)
 light_color = Color(1, 0.72, 0.36, 1)
 light_energy = 1.6
 omni_range = 4.5
