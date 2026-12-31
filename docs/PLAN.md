@@ -1,8 +1,8 @@
 # Squatchie: master plan
 
-**A cozy survival game with Bigfoot in it.**
+**A cozy camping survival game with Bigfoot in it.**
 
-You arrive in Gifford Pinecone Forest in a crappy car with a sad, leaky tent. You gather wood, cook, keep warm, and slowly make your camp a lovely place. Something big and shy is hanging around, and the cozier your camp gets, the closer Squatchie dares to come.
+You are on vacation in Gifford Pinecone Forest, and you want to find Bigfoot. You arrive in a crappy car with a tent and a camera, and make yourself a cozy camp. Squatchie is shy, cheeky and always one step ahead. He keeps hiding, and you have to unravel everything just to get a glimpse of him.
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
@@ -14,17 +14,22 @@ Anything marked *(proposed)* is Claude's idea and is not decided yet.
 
 **The core loop** *(proposed)*:
 
-1. **Explore:** collect wood and food in the forest, and spot odd clues along the way.
+1. **Explore:** collect wood and food in the forest, and look for clues.
 2. **Camp:** chop wood, light the fire, cook a meal and fix up your spot.
-3. **Night:** relax by the fire. A cozy camp and a good-smelling dinner bring Squatchie closer. Grab your camera!
-4. **Morning:** see what happened. Maybe there are footprints, a missing sausage or a strange gift.
-5. **Store:** sell your funny photos and buy something for your camp.
+3. **Unravel:** put your clues together in your notebook to work out where, when and with what bait to wait.
+4. **Night:** most nights you only hear or find signs of him. If you worked it out, you get a glimpse of a few seconds. Grab your camera!
+5. **Morning:** wake up to a surprise, such as footprints or a missing sausage. It may be a new clue.
+6. **Store:** sell your funny photos and buy something for your camp.
 
-**No ending** *(proposed)*: you can always keep camping, and we can keep adding things in updates. Small goals keep it fun:
+**Squatchie stays a mystery.** He never becomes your buddy. Seeing him is rare, short and earned.
 
-- A camp to build up: there is always one more nice thing to buy.
-- A photo album to fill with funny Squatchie moments.
-- A friendship that grows. One night he may even sit down by your fire. That is a special moment, not the end.
+**Clues and the notebook** *(proposed)*:
+
+- Clues are things like footprints, fur, a half-eaten snack or a strange sound.
+- Each clue goes into your notebook and tells you one thing: a place, a time or a favorite food.
+- Clues never disappear, so you can always take your time.
+
+**No ending** *(proposed)*: you can always keep camping, and we can keep adding things in updates. Small goals keep it fun: a camp to build up, new mysteries to unravel, and a photo album of rare glimpses.
 
 **Places:**
 
@@ -36,7 +41,7 @@ Anything marked *(proposed)* is Claude's idea and is not decided yet.
 
 - **A good meal** gives extra energy for the day.
 - **A warm fire** makes the night longer and nicer.
-- **A missed photo** is fine. Squatchie always comes back another night.
+- **A missed glimpse** is fine. You keep your clues and get another chance.
 
 **Taking a photo** *(proposed)*:
 
@@ -70,18 +75,21 @@ World, looks and controls. When we have to choose where to spend time, these com
 
 ### Phase 1: MVP *(proposed)*
 
-The first version is small: put up the tent, chop one tree, cook one meal, light the fire, get one night visit with a photo, and buy one camp upgrade.
+The first version is small: set up camp with one tree, one meal and a fire, find three clues, work out where and when to wait, photograph one glimpse, and buy one camp upgrade.
+
+The glimpse comes third, because it is the big moment of the game and we should find out early if it feels exciting.
 
 - [ ] **Chapter 1: Player movement.** Walk around a plain test area with touch controls and the tilted camera.
 - [ ] **Chapter 2: World and map.** Map sketch first, with the camp in the middle, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player.
-- [ ] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, light the campfire and cook a meal. A good meal and a warm fire give bonuses.
-- [ ] **Chapter 4: Night visit.** Night falls, Squatchie shows up, and you try to get a photo. In the morning he has left a trace.
-- [ ] **Chapter 5: Store.** Sell your photo and buy one camp upgrade that you can see at your camp.
-- [ ] **Chapter 6: Day after day.** Sleep, start the next day, and save the game.
+- [ ] **Chapter 3: The glimpse.** Squatchie appears for a few seconds at night, and you try to photograph him before he is gone.
+- [ ] **Chapter 4: Camp life.** Put up the tent, chop a tree, find food, light the campfire and cook a meal. A good meal and a warm fire give bonuses.
+- [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait. Only then does the glimpse happen.
+- [ ] **Chapter 6: Store.** Sell your photo and buy one camp upgrade that you can see at your camp.
+- [ ] **Chapter 7: Day after day.** Sleep, wake up to a morning surprise, and save the game.
 
-**The MVP is done when** you can play a full day and night on a phone, buy the upgrade, close the game, and carry on the next day.
+**The MVP is done when** you can play on a phone from setting up camp, through the three clues, to a photo of Squatchie and the camp upgrade, and your progress is saved.
 
-**Built to grow:** items, recipes and Squatchie moments are each a small data file, so adding a new one doesn't mean changing the rest of the game.
+**Built to grow:** items, recipes, clues and glimpses are each a small data file, so adding a new one doesn't mean changing the rest of the game.
 
 ### Phase 2: Polish
 
@@ -132,9 +140,9 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 
 | Game | What it is | How ours differs |
 | --- | --- | --- |
-| [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) | You play the Sasquatch and steal food (Apple Arcade) | You are the camper, and Squatchie is the visitor |
-| [CryptidCam](https://store.steampowered.com/app/3772620) | Cozy, funny first-person photo game with eight creatures (PC and Mac) | A camping and survival game seen from above, where the camp grows and Squatchie becomes a friend |
-| [Bigfoot Quest](https://store.steampowered.com/app/2798250) | Point-and-click puzzles in the Pacific Northwest, with clues that lead to Bigfoot's den (PC and mobile) | Free movement and a camp to build up, with no puzzle screens |
+| [Sneaky Sasquatch](https://en.wikipedia.org/wiki/Sneaky_Sasquatch) | You play the Sasquatch and steal food (Apple Arcade) | You are the camper, and Squatchie is a mystery you rarely see |
+| [CryptidCam](https://store.steampowered.com/app/3772620) | Cozy, funny first-person photo game with eight creatures (PC and Mac) | A camping game seen from above, with one rare creature and clues to work out |
+| [Bigfoot Quest](https://store.steampowered.com/app/2798250) | Point-and-click puzzles in the Pacific Northwest, with clues that lead to Bigfoot's den (PC and mobile). **The closest one to ours,** so we keep checking it. | Free movement, a camp to build up, and clues about his habits instead of puzzle screens |
 | [Bigfoot Photo Hunter](https://hauntedwindow.itch.io/bigfoot-photo-hunter) | Quiet first-person walk with a camera (PC, Mac and Linux) | Funny, with cooking, a camp and a store |
 
 ## Open questions
@@ -143,8 +151,9 @@ These are Claude's suggestions. **None of them is decided yet.**
 
 | Question | Suggestion |
 | --- | --- |
-| Core loop | The five steps in "How the game works" |
-| Ending | None. You can always keep camping. |
+| Core loop | The six steps in "How the game works" |
+| Clues | A notebook where clues combine into where, when and with what bait to wait |
+| Ending | None. You can always keep camping and finding new clues. |
 | First version | The small MVP and the chapter order above |
 | Buttons | One changing action button, plus a camera button |
 | Hunting | Daampie's idea, still being discussed. Suggestion: "hunt" animals with the camera, because shooting them would clash with the cozy mood. |
@@ -157,6 +166,7 @@ These are Claude's suggestions. **None of them is decided yet.**
 | 2026-12-31 | A game we can keep adding to, with a map that grows through updates |
 | 2026-12-31 | Mood: cozy and funny, with only very slightly spooky nights |
 | 2026-12-31 | No failing. Food and warmth give bonuses, never penalties. |
+| 2026-12-31 | Squatchie keeps hiding and does not become a good friend. You unravel clues to earn a glimpse of him. |
 | 2026-12-31 | Three places: campground, store and cave |
 | 2026-12-31 | Godot 4.8 stable, Blender and GitHub |
 | 2026-12-31 | 2.5D low-poly look with a fixed, tilted high-angle camera |
@@ -175,9 +185,9 @@ These are Claude's suggestions. **None of them is decided yet.**
 
 **Other ideas:**
 
-- Camp items: string lights, camp chairs, a hammock, a better grill
+- Camp items: string lights, a camp chair, a hammock, a better grill
 - Recipes and food: marshmallows, pancakes, fish dishes
-- Squatchie moments: new funny poses to photograph, and pranks
+- New glimpses and mysteries, each with its own clues
 - Photo album
 - Seasons: autumn leaves, snow, a holiday camp
 - Visitors: a raccoon, a park ranger, a lost tourist
