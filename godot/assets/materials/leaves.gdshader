@@ -7,7 +7,7 @@ render_mode cull_disabled, specular_disabled;
 uniform float crown_radius = 1.7;
 uniform float crown_height = 0.0;
 uniform float sway = 0.012;
-uniform float most_faded : hint_range(0.0, 1.0) = 0.8;
+uniform float most_faded : hint_range(0.0, 1.0) = 0.86;
 
 global uniform vec3 player_position;
 
@@ -29,7 +29,7 @@ void vertex() {
 		// The view to the player rises about 1 meter for every meter closer.
 		float line = 0.7 + max(away.y, 0.0);
 		float tall = crown_height * size;
-		float wide = crown_radius * size * clamp(1.15 - line / tall, 0.0, 1.0) + 0.9;
+		float wide = crown_radius * size * clamp(1.15 - line / tall, 0.0, 1.0) + 1.1;
 		float covers = smoothstep(wide + 0.9, wide, abs(away.x));
 		covers *= smoothstep(0.0, 0.8, away.y) * smoothstep(tall + 0.6, tall - 0.6, line);
 		hidden = covers * most_faded;
