@@ -97,7 +97,7 @@ func _run() -> void:
 	await _push_for(Vector2.LEFT, 10)
 	await _push_for(Vector2(-0.8, 0.6), 130)
 	var shore := _player.position.y
-	_check("you can walk down to the water", top > -0.3 and shore < -0.75 and shore > -1.2)
+	_check("you can walk down to the water", top > -0.3 and shore < -0.95 and shore > -1.5)
 	await _push_for(Vector2(0.9, -0.4), 130)
 	_check("and back up", _player.position.y > -0.2)
 
@@ -113,7 +113,7 @@ func _run() -> void:
 	var lowest := 0.0
 	var along := Vector2(0.84, 0.54).normalized()
 	for way: Vector2 in [Vector2.UP, Vector2.DOWN]:
-		_put(Vector3(66, -0.8, 14))
+		_put(Vector3(66, -1.1, 14))
 		_touch(0, Vector2(300, 400), true)
 		_drag(0, Vector2(300, 400) + way * _joystick.radius)
 		for i in 60:
@@ -123,7 +123,7 @@ func _run() -> void:
 				furthest = maxf(furthest, absf(off.cross(along)))
 				lowest = minf(lowest, _player.position.y)
 		_touch(0, Vector2(300, 400), false)
-	_check("you can't fall off the stepping stones", furthest < 1.1 and lowest > -0.95)
+	_check("you can't fall off the stepping stones", furthest < 1.1 and lowest > -1.3)
 
 	var inside := Rect2(1, -24, 145, 87)
 	var outside := 0

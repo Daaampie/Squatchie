@@ -18,7 +18,7 @@ uniform vec3 sand : source_color = vec3(0.47, 0.47, 0.36);
 uniform vec3 bank : source_color = vec3(0.37, 0.31, 0.24);
 uniform vec3 bank_stone : source_color = vec3(0.42, 0.4, 0.35);
 // The height of the water, in meters.
-uniform float water_level = -1.1;
+uniform float water_level = -1.4;
 
 varying vec2 ground;
 varying float height;

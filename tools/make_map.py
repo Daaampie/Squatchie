@@ -53,7 +53,7 @@ FAINT = [curve([(18, 52.4), (21.5, 50.2), (24.2, 48.6), (24.6, 44.6), (27, 41.5)
 RIVER = curve([(88, -60), (89, -46), (90.5, -34), (91, -24), (86, -16), (80, -10), (78, -4), (73, 3), (66, 14), (60.5, 22), (62, 29), (68, 35), (70.5, 42), (75, 47.5), (81.5, 51.5), (81, 58), (84, 66), (88, 74), (90, 84)])
 LAKE = (82, -50, 28, 12)
 # The river lies lower than the ground: half its width, and the heights of the water and the bed.
-RIVER_HALF, WATER, BED = 2.9, -1.1, -1.7
+RIVER_HALF, WATER, BED = 2.9, -1.4, -2.0
 STONES = [(66 + 0.84 * k + a, 14 + 0.54 * k + b) for k, a, b in ((-2.75, 0, 0), (-1.65, 0.05, 0.12), (-0.55, -0.05, -0.1), (0.55, 0.05, 0.1), (1.65, 0, -0.12), (2.75, 0, 0.05))]
 STONE_TOP = WATER + 0.22
 BRIDGE, BRIDGE_TURN, BRIDGE_LONG = (81.45, 54.6), 3.12, 11.0
@@ -97,11 +97,11 @@ def river_at(xs, zs):
 def bank_at(xs, zs):
     """How wide the slope to the water is: mostly gentle, in some spots steep and rocky,
     and always short next to the road, so the bridge can reach the other side."""
-    wide = 3.5 + 1.5 * np.sin(xs * 0.21 + 1.7 * np.sin(zs * 0.16) + 0.6) + 0.5 * np.sin(zs * 0.63 + 1)
+    wide = 4.1 + 1.7 * np.sin(xs * 0.21 + 1.7 * np.sin(zs * 0.16) + 0.6) + 0.5 * np.sin(zs * 0.63 + 1)
     near_stones = np.clip(1 - np.hypot(xs - 66, zs - 14) / 9, 0, 1)
-    wide = np.clip(wide * (1 - near_stones) + 4.0 * near_stones, 1.7, 4.8)
+    wide = np.clip(wide * (1 - near_stones) + 4.6 * near_stones, 2.0, 5.6)
     beside = np.clip((to_line(xs, zs, ROAD) - 3.2) / 6, 0, 1)
-    return 1.5 + (wide - 1.5) * beside
+    return 1.9 + (wide - 1.9) * beside
 
 
 def slope_at(xs, zs):
@@ -193,7 +193,12 @@ def make_ground():
                 high.append(a)
             if (a[2] - line) * (b[2] - line) < 0:
                 a, b = sorted((a, b))
-                t = (line - a[2]) / (b[2] - a[2])
+                # Look for the exact spot, or the shore would look like a saw.
+                low_t, high_t, rising = 0.02, 0.98, b[2] > a[2]
+                for _ in range(8):
+                    t = (low_t + high_t) / 2
+                    below = look("slope", a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) < line
+                    low_t, high_t = (t, high_t) if below == rising else (low_t, t)
                 p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, line)
                 low.append(p)
                 high.append(p)
@@ -400,7 +405,7 @@ def lay_out():
         if look("path", x, z - 2.4) < 1.5 or look("path", x, z - 4) < 0.9:
             continue
         # The bridge and the sights stay in view too.
-        if any(abs(x - a) < wide and -1 < z - b < deep for a, b, wide, deep in ((*BRIDGE, 7.5, 7.5), (*GIANT, 4.5, 8), (*RING, 5, 8), (*CANOE, 3, 5))):
+        if any(abs(x - a) < wide and -1 < z - b < deep for a, b, wide, deep in ((*BRIDGE, 7.5, 7.5), (*GIANT, 4.5, 8), (*RING, 5, 8), (*CANOE, 3, 5), (*SHELTER, 4, 7), (*COFFEE, 5, 8), (*SIGN, 3, 5))):
             continue
         if any(math.hypot(x - a, z - b - 1.5) < 5 for a, b in exits):
             continue
@@ -441,7 +446,7 @@ def lay_out():
     made = 0
     for _ in range(9000):
         x, z = rnd.uniform(50, 100), rnd.uniform(NORTH - 8, SOUTH + 3)
-        if made < 46 and -0.95 < look("slope", x, z) < 0.1 and bank_at(np.array([x]), np.array([z]))[0] < 2.7 and not in_way(x, z, 1.4, 0.9, 3.3, 9) and not crowd.near(x, z, 1.0):
+        if made < 46 and -0.95 < look("slope", x, z) < 0.1 and bank_at(np.array([x]), np.array([z]))[0] < 3.1 and not in_way(x, z, 1.4, 0.9, 3.3, 9) and not crowd.near(x, z, 1.0):
             put(small, rnd.choices(("rock_a", "rock_b", "rock_pile"), (4, 5, 2))[0], x, z, rnd.uniform(0, 360), rnd.uniform(0.7, 1.3))
             crowd.add(x, z)
             made += 1
@@ -529,7 +534,7 @@ def river_blocks():
         if z < NORTH - 3 or z > SOUTH + 3 or near((x, z), STONES) < 2.15:
             continue
         # Under the bridge too: the blocks stop below its deck.
-        blocks.append((x, z, look("road", x, z) < 3.4, math.degrees(math.atan2(-(bz - az), bx - ax)), math.dist((ax, az), (bx, bz)) + 0.5))
+        blocks.append((x, z, look("road", x, z) < 2.3, math.degrees(math.atan2(-(bz - az), bx - ax)), math.dist((ax, az), (bx, bz)) + 0.5))
     return blocks
 
 
@@ -608,7 +613,7 @@ def write_scene():
     out.append('[node name="Water" type="StaticBody3D" parent="."]\n')
     for i, (x, z, low, turn, long) in enumerate(river_blocks()):
         out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Water{i}"]\nsize = Vector3({long:.2f}, {3.3 if low else 6}, {2 * RIVER_HALF - 0.1:.1f})\n')
-        out.append(f'[node name="Block{i + 1}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, {-2.2 if low else 1}, {z:.2f})\nrotation_degrees = Vector3(0, {turn:.1f}, 0)\nshape = SubResource("Water{i}")\n')
+        out.append(f'[node name="Block{i + 1}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, {-2.4 if low else 1}, {z:.2f})\nrotation_degrees = Vector3(0, {turn:.1f}, 0)\nshape = SubResource("Water{i}")\n')
     # A flat floor just under the tops of the stones. Its ends disappear into the banks.
     (ax, az), (bx, bz) = STONES[0], STONES[-1]
     turn, long = math.atan2(-(bz - az), bx - ax), math.dist(STONES[0], STONES[-1])
@@ -616,7 +621,7 @@ def write_scene():
         x = (ax + bx) / 2 + math.sin(turn) * side * away
         z = (az + bz) / 2 + math.cos(turn) * side * away
         out.append(f'[node name="{name}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, 1, {z:.2f})\nrotation_degrees = Vector3(0, {math.degrees(turn):.1f}, 0)\nshape = SubResource("{shape}")\n')
-    out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Walk"]\nsize = Vector3({long + 2.4:.2f}, 0.6, 2.4)\n')
+    out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Walk"]\nsize = Vector3({long + 2.2:.2f}, 0.6, 2.4)\n')
     out.append(f'[node name="StonesFloor" type="CollisionShape3D" parent="Water"]\nposition = Vector3({(ax + bx) / 2:.2f}, {STONE_TOP - 0.29:.2f}, {(az + bz) / 2:.2f})\nrotation_degrees = Vector3(0, {math.degrees(turn):.1f}, 0)\nshape = SubResource("Walk")\n')
     for title, group in (("Camp", camp), ("Places", places), ("Forest", forest), ("Small", small)):
         out.append(f'[node name="{title}" type="Node3D" parent="."]\n')
