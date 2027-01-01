@@ -10,6 +10,8 @@ extends Node3D
 @export var fade: ColorRect
 ## The colors and the light of the room. The camera carries them while he is inside.
 @export var colors: Environment
+## Where in the room the camera follows him. Closer to a wall it stays behind.
+@export var camera_area := AABB(Vector3(-4, 0, -0.5), Vector3(8, 0, 2.7))
 ## Where he stands after he came in, and after he went out again.
 @export var inside_at: Marker3D
 @export var outside_at: Marker3D
@@ -20,6 +22,7 @@ const DARK := 0.35
 var is_inside := false
 
 @onready var _room: Node3D = $Room
+# Where the camera is compared to him.
 @onready var _view: Marker3D = $View
 
 
@@ -45,7 +48,10 @@ func set_inside(inside: bool) -> void:
 	_room.visible = inside
 	outdoors.visible = not inside
 	daylight.outdoors = not inside
-	camera.look_into(_view.global_transform if inside else Transform3D(), colors if inside else null)
+	if inside:
+		camera.enter_room(_view.transform, global_transform * camera_area, colors)
+	else:
+		camera.leave_room()
 
 
 func _walk_through(who: Player, inside: bool, to: Marker3D) -> void:

@@ -15,7 +15,9 @@ First part, the store itself:
 - [x] The painted store on the map, with the sign "Bass Squatch"
 - [x] Walk in through the door, look around, and walk out again
 - [x] Automatic check of all of this
-- [ ] Daampie tries it on the Pixel 10a: the look, and the speed
+- [x] Daampie tried it on the Pixel 10a: "Looks pretty good!" and "Fps wise its dang good!"
+- [x] Daampie's wishes: walk on the porch, walk in without a button, and a camera that follows him inside
+- [ ] Daampie tries these three changes
 
 Next parts, each after Daampie's yes:
 
@@ -24,9 +26,10 @@ Next parts, each after Daampie's yes:
 
 ## How it works
 
-- **The door** is a spot like all others: stand at the steps and the button says "Go in". Inside, the door mat says "Go out".
+- **The porch** can be walked on, up the wide steps. The porch roof and the sign fade while he is there, so you can see him.
+- **The door** needs no button. Walk into it and the screen goes dark for a moment. Inside, walk over the door mat to go out.
 - **The room** lies far away from the map (`scenes/store_inside.tscn`). Only the map or the room is there at a time, so the phone never draws both.
-- **The camera** stays in one place inside and leans along a little. On a less wide screen it steps back.
+- **The camera** follows him inside, closer and lower than outside, so signs are easy to read. It stops before it would look past the walls too far.
 - **Time goes on** while he is inside.
 - **The paint** is one big picture, `assets/textures/store_paint.png`. The left half has surfaces that get their color from the model, and the right half has signs and pictures.
 - **The light inside** is calculated in Blender and saved as a picture, so the phone only has to show it. The fire flickers and the water moves a little.
@@ -39,6 +42,8 @@ Next parts, each after Daampie's yes:
 | Other signs and pictures | `blender/paint_store.py` |
 | Where things stand in the shop | `blender/make_store.py`, and the shapes under Body in `scenes/store_inside.tscn` |
 | The light in the shop | At the end of `store_inside` in `blender/make_store.py` |
+| The camera inside: height, distance and tilt | The View marker in `scenes/store_inside.tscn` |
+| How far the camera goes along | `camera_area` in `scripts/store_visit.gd` |
 | How long the screen goes dark | `DARK` in `scripts/store_visit.gd` |
 
 The letters on the signs are the font Rye (`blender/fonts`), which is free to use.

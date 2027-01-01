@@ -1,5 +1,5 @@
 extends SceneTree
-## Walks into Bass Squatch and out again with a pretend thumb, and bumps into
+## Walks into Bass Squatch and out again over the porch, and bumps into
 ## everything in the shop.
 ## godot --headless --path godot --fixed-fps 60 --script res://tests/test_store.gd
 
@@ -19,27 +19,54 @@ func _run() -> void:
 	_button = main.get_node("UI/ActionButton")
 	var visit: StoreVisit = main.get_node("StoreInside")
 	var map: Node3D = main.get_node("RiverBend")
-	var door: Spot = map.get_node("Places/Store/Door")
+	var store: Node3D = map.get_node("Places/Store")
 	var camera: FollowCamera = main.get_node("Camera")
 	var sun: Light3D = main.get_node("Sun")
 	await _wait(3)
 	(main.get_node("Daylight") as Daylight).time = Daylight.DAY + 1.0
 
-	await _put(door.to_global(Vector3(0, 0.05, 4)))
-	_check("no door button from across the street", _button.spot == null)
-	_joystick(Vector2(0, -1))
-	await _wait(150)
+	# Around the porch: only the steps lead up.
+	for x: float in [-3.0, 3.0]:
+		await _put(store.to_global(Vector3(x, 0.05, 5)))
+		_joystick(Vector2(0, -1))
+		await _wait(60)
+		_joystick(Vector2.ZERO)
+		_check("the edge of the porch stops him at %s" % x, store.to_local(_guy.global_position).y < 0.1 and store.to_local(_guy.global_position).z > 3.3)
+	await _put(store.to_global(Vector3(0.9, 0.05, 6)))
+	_joystick(Vector2(0, -0.5))
+	await _wait(105)
 	_joystick(Vector2.ZERO)
-	await _wait(5)
-	_check("the steps stop him in front of the door", door.to_local(_guy.global_position).z > 0.2 and _button.spot == door)
-	await _press(5)
-	_check("he can't walk while the screen goes dark", _guy.is_busy())
+	await _wait(20)
+	var at_porch := store.to_local(_guy.global_position)
+	_check("he walks up the steps onto the porch", absf(at_porch.y - 0.315) < 0.05 and at_porch.z < 3.2 and not visit.is_inside)
+	for x: float in [-1.0, 1.0]:
+		await _put(store.to_global(Vector3(x, 0.35, 2.45)))
+		_joystick(Vector2(x, -0.05))
+		await _wait(60)
+		_joystick(Vector2.ZERO)
+		_check("he can walk over the porch, up to the things on it", absf(store.to_local(_guy.global_position).x) > 1.5 and store.to_local(_guy.global_position).y > 0.25)
+
+	await _put(store.to_global(Vector3(0, 0.05, 6)))
+	_check("no button for the door", _button.spot == null)
+	_joystick(Vector2(0, -1))
+	for i in 200:
+		await _wait(1)
+		if _guy.resting:
+			break
+	_check("he walks in by himself", _guy.resting)
+	_joystick(Vector2.ZERO)
 	await _wait(70)
-	_check("he is inside", visit.is_inside and visit.to_local(_guy.global_position).distance_to(Vector3(0, 0, 2.7)) < 0.2 and not _guy.is_busy())
+	_check("he is inside", visit.is_inside and visit.to_local(_guy.global_position).distance_to(Vector3(0, 0, 2.5)) < 0.2 and not _guy.is_busy())
 	_check("only the room is drawn", visit.get_node("Room").visible and not map.visible and not sun.visible)
-	_check("the camera looks into the room", absf(visit.to_local(camera.global_position).x) < 1.0 and camera.rotation_degrees.x > -40.0 and camera.environment != null)
 	_check("the screen is light again", not main.get_node("UI/Fade").visible)
-	_check("the button goes out again", _button.spot == visit.get_node("Door"))
+	var first := camera.global_position
+	_check("the camera is close to him", first.distance_to(_guy.global_position) < 8.0 and camera.environment != null)
+	await _put(visit.to_global(Vector3(3.5, 0.05, -0.8)))
+	await _wait(60)
+	_check("and follows him", absf(camera.global_position.x - _guy.global_position.x) < 0.1 and camera.global_position.z < first.z - 2.0)
+	await _put(visit.to_global(Vector3(-5.9, 0.05, 2.9)))
+	await _wait(60)
+	_check("but not past the walls", visit.to_local(camera.global_position).x > -4.1)
 
 	# He walks at every piece of furniture, from the middle of the shop, and around.
 	var body: Node3D = visit.get_node("Body")
@@ -48,6 +75,9 @@ func _run() -> void:
 		if shape.name == "Floor":
 			continue
 		await _put(visit.to_global(Vector3(0, 0.05, 0.6)))
+		# In the middle of the front wall is the doorway, so there he starts in the corner.
+		if shape.name == "FrontWall":
+			await _put(visit.to_global(Vector3(4.2, 0.05, 2.7)))
 		var way := shape.position - Vector3(0, 0, 0.6)
 		_joystick(Vector2(way.x, way.z).normalized())
 		await _wait(150)
@@ -60,16 +90,18 @@ func _run() -> void:
 	for goal: Vector3 in [Vector3(4.3, 0, -0.8), Vector3(-4.3, 0, -1.6), Vector3(0, 0, -1.9), Vector3(4.2, 0, 2.7), Vector3(-4.3, 0, 3.3)]:
 		_check("he can stand at %s" % goal, _free(visit.to_global(goal)))
 
-	await _put(visit.to_global(Vector3(0, 0.05, 3.0)))
-	await _press(5)
+	await _put(visit.to_global(Vector3(0, 0.05, 2.4)))
+	_joystick(Vector2(0, 0.6))
 	await _wait(70)
-	_check("he is outside, in front of the steps", not visit.is_inside and door.to_local(_guy.global_position).length() < 1.2)
+	_joystick(Vector2.ZERO)
+	await _wait(50)
+	_check("he walks out by himself, onto the porch", not visit.is_inside and store.to_local(_guy.global_position).z > 2.4)
 	_check("the map and the sun are back", map.visible and sun.visible and camera.environment == null)
-	_check("the camera follows him again", absf(camera.global_position.x - _guy.global_position.x) < 0.2 and is_equal_approx(camera.rotation_degrees.x, -45.0))
-	_joystick(Vector2(1, 0))
+	_check("the camera follows him again", absf(camera.global_position.x - _guy.global_position.x) < 0.3 and is_equal_approx(camera.rotation_degrees.x, -45.0))
+	_joystick(Vector2(0, 1))
 	await _wait(60)
 	_joystick(Vector2.ZERO)
-	_check("and he can walk on", _guy.global_position.distance_to(door.global_position) > 2.0)
+	_check("and he can walk on, down the steps", store.to_local(_guy.global_position).z > 4.5 and _guy.global_position.y < 0.1 and not visit.is_inside)
 	print("Failed checks: %d" % _failed)
 	quit(1 if _failed else 0)
 
@@ -91,24 +123,8 @@ func _put(at: Vector3) -> void:
 	await _wait(12)
 
 
-func _press(frames: int) -> void:
-	var middle := _button.global_position + _button.size / 2.0
-	_touch(1, middle, true)
-	await _wait(frames)
-	_touch(1, middle, false)
-	await _wait(1)
-
-
 func _joystick(push: Vector2) -> void:
 	(_guy.joystick as Joystick).push = push
-
-
-func _touch(finger: int, at: Vector2, pressed: bool) -> void:
-	var event := InputEventScreenTouch.new()
-	event.index = finger
-	event.position = root.get_final_transform() * at
-	event.pressed = pressed
-	Input.parse_input_event(event)
 
 
 func _wait(frames: int) -> void:

@@ -1,7 +1,7 @@
 class_name Icons
 ## Draws the little pictures on the screen. They fit in about 100 by 100.
 
-enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, DOOR }
+enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX }
 
 const WOOD := Color(0.6, 0.39, 0.24)
 const BARK := Color(0.39, 0.24, 0.17)
@@ -79,10 +79,3 @@ static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see
 				on.draw_circle(at + Vector2(x, -6) * size, 7.0 * size, Color(CANVAS, see))
 			on.draw_circle(at + Vector2(0, 6) * size, 18.0 * size, Color(CANVAS, see))
 			on.draw_circle(at + Vector2(0, 12) * size, 7.0 * size, Color(BARK, see))
-		Icons.Kind.DOOR:
-			shape.call([Vector2(-34, -50), Vector2(34, -50), Vector2(34, 44), Vector2(-34, 44)], Color(0.9, 0.69, 0.18))
-			shape.call([Vector2(-26, -42), Vector2(26, -42), Vector2(26, 44), Vector2(-26, 44)], Color(0.3, 0.45, 0.4))
-			shape.call([Vector2(-17, -33), Vector2(17, -33), Vector2(17, -4), Vector2(-17, -4)], Color(1.0, 0.85, 0.53))
-			shape.call([Vector2(-17, -20), Vector2(17, -20), Vector2(17, -17), Vector2(-17, -17)], Color(0.3, 0.45, 0.4))
-			on.draw_circle(at + Vector2(16, 10) * size, 5.0 * size, Color(CUT, see))
-			shape.call([Vector2(-42, 42), Vector2(42, 42), Vector2(42, 50), Vector2(-42, 50)], BARK)
