@@ -20,6 +20,20 @@
 
 [ext_resource type="Script" path="res://scripts/box_menu.gd" id="BoxMenu"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/wood_chips.tscn" id="Extra0"]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/needles.tscn" id="Extra1"]
+
+[ext_resource type="PackedScene" path="res://assets/models/firewood.glb" id="Extra2"]
+
+[ext_resource type="PackedScene" path="res://assets/models/cut_stump.glb" id="Extra3"]
+
+[ext_resource type="PackedScene" path="res://assets/models/berry.glb" id="Extra4"]
+
+[ext_resource type="PackedScene" path="res://assets/models/tent.glb" id="Extra5"]
+
+[ext_resource type="Script" path="res://scripts/warm_up.gd" id="WarmUp"]
+
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
 background_color = Color(0.56, 0.68, 0.68, 1)
@@ -171,3 +185,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.08, 1)
+
+[node name="WarmUp" type="Node3D" parent="." node_paths=PackedStringArray("guy", "fade", "places")]
+script = ExtResource("WarmUp")
+guy = NodePath("../Player")
+fade = NodePath("../UI/Fade")
+places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent")]
+extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5")])

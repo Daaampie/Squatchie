@@ -40,7 +40,9 @@ Last part, tent, food and storage:
 - [x] A bear-proof box for his wood, food and later finds
 - [x] The bonus for food: he runs 15% faster for half a day. Claude's choice, easy to change
 - [x] Automatic check of all of this
-- [ ] Daampie tries it on the Pixel 10a
+- [x] Daampie tries it on the Pixel 10a: "Runs perfectly fine!", but the first axe swing stuttered
+- [x] The phone now prepares the wood chips, fire, pot and tent while the screen is still dark at the start
+- [ ] Daampie checks the first axe swing on the Pixel 10a
 
 ## How it works
 
@@ -77,6 +79,7 @@ Last part, tent, food and storage:
 
 - Mist covers the whole screen, twice. Keep the work per pixel in `mist.gdshader` as small as possible, and do slow changes in `vertex()`.
 - Things on the screen made of many shapes, such as the clocks, are drawn to a picture first (`scripts/day_clock.gd`).
+- The first time something new is drawn, the phone has to prepare it and the game stutters. `scripts/warm_up.gd` does that while the game starts. Add new effects to its list, `extras`, in `scenes/main.tscn` (WarmUp).
 - The cloud can't measure the speed of a phone. Only the Pixel 10a tells.
 
 ## Adding something to do
