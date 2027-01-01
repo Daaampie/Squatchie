@@ -1,6 +1,6 @@
 # Chapter 4: Store, sleeping and saving
 
-**Status:** started. The first part, walking into the store, waits for Daampie's try on the Pixel 10a.
+**Status:** done. Daampie tried every part on the Pixel 10a.
 
 **Goal:** sell what you gathered at Bass Squatch, buy something you can see at your camp, sleep until the next day, and find everything back the next time you play.
 
