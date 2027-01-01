@@ -982,7 +982,9 @@ def bridge_rail(name):
     for s in (-1, 1):
         for y, low in ((0.92, 0.62), (0.52, 0.3)):
             m.pole((s * 5.25, y, 0), (s * 6.95, low, 0.62), 0.075, 0.07, WOOD, n=5, end=WOOD_CUT)
-        m.box((s * 6.85, 0.3, 0.6), (0.2, 1.1, 0.2), WOOD_DARK, turn=(0, s * -20, 0))
+        # Long posts, because one of them stands on the slope to the river.
+        m.box((s * 6.85, -0.2, 0.6), (0.2, 2.1, 0.2), WOOD_DARK, turn=(0, s * -20, 0))
+        m.box((s * 5.25, -0.7, 0), (0.28, 1.2, 0.28), WOOD_DARK)
     return m
 
 
