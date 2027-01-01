@@ -17,7 +17,7 @@ First part, the store itself:
 - [x] Automatic check of all of this
 - [x] Daampie tried it on the Pixel 10a: "Looks pretty good!" and "Fps wise its dang good!"
 - [x] Daampie's wishes: walk on the porch, walk in without a button, and a camera that follows him inside
-- [ ] Daampie tries these three changes
+- [x] Daampie tried these three changes: "World of difference!!!"
 
 Next parts, each after Daampie's yes:
 

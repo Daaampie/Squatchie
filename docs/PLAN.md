@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the porch, walking in without a button, and the following camera on the Pixel 10a (chapter 4, first part).
+**Next task:** sell berries and firewood in Bass Squatch, and buy the first upgrades (chapter 4, second part). Starts after Daampie's yes.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
