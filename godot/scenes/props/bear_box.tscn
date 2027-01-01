@@ -17,9 +17,10 @@ size = Vector3(2.06, 1.4, 0.94)
 [node name="Model" parent="." instance=ExtResource("Model")]
 
 [node name="BigModel" parent="." instance=ExtResource("BigModel")]
+position = Vector3(-0.15, 0, 0)
 
 [node name="BigCollision" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.7, 0)
+position = Vector3(-0.15, 0.7, 0)
 shape = SubResource("BigShape")
 disabled = true
 

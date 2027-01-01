@@ -69,6 +69,22 @@ func _run() -> void:
 	await _wait(30)
 	_check("leaving the app stops", _speed() < 0.01)
 
+	# Over the whole width of the bridge, both ways.
+	_touch(0, Vector2(300, 400), false)
+	for z: float in [53.0, 53.7, 54.6, 55.5, 56.0]:
+		_put(Vector3(74.5, 0.05, z + 0.3))
+		await _push_for(Vector2(1, -0.054), 200)
+		_check("he runs over the bridge at %s" % z, _player.position.x > 88.5 and absf(_player.position.y) < 0.1)
+	_put(Vector3(88.5, 0.05, 52.7))
+	await _push_for(Vector2(-1, 0.054), 200)
+	_check("and back again, along the rail", _player.position.x < 74.5)
+	# Against the rails, and around the ends of the bridge into the river.
+	for from: Vector3 in [Vector3(80, 0.05, 54), Vector3(84, 0.05, 54), Vector3(75.0, 0.05, 50.5), Vector3(87.8, 0.05, 50.5)]:
+		_put(from)
+		await _push_for(Vector2(0, -1) if from.z > 52 else Vector2(signf(81.4 - from.x), 0.1), 120)
+		# The shore itself is fine.
+		_check("he stays out of the water, from %s" % from, _player.position.y > -1.4)
+
 	# Straight into the side of the car.
 	_touch(0, Vector2(300, 400), false)
 	_put(Vector3(17, 0, 58.6))

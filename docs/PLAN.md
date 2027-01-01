@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie sleeps in the tent, closes the game and opens it again on the Pixel 10a (chapter 4, last part).
+**Next task:** chapter 5, clues and notebook.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -79,7 +79,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [x] **Chapter 2: World and map.** Map sketch first (approved), with the camp in the bottom left corner, a small forest, the store, and blocked exits for future areas. Then one small, finished-looking corner of the campground to judge the look, before building the rest. Trees fade when they block the player. Details: [chapter file](chapters/02-world-and-map.md).
 - [x] **Main character.** The Cheerful Woodsman replaces the blocky placeholder, and he stands, walks and runs. `blender/make_character.py` makes him.
 - [x] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses. Details: [chapter file](chapters/03-camp-life.md).
-- [ ] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, such as a bigger bear-proof box, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)* Details: [chapter file](chapters/04-store-sleeping-saving.md).
+- [x] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, such as a bigger bear-proof box, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)* Details: [chapter file](chapters/04-store-sleeping-saving.md).
 - [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait.
 - [ ] **Chapter 6: The glimpse.** Wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store.
 

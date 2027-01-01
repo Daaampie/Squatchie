@@ -28,7 +28,8 @@ Next parts, each after Daampie's yes:
 - [x] Sleep in the tent until the next morning
 - [x] The game saves itself, and "Start over" is in the settings
 - [x] Automatic check of sleeping and saving
-- [ ] Daampie tries sleeping and saving on the Pixel 10a
+- [x] Daampie tried sleeping and saving on the Pixel 10a: "the rest works fine!!!"
+- [ ] Fixed after trying, Daampie looks once more: the big box and the deck touched other things, something invisible on the bridge, the ends of the bridge, and the axe on the button
 
 ## How it works
 
