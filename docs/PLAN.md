@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** chapter 5, clues and notebook.
+**Next task:** chapter 6, the glimpse.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -80,7 +80,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [x] **Main character.** The Cheerful Woodsman replaces the blocky placeholder, and he stands, walks and runs. `blender/make_character.py` makes him.
 - [x] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses. Details: [chapter file](chapters/03-camp-life.md).
 - [x] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, such as a bigger bear-proof box, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)* Details: [chapter file](chapters/04-store-sleeping-saving.md).
-- [ ] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait.
+- [x] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait, and what to bring. Details: [chapter file](chapters/05-clues-and-notebook.md).
 - [ ] **Chapter 6: The glimpse.** Wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store.
 
 **The MVP is done when** you can play on a phone from setting up camp, through the three clues, to a photo of Squatchie that you sell at the store, and your progress is saved.
@@ -211,6 +211,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | Upgrades are for sale where they stand in the shop, not at the counter. The wooden deck under the tent is back, as something you can buy |
 | 2027-01-01 | The whole game gets the painted look of Bass Squatch, as the first step of Polish, after the glimpse. New things that we make before then are painted right away |
 | 2027-01-01 | The game saves itself, so there is no save button. He can sleep in his tent at any time of the day |
+| 2027-01-01 | The first three clues: footprints with seven pebbles (the ring of stones), a trail camera on the giant tree (at night) and a licked-out pot (berry stew) |
+| 2027-01-01 | The notebook works out the answers by itself. Each clue you find fills in where, when or what to bring |
 
 ## Later (not in the MVP)
 

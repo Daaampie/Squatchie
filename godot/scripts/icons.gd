@@ -6,7 +6,7 @@ class_name Icons
 ## `draw` only shows a piece of it. After a change in `paint`, run:
 ## xvfb-run -a godot --path godot --script "$PWD/tools/make_icons.gd"
 
-enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON }
+enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON, LOOK, NOTEBOOK }
 
 const WOOD := Color(0.6, 0.39, 0.24)
 const BARK := Color(0.39, 0.24, 0.17)
@@ -126,6 +126,23 @@ static func paint(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, se
 			shape.call(moon, Color(0.95, 0.72, 0.28))
 			for z: Vector3 in [Vector3(18, 14, 9), Vector3(33, -9, 7), Vector3(45, -28, 5)]:
 				on.draw_polyline(PackedVector2Array([at + Vector2(z.x - z.z, z.y - z.z) * size, at + Vector2(z.x + z.z, z.y - z.z) * size, at + Vector2(z.x - z.z, z.y + z.z) * size, at + Vector2(z.x + z.z, z.y + z.z) * size]), Color(Color("3d5468"), see), 4.5 * size, true)
+
+		Icons.Kind.LOOK:
+			# A magnifying glass.
+			shape.call([Vector2(14, 22), Vector2(22, 14), Vector2(50, 40), Vector2(40, 50)], BARK)
+			shape.call([Vector2(20, 24), Vector2(24, 20), Vector2(48, 42), Vector2(44, 46)], WOOD)
+			on.draw_circle(at + Vector2(-10, -10) * size, 38.0 * size, Color(CUT.darkened(0.25), see), true, -1.0, true)
+			on.draw_circle(at + Vector2(-10, -10) * size, 30.0 * size, Color(0.66, 0.82, 0.84, see), true, -1.0, true)
+			on.draw_arc(at + Vector2(-10, -10) * size, 21.0 * size, PI * 1.05, PI * 1.45, 12, Color(1, 1, 1, 0.85 * see), 7.0 * size, true)
+		Icons.Kind.NOTEBOOK:
+			shape.call([Vector2(-36, -46), Vector2(38, -46), Vector2(38, 46), Vector2(-36, 46)], BARK)
+			shape.call([Vector2(-26, -38), Vector2(32, -38), Vector2(32, 40), Vector2(-26, 40)], Color(0.94, 0.88, 0.74))
+			# The same big foot as in the store.
+			shape.call([Vector2(-6, -4), Vector2(6, -10), Vector2(16, -4), Vector2(15, 12), Vector2(10, 28), Vector2(1, 30), Vector2(-4, 20)], BARK)
+			for toe: Vector3 in [Vector3(-8, -16, 6), Vector3(2, -21, 4.6), Vector3(11, -20, 4), Vector3(18, -15, 3.4)]:
+				on.draw_circle(at + Vector2(toe.x, toe.y) * size, toe.z * size, Color(BARK, see), true, -1.0, true)
+			for y: float in [-32.0, -11.0, 10.0, 31.0]:
+				shape.call([Vector2(-46, y - 4), Vector2(-20, y - 4), Vector2(-20, y + 4), Vector2(-46, y + 4)], STEEL.lightened(0.25))
 
 
 # A felling axe. It is drawn upright, with the blade to the left, and then leans over.

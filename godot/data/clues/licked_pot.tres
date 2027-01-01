@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Clue" format=3]
+
+[ext_resource type="Script" path="res://scripts/clue.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hint = "Maybe at the picnic shelter?"
+notes = PackedStringArray("Somebody licked the pot.", "It had berry stew in it.", "He even bit the spoon!")
+question = "Bring what?"
+answer = "Berry stew"

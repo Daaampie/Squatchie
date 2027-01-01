@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Clue" format=3]
+
+[ext_resource type="Script" path="res://scripts/clue.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hint = "Maybe there is something by the river?"
+notes = PackedStringArray("Big feet by the river.", "And seven little stones", "in a circle. Hmm!")
+question = "Where?"
+answer = "Ring of stones"

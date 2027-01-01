@@ -9,7 +9,7 @@ Add a number for the quality of that light: 12 is a quick try, 40 is good.
 """
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-WHAT = sys.argv[1]; SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 40
+SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 TEXTURES = os.path.join(HERE, "..", "godot", "assets", "textures"); ATLAS = os.path.join(TEXTURES, "store_paint.png"); MODELS = os.path.join(HERE, "..", "godot", "assets", "models")
 sys.path.insert(0, HERE)
 from make_models import *
@@ -489,5 +489,6 @@ def store_outside(name):
     m.finish({"sky": ((1, 1, 1, 1), 1), "ao": True})
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-{"store": store_outside, "store_inside": store_inside}[WHAT](WHAT)
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    {"store": store_outside, "store_inside": store_inside}[sys.argv[1]](sys.argv[1])
