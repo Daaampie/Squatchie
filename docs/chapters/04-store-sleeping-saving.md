@@ -29,7 +29,7 @@ Next parts, each after Daampie's yes:
 - [x] The game saves itself, and "Start over" is in the settings
 - [x] Automatic check of sleeping and saving
 - [x] Daampie tried sleeping and saving on the Pixel 10a: "the rest works fine!!!"
-- [ ] Fixed after trying, Daampie looks once more: the big box and the deck touched other things, something invisible on the bridge, the ends of the bridge, and the axe on the button
+- [x] Fixed after trying: the big box and the deck touched other things, something invisible on the bridge, the ends of the bridge, and the axe on the button, which also made the game slow. Daampie: "Its fixed!"
 
 ## How it works
 
