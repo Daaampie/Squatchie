@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the fixes to the first part of chapter 3 (one more swing per tree, and a softer fire glow).
+**Next task:** the time of day in chapter 3: a sun and moon wheel, and morning fog and dew that clear.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 

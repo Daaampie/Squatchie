@@ -1,6 +1,6 @@
 # Chapter 3: Camp life
 
-**Status:** the first part is ready to try.
+**Status:** the first part is done. The next part is the time of day.
 
 **Goal:** a cozy day at the camp: put up the tent, chop a tree, find food, cook a meal and light the campfire.
 
@@ -19,7 +19,7 @@ First part:
 - [x] Automatic check of a whole day at the camp
 - [x] Daampie tries it on the Pixel 10a: "Tree chopping feels good"
 - [x] Fixes from that: one more swing per tree (four), and the glow of the fire fades out softly instead of stopping at a circle
-- [ ] Daampie tries the fixes on the Pixel 10a
+- [x] Daampie tries the fixes on the Pixel 10a: "Wood cutting is perfect!"
 
 Next part, time of day (Daampie's ideas):
 
