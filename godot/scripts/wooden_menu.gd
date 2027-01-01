@@ -1,7 +1,7 @@
 class_name WoodenMenu
 extends Control
 ## A wooden board that lies over the game. The game waits while it is open. The
-## settings and the bear-proof box extend it.
+## settings, the bear-proof box and the notebook extend it.
 
 const YELLOW := Color("f0b53c")
 
@@ -68,7 +68,11 @@ func _draw_menu(title: String) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.06, 0.07, 0.6))
 	_draw_planks()
 	_write(title, _board().position + Vector2(36, 62), 46, ClockFace.CREAM)
-	var cross := _cross()
+	draw_cross(_cross())
+
+
+## The round red button that closes a menu.
+func draw_cross(cross: Vector2) -> void:
 	draw_circle(cross + Vector2(0, 3), 26.0, ClockFace.SHADOW, true, -1.0, true)
 	draw_circle(cross, 26.0, ClockFace.RED, true, -1.0, true)
 	for way: Vector2 in [Vector2(9, 9), Vector2(9, -9)]:

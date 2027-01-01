@@ -64,6 +64,7 @@ TENT, FIRE, CAR = (9.6, 52.2), (15.2, 54.6), (22.0, 58.6)
 STORE, COFFEE, SHELTER, SIGN = (113.0, 48.0), (97.2, 7.3), (30.2, 6.9), (134.0, 49.0)
 # Small sights, away from the paths.
 MEADOW, GIANT, RING, CANOE = (44, 37), (40.0, -9.5), (108.0, -12.5), (74.6, 37.4)
+PRINTS = (75.9, 15.7)
 SIGHTS = [(*MEADOW, 6.5), (*RING, 4.6), (GIANT[0], GIANT[1] + 1.5, 4.5)]  # Kept free of logs and rocks.
 # Open grass: x, z, size.
 GLADES = [(27.5, 50.5, 2.4), (5, 45.5, 1.9), (20.5, 44.2, 1.8), (-6, 50, 2.5), (*MEADOW, 6.8), (GIANT[0], GIANT[1] + 1.5, 4.6), (*RING, 5.4),
@@ -522,6 +523,11 @@ def lay_out():
             put(small, "rock_b" if rnd.random() < 0.6 else "rock_a", x, z, rnd.uniform(0, 360), rnd.uniform(0.8, 1.2), 0, WATER - 0.12)
 
 
+def on_prints(x, z):
+    """The mud with the big footprints, in scenes/clues.tscn. Nothing grows there."""
+    return abs(x - PRINTS[0]) < 2.9 and abs(z - PRINTS[1]) < 1.8
+
+
 class Crowd:
     """Remembers where things stand, in squares of 5 meters, to find neighbours quickly."""
 
@@ -618,6 +624,7 @@ def write_scene():
     for name in PROPS:
         out.append(f'[ext_resource type="PackedScene" path="res://scenes/props/{name}.tscn" id="{name}"]')
     out += ['[ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="campfire"]',
+            '[ext_resource type="PackedScene" path="res://scenes/clues.tscn" id="clues"]',
             '[ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]',
             '[ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]',
             '[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="ground"]',
@@ -645,7 +652,7 @@ def write_scene():
     # The grass, in squares, so the phone only draws the ones in view.
     tiles = {}
     spots = grass_spots()
-    for spot in spots:
+    for spot in (p for p in spots if not on_prints(p[0], p[2])):
         tiles.setdefault((int(spot[0] // 20), int(spot[2] // 20)), []).append(spot)
     for i, tile in enumerate(tiles.values()):
         buffer = []
@@ -698,7 +705,7 @@ def write_scene():
     out.append(f'[node name="StonesFloor" type="CollisionShape3D" parent="Water"]\nposition = Vector3({(ax + bx) / 2:.2f}, {STONE_TOP - 0.29:.2f}, {(az + bz) / 2:.2f})\nrotation_degrees = Vector3(0, {math.degrees(turn):.1f}, 0)\nshape = SubResource("Walk")\n')
     # Nothing grows through the ends of the bridge rails.
     at_rail = lambda p: 5.2 < abs(on_bridge(p[1:3])[0]) < 7.5 and 2.2 < abs(on_bridge(p[1:3])[1]) < 3.7
-    small[:] = [p for p in small if p[0].startswith("rock") or not at_rail(p)]
+    small[:] = [p for p in small if (p[0].startswith("rock") or not at_rail(p)) and not on_prints(*p[1:3])]
     for title, group in (("Camp", camp), ("Places", places), ("Forest", forest), ("Small", small)):
         out.append(f'[node name="{title}" type="Node3D" parent="."]\n')
         count = {}
@@ -710,6 +717,8 @@ def write_scene():
     out.append(f'[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]\nposition = Vector3({FIRE[0]}, 0, {FIRE[1]})\n')
     out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.75, 1.1, 51.4)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')
+    # What Squatchie left behind. This scene is made by hand, and stands where the map stands.
+    out.append('[node name="Clues" parent="." instance=ExtResource("clues")]\n')
     for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):
         out.append(f'[node name="{name}" type="OmniLight3D" parent="Places"]\nposition = Vector3({x}, 1.7, {z + front})\n'
                    f'light_color = Color(1, 0.74, 0.4, 1)\nlight_energy = {energy}\nomni_range = 6.5\n')

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/clue_mud.png" id="Mud"]
+
+[sub_resource type="StandardMaterial3D" id="MudPaint"]
+transparency = 1
+specular_mode = 2
+albedo_texture = ExtResource("Mud")
+roughness = 1.0
+texture_repeat = false
+
+[sub_resource type="PlaneMesh" id="MudMesh"]
+material = SubResource("MudPaint")
+size = Vector2(6.2, 4)
+
+[node name="Mud" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("MudMesh")

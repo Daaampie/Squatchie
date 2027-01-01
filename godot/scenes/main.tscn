@@ -32,6 +32,10 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/tent.glb" id="Extra5"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/clue_mud.tscn" id="Extra6"]
+
+[ext_resource type="PackedScene" path="res://assets/models/trail_camera.glb" id="Extra7"]
+
 [ext_resource type="Script" path="res://scripts/warm_up.gd" id="WarmUp"]
 
 [ext_resource type="PackedScene" path="res://scenes/store_inside.tscn" id="StoreInside"]
@@ -43,6 +47,8 @@
 [ext_resource type="Script" path="res://scripts/save_game.gd" id="SaveGame"]
 
 [ext_resource type="Script" path="res://scripts/day_card.gd" id="DayCard"]
+
+[ext_resource type="Script" path="res://scripts/notebook.gd" id="Notebook"]
 
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
@@ -218,6 +224,17 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("SellMenu")
 
+[node name="Notebook" type="Control" parent="UI"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("Notebook")
+
 [node name="Fade" type="ColorRect" parent="UI"]
 visible = false
 modulate = Color(1, 1, 1, 0)
@@ -254,4 +271,4 @@ guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
 store = NodePath("../StoreInside")
 places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent"), NodePath("../RiverBend/Camp/BearBox")]
-extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5")])
+extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7")])
