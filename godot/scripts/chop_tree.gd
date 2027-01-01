@@ -16,6 +16,15 @@ var _stump: Node3D
 @onready var _tree: Node3D = $"../Model"
 
 
+func save_state() -> Variant:
+	return true if _down else null
+
+
+func load_state(_state: bool) -> void:
+	_tree.hide()
+	_leave_stump()
+
+
 func label(guy: Player) -> String:
 	if _down:
 		return ""
@@ -62,11 +71,16 @@ func grow_back() -> void:
 	_stump.queue_free()
 
 
-func _fall(guy: Player, away: Vector3) -> void:
+func _leave_stump() -> void:
 	_down = true
 	add_to_group(&"grows_back")
+	add_to_group(&"saved")
 	_stump = STUMP.instantiate()
 	add_sibling(_stump)
+
+
+func _fall(guy: Player, away: Vector3) -> void:
+	_leave_stump()
 	var fall := create_tween()
 	fall.tween_method(_tip.bind(away), 0.0, 84.0, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	fall.tween_callback(Input.vibrate_handheld.bind(45))

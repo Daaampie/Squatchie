@@ -59,6 +59,26 @@ var _work_from := 0.0
 
 func _enter_tree() -> void:
 	add_to_group(&"player")
+	add_to_group(&"saved")
+
+
+func save_state() -> Dictionary:
+	# In the store he comes back at the door.
+	var store: StoreVisit = get_tree().get_first_node_in_group(&"store_visit")
+	var at := store.outside_at.global_position if store.is_inside else global_position
+	return {"at": [at.x, at.y, at.z], "facing": _body.rotation.y, "wallet": wallet.save_state(), "bag": bag.save_state(), "fed_left": fed_left, "fed_for": fed_for}
+
+
+func load_state(state: Dictionary) -> void:
+	# A little higher, so he never starts inside the ground.
+	global_position = Vector3(state.at[0], state.at[1] + 0.05, state.at[2])
+	_body.rotation.y = state.facing
+	reset_physics_interpolation()
+	# The bigger backpack first, and then what is in it.
+	wallet.load_state(state.wallet)
+	bag.load_state(state.bag)
+	fed_left = state.fed_left
+	fed_for = state.fed_for
 
 
 func _ready() -> void:
@@ -101,6 +121,8 @@ func is_fed() -> bool:
 func place_at(marker: Marker3D) -> void:
 	global_position = marker.global_position
 	velocity = Vector3.ZERO
+	# He no longer looks at what he was doing.
+	_work_left = 0.0
 	_body.global_rotation.y = marker.global_rotation.y
 	reset_physics_interpolation()
 

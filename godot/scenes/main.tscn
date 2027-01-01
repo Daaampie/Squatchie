@@ -40,7 +40,12 @@
 
 [ext_resource type="Script" path="res://scripts/sell_menu.gd" id="SellMenu"]
 
+[ext_resource type="Script" path="res://scripts/save_game.gd" id="SaveGame"]
+
+[ext_resource type="Script" path="res://scripts/day_card.gd" id="DayCard"]
+
 [sub_resource type="Environment" id="Env"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.56, 0.68, 0.68, 1)
 ambient_light_source = 2
@@ -224,6 +229,24 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.08, 1)
+
+[node name="DayCard" type="Control" parent="UI" node_paths=PackedStringArray("daylight")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("DayCard")
+daylight = NodePath("../../Daylight")
+
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("guy", "camera", "daylight")]
+process_mode = 3
+script = ExtResource("SaveGame")
+guy = NodePath("../Player")
+camera = NodePath("../Camera")
+daylight = NodePath("../Daylight")
 
 [node name="WarmUp" type="Node3D" parent="." node_paths=PackedStringArray("guy", "fade", "places", "store")]
 script = ExtResource("WarmUp")

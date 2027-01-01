@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	SaveGame.file = ""
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	_player = main.get_node("Player")

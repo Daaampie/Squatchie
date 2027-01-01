@@ -18,8 +18,10 @@ var _finger := -1
 var _can := false
 var _word := ""
 var _icon := Icons.Kind.WOOD
-# Holding the button only goes on with the spot where it started.
+# Holding the button only goes on with the spot and the word where it started, so
+# he never falls asleep right after he put up his tent.
 var _held: Spot
+var _held_word := ""
 # From 0, hidden, to 1.
 var _size := 0.0
 
@@ -31,7 +33,7 @@ func _process(delta: float) -> void:
 			_word = spot.label(guy)
 			_icon = spot.icon()
 			_can = spot.can_use(guy)
-			if _finger != -1 and _can and spot == _held:
+			if _finger != -1 and _can and spot == _held and _word == _held_word:
 				spot.use(guy)
 		elif _finger != -1:
 			_held = null
@@ -47,6 +49,7 @@ func _input(event: InputEvent) -> void:
 		if _finger == -1 and spot and event.position.distance_to(_middle()) < radius * 1.3:
 			_finger = event.index
 			_held = spot
+			_held_word = _word
 			get_viewport().set_input_as_handled()
 	elif event.index == _finger:
 		_let_go()

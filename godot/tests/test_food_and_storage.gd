@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	SaveGame.file = ""
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	_guy = main.get_node("Player")
@@ -40,7 +41,8 @@ func _run() -> void:
 	_check("holding the button puts it up", tent.get_node("Model").visible and tent.get_node("Model").scale.is_equal_approx(Vector3.ONE) and tent.get_node("Things").visible)
 	_check("with a lamp inside", tent.get_node("Light").visible)
 	_check("and he stands outside", not tent.get_node("Body/Wall").disabled and _guy.position.distance_to(tent.position) > 1.9)
-	_check("then there is nothing left to do", tent.label(_guy) == "")
+	await _put(tent.to_global(Vector3(0, 0, 2.5)))
+	_check("then he can sleep in it", tent.label(_guy) == "Sleep")
 	await _put(Vector3(10.5, 0, 55.6))
 	_joystick(Vector2(-0.1, -1))
 	await _wait(90)
