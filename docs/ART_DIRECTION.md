@@ -1,0 +1,151 @@
+# Squatchie: art direction
+
+How everything in the game should look. Read this before making or changing anything you can see. It counts **from now on**: new things get this look right away, and older things get it in the graphics steps of [the plan](PLAN.md#phase-2-polish).
+
+Lists of things to make are ideas. They don't add gameplay, and not all of them have to be made.
+
+## The look
+
+**A handmade little wilderness: low-poly 3D with hand-painted textures, natural materials and the feel of an old American camping trip in the Pacific Northwest.** Cozy, charming, adventurous and slightly mysterious, like a living miniature.
+
+**Bass Squatch is the example for quality.** Look at its painted wood, its construction and its care for detail. Trees, rocks and other common things don't need as much detail as a landmark like the store.
+
+In the end, everything should look as if one artist made it for this one game.
+
+## What stays
+
+Daampie approved these. Make them prettier, but keep their shape, proportions, place and how they work:
+
+- The camp
+- The world and the map, with its paths and collisions
+- The main character
+- The Bass Squatch store
+- The fixed, tilted high-angle camera
+- The clocks, the notebook and the buttons, in how they work
+
+## Style
+
+**Do:**
+
+- Clear shapes that you recognize from the game camera
+- Natural, slightly crooked and uneven forms
+- Visible brush strokes, with soft painted light and shadow
+- Materials you can recognize: wood grain, bark, cracks in stone, fabric
+- A little wear: scratches, moss, faded paint
+- Matte surfaces and warm, earthy colors
+
+**Don't:**
+
+- Photorealism, voxels or extreme cartoon proportions
+- Plain flat colors where paint would help
+- Shiny plastic, loud colors or busy, noisy surfaces
+- Extra shapes or details that nobody sees
+
+**Detail follows the camera.** The camera is high up, so tire tread and stitching are wasted on most things. Save small details for what you see up close: the inside of the store, the notebook and the clues.
+
+## Colors
+
+| Use | Colors |
+| --- | --- |
+| Base | Dark wet greens, red-brown bark, pale grey mist |
+| Accents, used sparingly | Deep barn red, faded forest green, bright mustard yellow |
+| Light | Warm gold from the tent, windows and campfire |
+
+**At night** the forest is dark blue, and warm light shows where it is cozy. Shapes stay readable, and it is only slightly spooky. Check everything new at night too, because that is when the glimpse happens.
+
+**Seasons come later.** Keep the colors of leaves, grass and ground easy to change, and don't paint one season into the textures.
+
+## Each part of the world
+
+### Trees and plants
+
+- Tree families from the Pacific Northwest: Douglas fir, red cedar and hemlock. Also young trees, old hollow ones, and dead or fallen ones.
+- Differences in height, width, branches, bark color, roots and moss. Reuse a few models, and vary their size, turn and color.
+- Keep the chunky tree shapes, and keep the small, light green pines easy to spot, because those can be chopped.
+- Low plants: sword ferns, salal, huckleberry, wildflowers, mushrooms, grass, moss and pinecones, in natural groups.
+- Paths, clues and things you can use always stay easy to see.
+
+### Ground and rocks
+
+- Painted grass, dirt, pine needles, leaves and worn paths, with soft changes from one to the other.
+- Rocks with painted cracks and moss, partly sunk into the ground.
+- Paint a detail on the ground before building it as a shape.
+
+### Camp
+
+- Canvas with painted seams, wood with grain, sooty logs and stones, split firewood with rings.
+- Old lanterns, enamel mugs, a worn cooler and rolled blankets fit here.
+- The camp stays tidy and easy to read.
+
+### Buildings and the car
+
+- The coffee shop and later buildings share the language of Bass Squatch: painted planks, shingles, visible beams, stone feet, handmade signs, warm windows and a welcoming door. Each keeps its own shape.
+- The car gets painted metal, some scratches, clear windows and lights. It stays the same crappy car.
+
+### The main character
+
+- Painted folds and fabric, better boots and a better backpack. He stays the Cheerful Woodsman.
+
+### Squatchie
+
+- Gentle, shy and mysterious. Never scary or aggressive, and never your buddy: he always hides.
+- Big, with a shape you recognize at once, and painted fur.
+- Small dark eyes. The rest of his look follows Daampie's reference, and the version that Daampie approves in chapter 6.
+
+### Light and air
+
+- Warm sun, cool forest shadows, and ridges that get paler with distance.
+- Keep the day, sunset, night, fog and dew that we have. The white haze in the morning is fog, and it is meant to be there. Rain and snow don't exist yet, and are not part of this.
+
+### Living nature
+
+- **Already in the game, so improve it:** swaying trees and plants, rippling water, and the embers and smoke of the campfire.
+- **New ideas:** fireflies, falling leaves, small animals and sunbeams.
+- Add one at a time, and check the speed each time.
+
+### Buttons, icons and menus
+
+- Wood, enamel, field guides and handmade trail signs, in earthy colors with easy letters. Our own design, never a real park logo.
+- Draw icons after the real thing, so they don't look computer-made.
+- Keep them big enough for thumbs and easy to read on a phone.
+
+## Always our own
+
+Reference pictures and other games are for mood and colors only. Never copy their designs, characters, names, signs or brands. The pictures stay out of this public repository.
+
+## Keeping it fast
+
+The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an empty battery. Only the phone itself can show the real speed.
+
+**What slowed the game down before:**
+
+- **See-through layers over the whole screen.** The first morning fog dropped it to 35 to 40 fps.
+- **Detailed shapes drawn again every frame.** One new icon dropped it to 30 to 40 fps.
+- **Things that appear for the first time.** The first axe swing stuttered, until the game prepared it at the start.
+
+**So be careful with:** sunbeams, smoke, extra fog, lots of small plants, and lamps that really light up what is around them. For a lamp, paint the glow first. Full-screen effects and extra real lights need a speed test and Daampie's yes.
+
+**What works well, so keep using it:**
+
+- The Mobile renderer, and simple materials that many things share
+- One shared paint picture, colored by the model, instead of a new picture for each thing. `blender/brushes.py` has the brush strokes, and `blender/paint_store.py` and `blender/make_store.py` show how to use them
+- Light calculated in Blender and saved as a picture, for places that don't change
+- Grass drawn in groups (MultiMesh), and movement in the shader
+- New effects in the WarmUp list in `godot/scenes/main.tscn`
+
+**App size:** the test app grew from about 29 to 48 MB with the painted store, and is now about 50 MB. New painted textures add the most, so let things share them.
+
+**Track three numbers in every graphics step:** fps, memory use and app size. Write them down before and after, so we see what each step costs.
+
+Don't make up limits for triangles or textures. Measure the game first. If something makes the game slower, look for a cheaper way before giving up on it.
+
+## How a graphics step goes
+
+The steps and their order are in [the plan](PLAN.md#phase-2-polish). Daampie can stop after any step, when it is pretty enough.
+
+1. Ask Daampie before starting.
+2. Take pictures and measure fps, memory use and app size before changing anything.
+3. Make the change, and judge it from the game camera.
+4. Show before and after: same place, same camera, same time of day, same weather. Add one at night.
+5. Daampie tries it on the Pixel 10a, for the look and the speed. Measure the three numbers again.
+6. Only then merge it and use it in more places.

@@ -89,10 +89,15 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 
 ### Phase 2: Polish
 
-- [ ] **Graphics.** The first step, right after the glimpse chapter:
-  - [ ] Paint the rest of the game like Bass Squatch: trees, ground, the guy, the camp and the coffee shop
-  - [ ] Living nature: moving water, bending grass, fireflies and sunbeams
-  - [ ] Small touches: footprints, and nicer buttons and icons
+- [ ] **Graphics.** The first step, right after the glimpse chapter: paint the rest of the game like Bass Squatch. Read [the art direction](ART_DIRECTION.md) first. Every step gets before and after pictures and a speed check on the Pixel 10a, we track fps, memory use and app size, and we can stop when it is pretty enough:
+  - [ ] A small test area: a piece of the camp and the forest next to it
+  - [ ] Trees and ground, with plants and rocks
+  - [ ] The camp
+  - [ ] Buildings and vehicles: the coffee shop, the picnic shelter and the car
+  - [ ] The guy
+  - [ ] Living nature: moving water, bending grass, fireflies and sunbeams, and his footprints
+  - [ ] Light, together with the final colors below
+  - [ ] Nicer buttons and icons
 - [ ] Final colors, light, mist and long shadows
 - [ ] Sound and music
 - [ ] Title screen, pause, and a short how-to-play
@@ -110,6 +115,8 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [ ] Release
 
 ## Look and feel
+
+How everything should look, in detail: [the art direction](ART_DIRECTION.md). In short:
 
 - 2.5D: stylized low-poly 3D world, fixed tilted high-angle camera, free movement in all directions.
 - Chunky trees and long shadows. Painted brush strokes like Bass Squatch: new things right away, and the older, flat-colored things in the graphics step of Polish.
@@ -210,6 +217,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | The money is called cones. You earn it with berries and firewood, and there are no bills or debts. Real money is never involved |
 | 2027-01-01 | Upgrades are for sale where they stand in the shop, not at the counter. The wooden deck under the tent is back, as something you can buy |
 | 2027-01-01 | The whole game gets the painted look of Bass Squatch, as the first step of Polish, after the glimpse. New things that we make before then are painted right away |
+| 2027-01-01 | [The art direction](ART_DIRECTION.md) is the guide for everything you can see, from now on. Bass Squatch is the example for quality, and approved designs stay |
 | 2027-01-01 | The game saves itself, so there is no save button. He can sleep in his tent at any time of the day |
 | 2027-01-01 | The first three clues: footprints with seven pebbles (the ring of stones), a trail camera on the giant tree (at night) and a licked-out pot (berry stew) |
 | 2027-01-01 | The notebook works out the answers by itself. Each clue you find fills in where, when or what to bring |
@@ -234,8 +242,10 @@ Folders are added when their first file is made.
 Squatchie/
 ├── .gitignore
 ├── README.md
+├── CLAUDE.md            short rules for Claude
 ├── docs/
 │   ├── PLAN.md          this checklist
+│   ├── ART_DIRECTION.md how everything should look
 │   └── chapters/        one file per chapter, made when it starts
 ├── blender/             the models, and the script that makes them
 ├── tools/               the script that lays out the map
