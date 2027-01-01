@@ -1,5 +1,8 @@
+class_name Player
 extends CharacterBody3D
 ## The vacation guy. A small push of the joystick walks, a full push runs.
+
+signal wood_changed
 
 @export var joystick: Joystick
 ## Speeds in meters per second.
@@ -18,8 +21,57 @@ extends CharacterBody3D
 const WALK_STRIDES := 1.9
 const RUN_STRIDES := 2.5
 
+## For every movement at a spot: how long it takes, when it does its work (both in
+## seconds) and how far he stands from the middle of the spot, in meters.
+const WORK := {
+	&"Chop": {"time": 0.85, "moment": 0.48, "from": 1.08},
+	&"Tend": {"time": 1.7, "moment": 1.2, "from": 1.35},
+}
+
+## Firewood in his backpack. The first three logs are visible on top of it.
+var wood := 0:
+	set(value):
+		wood = value
+		for i in _logs.size():
+			_logs[i].visible = wood > i
+		wood_changed.emit()
+
+## True while he sleeps or rests. Then he doesn't react to anything.
+var resting := false
+
+var _work: Dictionary = {}
+var _work_at := Vector3.ZERO
+var _work_left := 0.0
+
 @onready var _body: Node3D = $Body
 @onready var _animations: AnimationTree = $AnimationTree
+@onready var _axe: Node3D = _part("axe")
+@onready var _logs: Array[Node3D] = [_part("log_1"), _part("log_2"), _part("log_3")]
+
+
+func _ready() -> void:
+	_axe.hide()
+	for piece in _logs:
+		piece.hide()
+
+
+## Turns to a spot and plays a movement there. Returns at the moment it does its
+## work, such as when the axe hits the tree.
+func work(what: StringName, at: Vector3) -> void:
+	_work = WORK[what]
+	_work_at = at
+	_work_left = _work.time
+	_axe.visible = what == &"Chop"
+	_animations.set("parameters/%s/request" % what, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	await get_tree().create_timer(_work.moment, false, true).timeout
+
+
+func is_busy() -> bool:
+	return _work_left > 0.0 or resting
+
+
+func _part(title: String) -> Node3D:
+	return $Body/Guy.find_child(title, true, false)
 
 
 func _physics_process(delta: float) -> void:
@@ -27,6 +79,19 @@ func _physics_process(delta: float) -> void:
 	var push := joystick.push
 	var direction := Vector3(push.x, 0.0, push.y).normalized()
 	var target := direction * _speed_for(push.length())
+	if is_busy():
+		direction = Vector3.ZERO
+		target = Vector3.ZERO
+	if _work_left > 0.0:
+		_work_left -= delta
+		if _work_left <= 0.0:
+			_axe.hide()
+		# He looks at his work, and steps to the right distance from it.
+		direction = global_position.direction_to(_work_at)
+		direction.y = 0.0
+		direction = direction.normalized()
+		var too_far := Vector2(global_position.x - _work_at.x, global_position.z - _work_at.z).length() - float(_work.from)
+		target = direction * clampf(too_far * 8.0, -walk_speed, walk_speed)
 
 	var ground_velocity := Vector3(velocity.x, 0.0, velocity.z)
 	ground_velocity = ground_velocity.move_toward(target, acceleration * delta)

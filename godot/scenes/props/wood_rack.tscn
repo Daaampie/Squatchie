@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/wood_rack.glb" id="Model"]
+
+[ext_resource type="Script" path="res://scripts/wood_rack.gd" id="Spot"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.9, 1, 1.1)
+
+[node name="WoodRack" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Shape")
+
+[node name="Spot" type="Node3D" parent="."]
+script = ExtResource("Spot")
+reach = 2.1
