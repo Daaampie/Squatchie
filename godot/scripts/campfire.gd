@@ -49,16 +49,16 @@ func _process(_delta: float) -> void:
 
 func label(guy: Player) -> String:
 	if pot == Pot.READY:
-		return "Eat"
+		return "Pack stew" if _for_him(guy) else "Eat"
 	if pot == Pot.COOKING:
 		return "Cooking"
 	if not lit:
 		return "Light fire" if can_use(guy) else "Needs %d wood" % WOOD_NEEDED
-	if not guy.is_fed() and _has_food(guy):
+	if _is_hungry(guy) and _has_food(guy):
 		return "Cook"
 	if _daylight.is_night():
 		return "Till morning"
-	return "" if guy.is_fed() else "Needs %d %s" % [recipe.amount, recipe.needs.title.to_lower()]
+	return "" if not _is_hungry(guy) else "Needs %d %s" % [recipe.amount, recipe.needs.title.to_lower()]
 
 
 func icon() -> Icons.Kind:
@@ -73,21 +73,33 @@ func can_use(guy: Player) -> bool:
 	if pot != Pot.NONE:
 		return pot == Pot.READY
 	if lit:
-		return _daylight.is_night() or not guy.is_fed() and _has_food(guy)
+		return _daylight.is_night() or _is_hungry(guy) and _has_food(guy)
 	return guy.bag.count(Items.WOOD) + _rack.wood + _box.stash.count(Items.WOOD) >= WOOD_NEEDED
 
 
 func use(guy: Player) -> void:
-	if pot == Pot.READY:
+	if pot == Pot.READY and _for_him(guy):
+		await guy.work(&"Tend", global_position)
+		guy.has_stew = true
+	elif pot == Pot.READY:
 		await _eat(guy)
 	elif not lit:
 		await guy.work(&"Tend", global_position)
 		_use_wood(guy)
 		_burn()
-	elif not guy.is_fed() and _has_food(guy):
+	elif _is_hungry(guy) and _has_food(guy):
 		await _cook(guy)
 	else:
 		await _daylight.skip_to_morning(guy)
+
+
+## When he knows that Squatchie likes stew, the first bowl of a pot is for him.
+func _for_him(guy: Player) -> bool:
+	return not guy.has_stew and (get_tree().get_first_node_in_group(&"glimpse") as Glimpse).wants_stew()
+
+
+func _is_hungry(guy: Player) -> bool:
+	return not guy.is_fed() or _for_him(guy)
 
 
 func _has_food(guy: Player) -> bool:

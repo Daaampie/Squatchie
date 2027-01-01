@@ -43,6 +43,20 @@ var fed_for := 1.0
 ## True while he sleeps or rests. Then he doesn't react to anything.
 var resting := false
 
+## A bowl of stew in his backpack, for Squatchie.
+var has_stew := false:
+	set(value):
+		has_stew = value
+		bag.changed.emit()
+
+## True while he squats behind the log with his camera. Then the joystick is for the
+## camera, and the action button still works.
+var hiding := false:
+	set(value):
+		hiding = value
+		_camera.visible = value
+
+var _spying := 0.0
 var _work: Dictionary = {}
 var _work_at := Vector3.ZERO
 var _work_left := 0.0
@@ -53,6 +67,7 @@ var _work_from := 0.0
 @onready var _axe: Node3D = _part("axe")
 @onready var _meal: Node3D = _part("meal")
 @onready var _big_pack: Node3D = _part("big_pack")
+@onready var _camera: Node3D = _part("camera")
 # The first three logs in his backpack are visible on top of it.
 @onready var _logs: Array[Node3D] = [_part("log_1"), _part("log_2"), _part("log_3")]
 
@@ -66,7 +81,7 @@ func save_state() -> Dictionary:
 	# In the store he comes back at the door.
 	var store: StoreVisit = get_tree().get_first_node_in_group(&"store_visit")
 	var at := store.outside_at.global_position if store.is_inside else global_position
-	return {"at": [at.x, at.y, at.z], "facing": _body.rotation.y, "wallet": wallet.save_state(), "bag": bag.save_state(), "fed_left": fed_left, "fed_for": fed_for}
+	return {"at": [at.x, at.y, at.z], "facing": _body.rotation.y, "wallet": wallet.save_state(), "bag": bag.save_state(), "fed_left": fed_left, "fed_for": fed_for, "stew": has_stew}
 
 
 func load_state(state: Dictionary) -> void:
@@ -79,12 +94,14 @@ func load_state(state: Dictionary) -> void:
 	bag.load_state(state.bag)
 	fed_left = state.fed_left
 	fed_for = state.fed_for
+	has_stew = state.get("stew", false)
 
 
 func _ready() -> void:
 	_axe.hide()
 	_meal.hide()
 	_big_pack.hide()
+	_camera.hide()
 	wallet.got.connect(_on_got)
 	bag.changed.connect(_show_logs)
 	_show_logs()
@@ -115,6 +132,19 @@ func feed(seconds: float) -> void:
 
 func is_fed() -> bool:
 	return fed_left > 0.0
+
+
+## Steps to a place and looks at something, and then does nothing else until he is there.
+func step_to(there: Vector3, look_at_it: Vector3) -> void:
+	resting = true
+	velocity = Vector3.ZERO
+	var way := look_at_it - there
+	var facing := _body.rotation.y + angle_difference(_body.rotation.y, atan2(way.x, way.z))
+	var step := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	step.tween_property(self, ^"global_position", Vector3(there.x, global_position.y, there.z), 0.5)
+	step.tween_property(_body, ^"rotation:y", facing, 0.4)
+	await step.finished
+	resting = false
 
 
 ## Puts him somewhere else at once, looking the way the marker points (+z).
@@ -148,7 +178,7 @@ func _physics_process(delta: float) -> void:
 	var push := joystick.push
 	var direction := Vector3(push.x, 0.0, push.y).normalized()
 	var target := direction * _speed_for(push.length())
-	if is_busy():
+	if is_busy() or hiding:
 		direction = Vector3.ZERO
 		target = Vector3.ZERO
 	if _work_left > 0.0:
@@ -173,6 +203,8 @@ func _physics_process(delta: float) -> void:
 	if direction:
 		var facing := atan2(direction.x, direction.z)
 		_body.rotation.y = lerp_angle(_body.rotation.y, facing, 1.0 - exp(-turn_speed * delta))
+	_spying = move_toward(_spying, 1.0 if hiding else 0.0, delta * 4.0)
+	_animations.set(&"parameters/Spy/blend_amount", smoothstep(0.0, 1.0, _spying))
 	_animate()
 
 

@@ -6,7 +6,7 @@ class_name Icons
 ## `draw` only shows a piece of it. After a change in `paint`, run:
 ## xvfb-run -a godot --path godot --script "$PWD/tools/make_icons.gd"
 
-enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON, LOOK, NOTEBOOK }
+enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON, LOOK, NOTEBOOK, CAMERA, HIDE }
 
 const WOOD := Color(0.6, 0.39, 0.24)
 const BARK := Color(0.39, 0.24, 0.17)
@@ -143,6 +143,32 @@ static func paint(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, se
 				on.draw_circle(at + Vector2(toe.x, toe.y) * size, toe.z * size, Color(BARK, see), true, -1.0, true)
 			for y: float in [-32.0, -11.0, 10.0, 31.0]:
 				shape.call([Vector2(-46, y - 4), Vector2(-20, y - 4), Vector2(-20, y + 4), Vector2(-46, y + 4)], STEEL.lightened(0.25))
+
+		Icons.Kind.CAMERA:
+			# An old camera, with the lens in the middle and the flash on top.
+			shape.call([Vector2(-16, -38), Vector2(16, -38), Vector2(22, -24), Vector2(-22, -24)], STEEL.lightened(0.15))
+			shape.call([Vector2(-38, -31), Vector2(-24, -31), Vector2(-24, -24), Vector2(-38, -24)], RED)
+			shape.call([Vector2(-46, -26), Vector2(46, -26), Vector2(50, -20), Vector2(50, 32), Vector2(45, 38), Vector2(-45, 38), Vector2(-50, 32), Vector2(-50, -20)], BARK)
+			shape.call([Vector2(-50, -10), Vector2(50, -10), Vector2(50, 24), Vector2(-50, 24)], WOOD)
+			shape.call([Vector2(26, -20), Vector2(42, -20), Vector2(42, -12), Vector2(26, -12)], Color(1.0, 0.86, 0.5))
+			for ring: Array in [[27.0, STEEL.lightened(0.25)], [21.0, IRON], [15.0, Color(0.27, 0.43, 0.5)], [8.0, Color(0.16, 0.26, 0.32)]]:
+				on.draw_circle(at + Vector2(0, 7) * size, ring[0] * size, Color(ring[1], see), true, -1.0, true)
+			on.draw_circle(at + Vector2(-6, 1) * size, 4.0 * size, Color(1, 1, 1, 0.9 * see), true, -1.0, true)
+		Icons.Kind.HIDE:
+			# His yellow beanie behind a log.
+			on.draw_circle(at + Vector2(0, -4) * size, 25.0 * size, Color(0.91, 0.68, 0.53, see), true, -1.0, true)
+			for x: float in [-9.0, 9.0]:
+				on.draw_circle(at + Vector2(x, -2) * size, 3.6 * size, Color(BARK.darkened(0.4), see), true, -1.0, true)
+			var hat: Array = []
+			for i in 13:
+				hat.append(Vector2.from_angle(PI + PI * i / 12.0) * 26.0 + Vector2(0, -12))
+			shape.call(hat, Color(0.89, 0.67, 0.24))
+			shape.call([Vector2(-29, -17), Vector2(29, -17), Vector2(29, -8), Vector2(-29, -8)], Color(0.81, 0.58, 0.16))
+			on.draw_circle(at + Vector2(0, -41) * size, 7.0 * size, Color(0.94, 0.89, 0.74, see), true, -1.0, true)
+			shape.call([Vector2(-50, 8), Vector2(40, 8), Vector2(40, 42), Vector2(-50, 42)], BARK)
+			shape.call([Vector2(-50, 14), Vector2(30, 14), Vector2(30, 19), Vector2(-50, 19)], WOOD)
+			on.draw_circle(at + Vector2(38, 25) * size, 17.0 * size, Color(CUT, see), true, -1.0, true)
+			on.draw_arc(at + Vector2(38, 25) * size, 9.0 * size, 0.0, TAU, 20, Color(WOOD, see), 3.0 * size, true)
 
 
 # A felling axe. It is drawn upright, with the blade to the left, and then leans over.

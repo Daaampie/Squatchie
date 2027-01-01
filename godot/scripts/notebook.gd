@@ -132,7 +132,8 @@ func _draw() -> void:
 		_draw_clue(i, Clues.ALL[i])
 	var left := Clues.ALL.size() - _found.size()
 	if left == 0 and not _new:
-		_pen_middle("Now I know where to wait for him!", Vector2(1114, 622), 36, INK)
+		var album: Album = get_tree().get_first_node_in_group(&"album")
+		_pen_middle("I saw him! He is real!" if album.taken > 0 else "Now I know where to wait for him!", Vector2(1114, 622), 36, INK)
 		draw_line(Vector2(886, 640), Vector2(1338, 634), RED_INK, 4.0, true)
 	elif left > 0:
 		_pen_middle(["", "One more to find.", "Two more to find.", "I need to look around."][left], Vector2(1114, 622), 32, PENCIL)

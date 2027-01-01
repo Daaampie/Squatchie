@@ -122,7 +122,7 @@ def prints(im, dr, w, h):
     foot(dr, w * .25 + 2, h * .5 + 3, h * .86, rgb8("#b98d66"), False); foot(dr, w * .25, h * .5, h * .82, rgb8("#3c281f"), False)
 def photo(im, dr, w, h):
     moon(im, dr, w, h); x = lambda a: 2 * w * a; y = lambda a: 2 * h * a
-    dr.polygon([(x(a), y(b)) for a, b in ((-.05, 1.1), (-.05, .05), (.06, -.05), (.24, -.05), (.33, .15), (.36, .5), (.33, 1.1))], fill=rgb8("#7a4d2e")); dr.ellipse([x(.05), y(.2), x(.33), y(.72)], fill=rgb8("#c99a70")); dr.ellipse([x(.1), y(.28), x(.29), y(.62)], fill=rgb8("#f4ecd8")); dr.ellipse([x(.155), y(.33), x(.275), y(.56)], fill=rgb8("#3a2418")); dr.ellipse([x(.23), y(.36), x(.26), y(.42)], fill=(255, 255, 255))
+    dr.polygon([(x(a), y(b)) for a, b in ((-.05, 1.1), (-.05, .05), (.06, -.05), (.24, -.05), (.33, .15), (.36, .5), (.33, 1.1))], fill=rgb8("#7a4d2e")); dr.ellipse([x(.05), y(.2), x(.33), y(.72)], fill=rgb8("#c99a70")); dr.ellipse([x(.1), y(.3), x(.28), y(.62)], fill=rgb8("#a87450")); dr.ellipse([x(.13), y(.33), x(.265), y(.6)], fill=rgb8("#2a1a14")); dr.ellipse([x(.205), y(.38), x(.243), y(.46)], fill=(255, 255, 255)); dr.polygon([(x(a), y(b)) for a, b in ((.03, .25), (.19, .14), (.34, .24), (.33, .34), (.19, .25), (.05, .36))], fill=rgb8("#55301f"))
 def pot(im, dr, w, h):
     fade(im, (0, 0, w, h), "#b98652", "#a06f42"); k = h / 150
     for i in range(1, 4): dr.line([(0, 2 * h * i / 4), (2 * w, 2 * h * i / 4 + 4)], fill=rgb8("#7a5030"), width=int(5 * k))

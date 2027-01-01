@@ -13,6 +13,10 @@ var _view := Transform3D()
 # In a room, the camera follows him only inside this area.
 var _in_room := false
 var _area := AABB()
+# Something else to look at for a while, and how close: 1 is as far away as always.
+var _looks_away := false
+var _place := Vector3.ZERO
+var _distance := 1.0
 
 
 # The place of the camera in the scene, compared to the player, is the view.
@@ -23,7 +27,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var guy := target.get_global_transform_interpolated().origin
-	global_position = global_position.lerp(_goal(guy), 1.0 - exp(-follow_speed * delta))
+	global_position = global_position.lerp(_goal(guy), 1.0 - exp(-(2.2 if _looks_away else follow_speed) * delta))
+
+
+## Slowly moves to a place outdoors. `distance` under 1 comes closer.
+func look_at_place(place: Vector3, distance := 1.0) -> void:
+	_looks_away = true
+	_place = place
+	_distance = distance
+
+
+func look_at_him() -> void:
+	_looks_away = false
 
 
 ## Looks at him in a room. `area` is where it follows him, and `colors` are the
@@ -48,4 +63,6 @@ func _jump(view: Transform3D, colors: Environment) -> void:
 
 
 func _goal(guy: Vector3) -> Vector3:
+	if _looks_away and not _in_room:
+		return _place + _view.origin * _distance
 	return (guy.clamp(_area.position, _area.end) if _in_room else guy) + _view.origin

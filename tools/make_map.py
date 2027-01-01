@@ -625,6 +625,7 @@ def write_scene():
         out.append(f'[ext_resource type="PackedScene" path="res://scenes/props/{name}.tscn" id="{name}"]')
     out += ['[ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="campfire"]',
             '[ext_resource type="PackedScene" path="res://scenes/clues.tscn" id="clues"]',
+            '[ext_resource type="PackedScene" path="res://scenes/glimpse.tscn" id="glimpse"]',
             '[ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]',
             '[ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]',
             '[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="ground"]',
@@ -719,6 +720,7 @@ def write_scene():
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')
     # What Squatchie left behind. This scene is made by hand, and stands where the map stands.
     out.append('[node name="Clues" parent="." instance=ExtResource("clues")]\n')
+    out.append('[node name="Glimpse" parent="." instance=ExtResource("glimpse")]\n')
     for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):
         out.append(f'[node name="{name}" type="OmniLight3D" parent="Places"]\nposition = Vector3({x}, 1.7, {z + front})\n'
                    f'light_color = Color(1, 0.74, 0.4, 1)\nlight_energy = {energy}\nomni_range = 6.5\n')
