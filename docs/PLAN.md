@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the time of day in chapter 3: the clocks, and the morning fog and dew that clear.
+**Next task:** the tent, berries, cooking, the backpack limit and the bear-proof box in chapter 3.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 

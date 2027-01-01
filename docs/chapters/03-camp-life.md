@@ -1,6 +1,6 @@
 # Chapter 3: Camp life
 
-**Status:** the first part is done. The time of day is ready to try.
+**Status:** the first part is done. The time of day is done too. The next part is the tent, berries, cooking and storage.
 
 **Goal:** a cozy day at the camp: put up the tent, chop a tree, find food, cook a meal and light the campfire.
 
@@ -30,7 +30,7 @@ Next part, time of day (Daampie's ideas):
 - [x] The fire flickers irregularly, without the "heartbeat"
 - [x] Daampie tries it on the Pixel 10a: "Fog is cool but it eats up fps!" It dropped to 35 to 40
 - [x] The same look with much less work for the phone: one look at the clouds per layer of mist instead of three, drops of dew from a small picture, and the clock drawn to a picture four times per second
-- [ ] Daampie checks the speed on the Pixel 10a
+- [x] Daampie checks the speed on the Pixel 10a: "Fps is 60 all round so perfect job"
 
 After that:
 
