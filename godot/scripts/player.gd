@@ -27,10 +27,14 @@ const WORK := {
 	&"Eat": {"time": 2.9, "moment": 2.5, "from": 1.5},
 }
 
+## The bigger backpack from the store.
+const BIG_PACK := preload("res://data/upgrades/backpack.tres")
+
 ## How much faster he is when he is well fed.
 const FED_BOOST := 1.15
 
 var bag := Stash.new(Stash.Kind.BAG)
+var wallet := Wallet.new()
 
 ## How long he is still well fed, in seconds, and how long that was at first.
 var fed_left := 0.0
@@ -48,13 +52,20 @@ var _work_from := 0.0
 @onready var _animations: AnimationTree = $AnimationTree
 @onready var _axe: Node3D = _part("axe")
 @onready var _meal: Node3D = _part("meal")
+@onready var _big_pack: Node3D = _part("big_pack")
 # The first three logs in his backpack are visible on top of it.
 @onready var _logs: Array[Node3D] = [_part("log_1"), _part("log_2"), _part("log_3")]
+
+
+func _enter_tree() -> void:
+	add_to_group(&"player")
 
 
 func _ready() -> void:
 	_axe.hide()
 	_meal.hide()
+	_big_pack.hide()
+	wallet.got.connect(_on_got)
 	bag.changed.connect(_show_logs)
 	_show_logs()
 
@@ -92,6 +103,12 @@ func place_at(marker: Marker3D) -> void:
 	velocity = Vector3.ZERO
 	_body.global_rotation.y = marker.global_rotation.y
 	reset_physics_interpolation()
+
+
+func _on_got(upgrade: Upgrade) -> void:
+	if upgrade == BIG_PACK:
+		bag.size = 2
+		_big_pack.show()
 
 
 func _show_logs() -> void:

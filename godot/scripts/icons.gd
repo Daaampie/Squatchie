@@ -1,7 +1,7 @@
 class_name Icons
 ## Draws the little pictures on the screen. They fit in about 100 by 100.
 
-enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX }
+enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE }
 
 const WOOD := Color(0.6, 0.39, 0.24)
 const BARK := Color(0.39, 0.24, 0.17)
@@ -11,6 +11,7 @@ const RED := Color(0.7, 0.22, 0.17)
 const LEAF := Color(0.3, 0.5, 0.3)
 const CANVAS := Color(0.85, 0.72, 0.47)
 const IRON := Color(0.24, 0.25, 0.26)
+const CONE := Color(0.62, 0.36, 0.17)
 const STEW := Color(0.66, 0.2, 0.28)
 
 
@@ -79,3 +80,19 @@ static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see
 				on.draw_circle(at + Vector2(x, -6) * size, 7.0 * size, Color(CANVAS, see))
 			on.draw_circle(at + Vector2(0, 6) * size, 18.0 * size, Color(CANVAS, see))
 			on.draw_circle(at + Vector2(0, 12) * size, 7.0 * size, Color(BARK, see))
+		Icons.Kind.CONE:
+			shape.call([Vector2(-5, -52), Vector2(7, -52), Vector2(5, -34), Vector2(-4, -34)], BARK)
+			var body: Array = []
+			for i in 24:
+				var way := Vector2.from_angle(TAU * i / 24.0)
+				body.append(Vector2(way.x * (35.0 if way.y < 0.0 else 35.0 - 9.0 * way.y), way.y * (36.0 if way.y < 0.0 else 54.0) - 4.0))
+			shape.call(body, CONE.darkened(0.45))
+			# Scales in rows, from the bottom up.
+			for row in 6:
+				var wide: float = [12.0, 21.0, 28.0, 32.0, 31.0, 23.0][row]
+				var y := 38.0 - row * 13.5
+				var many: int = [1, 2, 3, 4, 3, 2][row]
+				for i in many:
+					var x := 0.0 if many == 1 else lerpf(-wide, wide, i / (many - 1.0)) * 0.78
+					shape.call([Vector2(x - 11, y - 8), Vector2(x, y - 13), Vector2(x + 11, y - 8), Vector2(x + 8, y + 3), Vector2(x, y + 9), Vector2(x - 8, y + 3)], CONE)
+					shape.call([Vector2(x - 8, y + 3), Vector2(x - 6, y - 1), Vector2(x + 6, y - 1), Vector2(x + 8, y + 3), Vector2(x, y + 9)], CUT)

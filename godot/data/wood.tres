@@ -8,3 +8,5 @@ title = "Firewood"
 icon = 1
 fits_in_bag = 6
 fits_in_box = 12
+worth = 2
+thanks = "Good dry wood! That keeps my fireplace going."

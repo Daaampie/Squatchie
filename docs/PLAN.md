@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** sell berries and firewood in Bass Squatch, and buy the first upgrades (chapter 4, second part). Starts after Daampie's yes.
+**Next task:** sleep in the tent, and save the game (chapter 4, last part).
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -89,6 +89,10 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 
 ### Phase 2: Polish
 
+- [ ] **Graphics.** The first step, right after the glimpse chapter:
+  - [ ] Paint the rest of the game like Bass Squatch: trees, ground, the guy, the camp and the coffee shop
+  - [ ] Living nature: moving water, bending grass, fireflies and sunbeams
+  - [ ] Small touches: footprints, and nicer buttons and icons
 - [ ] Final colors, light, mist and long shadows
 - [ ] Sound and music
 - [ ] Title screen, pause, and a short how-to-play
@@ -108,7 +112,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 ## Look and feel
 
 - 2.5D: stylized low-poly 3D world, fixed tilted high-angle camera, free movement in all directions.
-- Flat colors, chunky trees, long shadows.
+- Chunky trees and long shadows. Painted brush strokes like Bass Squatch: new things right away, and the older, flat-colored things in the graphics step of Polish.
 - Base colors: dark wet greens, red-brown bark, pale grey mist.
 - Accents: deep barn red, faded forest green, bright mustard yellow.
 - Warm golden light glowing from the tent and campfire.
@@ -203,6 +207,9 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | Everything in the store is really painted, with brush strokes instead of flat colors. Daampie picked this style from pictures |
 | 2027-01-01 | The store buys berries and firewood until there are photos, and the coffee shop stays closed for now |
 | 2027-01-01 | Seasons follow a small in-game calendar, not the real one. Both come later |
+| 2027-01-01 | The money is called cones. You earn it with berries and firewood, and there are no bills or debts. Real money is never involved |
+| 2027-01-01 | Upgrades are for sale where they stand in the shop, not at the counter. The wooden deck under the tent is back, as something you can buy |
+| 2027-01-01 | The whole game gets the painted look of Bass Squatch, as the first step of Polish, after the glimpse. New things that we make before then are painted right away |
 
 ## Later (not in the MVP)
 

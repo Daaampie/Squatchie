@@ -8,3 +8,5 @@ title = "Berries"
 icon = 4
 fits_in_bag = 9
 fits_in_box = 18
+worth = 1
+thanks = "Ooh, lovely! These go straight into my pie."

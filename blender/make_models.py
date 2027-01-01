@@ -502,6 +502,68 @@ def bear_box(name):
     return m
 
 
+def bear_box_big(name):
+    """The big box from the store: twice the room, and a drawer under the doors."""
+    m = Model(name, 55)
+    green, dark, light = "#5f7f6b", "#48604f", "#6d8f7a"
+    for x in (-0.82, 0.82):
+        for z in (-0.3, 0.3):
+            m.box((x, 0.07, z), (0.15, 0.16, 0.15), DARK)
+    m.box((0, 0.68, 0), (2.0, 1.08, 0.86), green, vary=0.03)
+    m.box((0, 1.27, 0.01), (2.1, 0.12, 0.98), dark, turn=(0, 4, 0), vary=0.03)
+    for s in (-1, 1):
+        m.box((s * 0.48, 0.86, 0.445), (0.9, 0.62, 0.04), light, vary=0.03)
+        m.box((s * 0.97, 0.68, 0.43), (0.06, 1.08, 0.05), dark)
+        for y in (0.68, 1.04):
+            m.box((s * 0.9, y, 0.465), (0.08, 0.12, 0.05), METAL)
+        m.box((s * 0.45, 0.33, 0.475), (0.3, 0.06, 0.05), DARK)
+    m.box((0, 0.33, 0.445), (1.86, 0.32, 0.04), light, vary=0.03)
+    m.box((0, 0.86, 0.48), (0.1, 0.56, 0.035), METAL)
+    m.box((0, 0.83, 0.52), (0.36, 0.08, 0.05), DARK, turn=(0, 0, 6))
+    # The plate with the bear, and a stripe of mustard so it is clearly the new one.
+    at = lambda x, y, z: (0.5 + x - y * 0.06, 0.88 + y + x * 0.06, z)
+    m.box((0.5, 0.88, 0.475), (0.46, 0.44, 0.02), MUSTARD, turn=(0, 0, 3), vary=0)
+    disc = lambda x, y, r, z, color: m.part([at(x + math.cos(math.tau * i / 10) * r, y + math.sin(math.tau * i / 10) * r, z) for i in range(10)], [tuple(range(10))], color, fix=False, vary=0)
+    for s in (-1, 1):
+        disc(s * 0.105, 0.085, 0.055, 0.488, BARK_DARK)
+    disc(0, -0.02, 0.15, 0.49, BARK_DARK)
+    disc(0, -0.07, 0.062, 0.493, WOOD_CUT)
+    disc(0, -0.05, 0.025, 0.496, DARK)
+    for s in (-1, 1):
+        disc(s * 0.055, 0.03, 0.017, 0.496, "#f0e2bd")
+    return m
+
+
+def tent_deck(name):
+    """The wooden deck under his tent, with a string of little lamps at the back.
+    The tent stands on top, 0.22 meters high."""
+    m = Model(name, 56)
+    wide, back, front = 2.62, -2.05, 1.9
+    n = 11
+    deep = (front - back) / n
+    for i in range(n):
+        off = m.rnd.uniform(-0.05, 0.05)
+        m.box((off, 0.165, back + (i + 0.5) * deep), (wide * 2 + m.rnd.uniform(-0.08, 0.04), 0.11, deep - 0.025), m.rnd.choice(["#c08a55", "#b27f4e", "#cb9862", "#b98650"]), vary=0.06)
+    for x in (-2.3, 0, 2.3):
+        m.pole((x, 0.05, back - 0.05), (x, 0.05, front + 0.05), 0.085, 0.085, BARK, n=7, end=WOOD_CUT)
+    # A step at the front.
+    m.box((0, 0.05, front + 0.24), (1.5, 0.1, 0.36), "#b27f4e", vary=0.05)
+    # Two poles with lamps in between.
+    tops = [(s * (wide - 0.14), 2.55, back + 0.14) for s in (-1, 1)]
+    for x, y, z in tops:
+        m.pole((x, 0.1, z), (x * 0.99, y + 0.08, z), 0.06, 0.045, WOOD_DARK, n=6, end=WOOD_CUT)
+    line = []
+    for i in range(13):
+        t = i / 12
+        line.append((tops[0][0] + (tops[1][0] - tops[0][0]) * t, 2.55 - 0.5 * math.sin(math.pi * t) * (1 - 0.25 * math.sin(math.pi * t)), tops[0][2]))
+    for a, b in zip(line, line[1:]):
+        m.pole(a, b, 0.012, 0.012, DARK, n=3)
+    for i, (x, y, z) in enumerate(line[1:-1]):
+        m.pole((x, y, z), (x, y - 0.07, z), 0.03, 0.035, DARK, n=5)
+        m.lump((x, y - 0.13, z), (0.062, 0.075, 0.062), "#ffcf7a", 0, 1, mat="Glow")
+    return m
+
+
 def cook_pot(name):
     """Three poles over the fire with a pot of stew on a hook."""
     m = Model(name, 55)
@@ -1112,7 +1174,7 @@ if __name__ == "__main__":
         rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
         stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
         old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
-        tent("tent"), tent_things("tent_things"), tent_cloth("tent_cloth"), tent_bag("tent_bag"), bear_box("bear_box"), cook_pot("cook_pot"),
+        tent("tent"), tent_things("tent_things"), tent_cloth("tent_cloth"), tent_bag("tent_bag"), bear_box("bear_box"), bear_box_big("bear_box_big"), tent_deck("tent_deck"), cook_pot("cook_pot"),
         car("car"), fire_pit("fire_pit"), fire_logs("fire_logs"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
         firewood("firewood"), wood_rack("wood_rack"), cut_stump("cut_stump"),
         chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
