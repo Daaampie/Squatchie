@@ -1,6 +1,6 @@
 extends Spot
-## The campfire. Lighting it starts the evening, and at night he can stay here
-## until the next morning.
+## The campfire. It burns until the next morning, and at night he can stay here
+## until then.
 
 const WOOD_NEEDED := 3
 
@@ -13,7 +13,9 @@ var lit := false
 
 
 func _ready() -> void:
-	_put_out()
+	for part in _burning:
+		part.hide()
+	_daylight.dawn.connect(_put_out)
 
 
 # Smoke catches little light in the dark.
@@ -37,7 +39,7 @@ func can_use(guy: Player) -> bool:
 
 func use(guy: Player) -> void:
 	if lit:
-		await _daylight.sleep_till_morning(guy, _put_out)
+		await _daylight.skip_to_morning(guy)
 		return
 	await guy.work(&"Tend", global_position)
 	for i in WOOD_NEEDED:
@@ -46,7 +48,6 @@ func use(guy: Player) -> void:
 		else:
 			_rack.take()
 	_burn()
-	_daylight.start_evening()
 
 
 func _burn() -> void:
@@ -64,6 +65,16 @@ func _burn() -> void:
 
 
 func _put_out() -> void:
+	if not lit:
+		return
 	lit = false
-	for part in _burning:
-		part.hide()
+	$Embers.hide()
+	var die := create_tween().set_parallel()
+	for part: Node3D in [$Flames, $Halo]:
+		die.tween_property(part, ^"scale", Vector3.ONE * 0.05, 2.0)
+	die.tween_property(_light, ^"strength", 0.0, 2.0)
+	await die.finished
+	# Unless he was very quick to light it again.
+	if not lit:
+		for part in _burning:
+			part.hide()

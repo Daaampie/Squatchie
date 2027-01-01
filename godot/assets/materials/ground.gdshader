@@ -20,6 +20,9 @@ uniform vec3 bank_stone : source_color = vec3(0.42, 0.4, 0.35);
 // The height of the water, in meters.
 uniform float water_level = -1.4;
 
+// 1 in the early morning, when the grass is wet.
+global uniform float dew;
+
 varying vec2 ground;
 varying float height;
 varying float flat_up;
@@ -86,6 +89,17 @@ void fragment() {
 		}
 		color *= mix(0.6, 1.0, smoothstep(water_level + 0.02, water_level + 0.13, height));
 		shade = light;
+	}
+	if (dew > 0.0 && inside.r < -0.2 && inside.b < -0.35 && height > -1.0) {
+		// Silvery grass, with drops that twinkle one by one.
+		color = mix(color, vec3(0.5, 0.64, 0.6), dew * (0.1 + 0.12 * step(0.5, small)));
+		vec2 cell = floor(ground / 0.3);
+		float luck = hash(cell + 7.0);
+		vec2 drop = (cell + 0.2 + 0.6 * vec2(hash(cell + 19.0), hash(cell + 43.0))) * 0.3;
+		float twinkle = smoothstep(0.1, 1.0, sin(TIME * (0.8 + luck * 1.4) + luck * 90.0));
+		float dot_size = 0.012 + 0.02 * twinkle;
+		float shine = step(luck, 0.3) * smoothstep(dot_size, dot_size * 0.5, distance(ground, drop));
+		EMISSION = vec3(0.8, 0.95, 1.0) * shine * (0.25 + 0.75 * twinkle) * dew;
 	}
 	ALBEDO = color * shade;
 	ROUGHNESS = 1.0;

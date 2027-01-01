@@ -51,3 +51,7 @@ night={
 "type": "float",
 "value": 0.0
 }
+dew={
+"type": "float",
+"value": 0.0
+}
