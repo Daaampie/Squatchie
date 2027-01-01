@@ -17,20 +17,30 @@ First part:
 - [x] Orange sunset, then a dark blue night where the fire and the tent glow
 - [x] Wait at the fire for the morning
 - [x] Automatic check of a whole day at the camp
-- [ ] Daampie tries it on the Pixel 10a
+- [x] Daampie tries it on the Pixel 10a: "Tree chopping feels good"
+- [x] Fixes from that: one more swing per tree (four), and the glow of the fire fades out softly instead of stopping at a circle
+- [ ] Daampie tries the fixes on the Pixel 10a
+
+Next part, time of day (Daampie's ideas):
+
+- [ ] Time passes slowly by itself, with relaxed days. The evening also comes without a fire
+- [ ] A slim wheel at the edge of the screen that turns from sun to moon
+- [ ] Morning fog and dew that clear during the morning
 
 After that:
 
 - [ ] Put up the tent
 - [ ] Find berries and cook a meal
+- [ ] A limit to what fits in the backpack: about 6 logs, which is two trees or two fires
+- [ ] A bear-proof box for his wood, food and later finds
 - [ ] Bonuses for food and a warm fire (still to be picked)
 
 ## How it works
 
 - **The button** only shows when there is something to do. Tap for one swing of the axe, or hold it to keep chopping. It is grey when something is missing, such as wood.
-- **Every small, light green pine** can be chopped, in the whole forest. Three swings. They are back the next morning.
+- **Every small, light green pine** can be chopped, in the whole forest. Four swings. They are back the next morning.
 - **Firewood** sits on his backpack. He can stack up to 12 logs in the rack. The fire uses wood from his backpack first and then from the rack.
-- **There is no clock** *(suggestion)*. It stays day until he lights the fire. The sunset takes about 45 seconds in total, and then it stays night until he chooses "Till morning" at the fire.
+- **There is no clock yet.** The next part changes this. For now it stays day until he lights the fire. The sunset takes about 45 seconds in total, and then it stays night until he chooses "Till morning" at the fire.
 - The phone buzzes softly when the axe hits.
 
 ## Numbers to play with
@@ -38,7 +48,7 @@ After that:
 | What | Now | Where |
 | --- | --- | --- |
 | Button size | 84 (about 15 mm across on the Pixel 10a) | `scenes/main.tscn`, UI/ActionButton |
-| Swings and logs per tree | 3 and 3 | `scripts/chop_tree.gd` |
+| Swings and logs per tree | 4 and 3 | `scripts/chop_tree.gd` |
 | Wood for a fire | 3 | `scripts/campfire.gd` |
 | Seconds to sunset, sunset stays, to night | 7, 25, 14 | `scenes/main.tscn`, Daylight |
 | Colors of the sunset and night | | `scripts/daylight.gd` |
@@ -51,6 +61,7 @@ Make a script that extends `scripts/spot.gd`, and put it on a node at that place
 ## Not in this chapter
 
 - Sleeping in the tent, saving and the store (chapter 4)
+- A bigger backpack and a bigger bear-proof box, as things to buy (chapter 4)
 - The camera button and clues (chapters 5 and 6)
 - Sound, fireflies and other extras (polish)
 

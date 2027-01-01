@@ -43,7 +43,7 @@ func _run() -> void:
 	await _wait(60)
 	_check("one tap is one swing", not _guy.is_busy() and not _axe())
 	_check("he faces the tree", _guy.get_node("Body").global_basis.z.dot(_guy.position.direction_to(tree.position)) > 0.95)
-	await _press(130)
+	await _press(190)
 	await _wait(200)
 	_check("holding the button fells the tree", _guy.wood == 3 and not tree.get_node("Model").visible)
 	_check("he can't chop it again", _button.spot == null)
@@ -70,7 +70,7 @@ func _run() -> void:
 
 	# Left alone again, so nothing hangs around.
 	await _put(Vector3(20, 0, 55.6))
-	await _press(200)
+	await _press(250)
 	await _wait(200)
 	_check("and he can chop it again", _guy.wood == 3)
 

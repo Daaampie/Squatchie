@@ -10,6 +10,8 @@ static var night := 0.0
 @export var speed := 7.0
 ## How much further it shines at night. 1 is the same as during the day.
 @export var night_reach := 1.0
+## How much brighter it is at night.
+@export var night_energy := 1.0
 
 ## 0 is off, 1 is normal. For a fire that starts or dies.
 var strength := 1.0
@@ -23,5 +25,5 @@ var _time := randf() * 100.0
 func _process(delta: float) -> void:
 	_time += delta * speed
 	var wave := sin(_time) * 0.5 + sin(_time * 2.3) * 0.3 + sin(_time * 0.37) * 0.2
-	light_energy = _energy * strength * (1.0 + wave * flicker)
+	light_energy = _energy * strength * (1.0 + wave * flicker) * lerpf(1.0, night_energy, night)
 	omni_range = _reach * lerpf(1.0, night_reach, night)

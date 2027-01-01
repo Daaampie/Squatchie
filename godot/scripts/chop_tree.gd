@@ -2,7 +2,7 @@ extends Spot
 ## A small tree that he can chop. It falls away from him and turns into firewood.
 ## A new one stands there the next morning.
 
-const HITS := 3
+const HITS := 4
 const LOGS := 3
 const STUMP := preload("res://assets/models/cut_stump.glb")
 const LOG := preload("res://assets/models/firewood.glb")
