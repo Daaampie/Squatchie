@@ -34,6 +34,8 @@
 
 [ext_resource type="Script" path="res://scripts/warm_up.gd" id="WarmUp"]
 
+[ext_resource type="PackedScene" path="res://scenes/store_inside.tscn" id="StoreInside"]
+
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
 background_color = Color(0.56, 0.68, 0.68, 1)
@@ -94,6 +96,15 @@ rotation_degrees = Vector3(-45, 0, 0)
 fov = 45.0
 script = ExtResource("Camera")
 target = NodePath("../Player")
+
+[node name="StoreInside" parent="." node_paths=PackedStringArray("guy", "camera", "outdoors", "daylight", "fade", "outside_at") instance=ExtResource("StoreInside")]
+position = Vector3(400, 0, 0)
+guy = NodePath("../Player")
+camera = NodePath("../Camera")
+outdoors = NodePath("../RiverBend")
+daylight = NodePath("../Daylight")
+fade = NodePath("../UI/Fade")
+outside_at = NodePath("../RiverBend/Places/Store/Outside")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -186,9 +197,10 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.08, 1)
 
-[node name="WarmUp" type="Node3D" parent="." node_paths=PackedStringArray("guy", "fade", "places")]
+[node name="WarmUp" type="Node3D" parent="." node_paths=PackedStringArray("guy", "fade", "places", "store")]
 script = ExtResource("WarmUp")
 guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
+store = NodePath("../StoreInside")
 places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent")]
 extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5")])

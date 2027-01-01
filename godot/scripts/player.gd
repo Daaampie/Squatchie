@@ -86,6 +86,14 @@ func is_fed() -> bool:
 	return fed_left > 0.0
 
 
+## Puts him somewhere else at once, looking the way the marker points (+z).
+func place_at(marker: Marker3D) -> void:
+	global_position = marker.global_position
+	velocity = Vector3.ZERO
+	_body.global_rotation.y = marker.global_rotation.y
+	reset_physics_interpolation()
+
+
 func _show_logs() -> void:
 	for i in _logs.size():
 		_logs[i].visible = bag.count(Items.WOOD) > i

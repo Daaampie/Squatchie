@@ -47,6 +47,12 @@ const NIGHT_LOOK := {
 ## 1 is normal. Higher makes the days shorter, to try things out.
 @export var speed := 1.0
 
+## False while he is inside. The sun and the moon don't shine there.
+var outdoors := true:
+	set(value):
+		outdoors = value
+		_shown = {}
+
 ## Seconds since dawn.
 var time := 0.0
 
@@ -142,9 +148,9 @@ func _show(look: Dictionary) -> void:
 	sun.rotation_degrees.x = look.sun_angle
 	sun.light_color = look.sun_color
 	sun.light_energy = look.sun
-	sun.visible = look.sun > 0.0
+	sun.visible = outdoors and look.sun > 0.0
 	moon.light_energy = look.moon
-	moon.visible = look.moon > 0.0
+	moon.visible = outdoors and look.moon > 0.0
 	var env := world.environment
 	env.ambient_light_color = look.ambient_color
 	env.ambient_light_energy = look.ambient

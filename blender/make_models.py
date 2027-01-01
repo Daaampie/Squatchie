@@ -1,4 +1,5 @@
-"""Makes the low-poly models and saves them as .blend and .glb.
+"""Makes the low-poly models and saves them as .blend and .glb. The store has its
+own script, make_store.py.
 
 Run from the repo root:
     blender --background --factory-startup --python blender/make_models.py
@@ -771,58 +772,6 @@ def gable(m, w, d, y0, y1, over, color, edge, x=0.0, rows=5):
     m.box((x, y1 + 0.09, 0), (w + 2 * over + 0.1, 0.12, 0.2), edge)
 
 
-def store(name):
-    """The camp store: barn red, a green roof and a porch full of stuff."""
-    m = Model(name, 31, "House")
-    w, d, h = 8.6, 4.0, 2.55
-    m.box((0, 0.12, 0.35), (w + 0.4, 0.24, d + 1.5), WOOD_DARK)
-    m.box((0, h / 2 + 0.2, -0.3), (w, h, d - 0.4), BARN_RED, vary=0.02)
-    for i in range(18):
-        m.box((-w / 2 + 0.25 + i * 0.477, h / 2 + 0.2, d / 2 - 0.49), (0.44, h, 0.06), BARN_RED, vary=0.1)
-    for s in (-1, 1):
-        m.part([(s * w / 2, h + 0.15, -d / 2 - 0.1), (s * w / 2, h + 0.15, d / 2 - 0.5), (s * w / 2, 4.1, -0.3)], [(0, 1, 2)], "#7a2723", fix=False)
-    green, deep = "#3f7a5c", "#34684e"
-    gable(m, w, d, h + 0.05, 4.15, 0.45, green, deep)
-    m.box((3.1, 3.9, -0.9), (0.55, 1.5, 0.55), ROCK, vary=0.1)
-    m.box((3.1, 4.68, -0.9), (0.68, 0.14, 0.68), "#5f6a68")
-    # Porch.
-    z = d / 2 + 0.85
-    m.box((0, 0.27, d / 2 + 0.3), (w + 0.4, 0.07, 1.6), WOOD, vary=0.05)
-    for x in (-4.1, -1.45, 1.45, 4.1):
-        m.pole((x, 0.25, z), (x + m.rnd.uniform(-0.05, 0.05), 2.4, z), 0.075, 0.065, WOOD, n=6)
-    pts = [(-4.7, 2.36, z + 0.3), (4.7, 2.44, z + 0.3), (4.7, 2.95, d / 2 - 0.6), (-4.7, 2.95, d / 2 - 0.6)]
-    m.part(pts + [(p[0], p[1] + 0.1, p[2]) for p in pts],
-           [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "#4a8566", vary=0.02)
-    f = d / 2 - 0.42
-    window(m, -2.75, 1.4, f, 1.7, 1.15, "#e6b02f", 1.5)
-    window(m, 2.75, 1.42, f, 1.7, 1.15, "#e6b02f", -1.0)
-    m.box((0, 1.25, f), (1.25, 2.05, 0.08), "#e6b02f")
-    m.box((0, 1.22, f + 0.03), (1.02, 1.9, 0.08), "#4d7466")
-    m.box((0, 1.6, f + 0.06), (0.7, 0.75, 0.06), "#ffd987", glow=True)
-    m.box((0, 0.33, z + 0.6), (1.7, 0.16, 0.5), WOOD_DARK, turn=(2, 0, 0))
-    m.box((0, 0.12, z + 0.95), (1.8, 0.16, 0.5), WOOD_DARK, turn=(-1, 0, 0))
-    # A row of little lamps along the edge of the porch roof.
-    for i in range(12):
-        x = -4.4 + i * 0.8
-        m.lump((x, 2.24 + 0.05 * math.sin(i * 1.7), z + 0.34), (0.075, 0.09, 0.075), ("#ffcf6e", "#ff9d5c", "#ffe7a6")[i % 3], 0, glow=True)
-    # Crooked sign on the porch roof.
-    m.box((-0.2, 3.35, z - 0.05), (3.5, 1.0, 0.12), "#e6b02f", turn=(0, 0, -3))
-    m.box((-0.2, 3.35, z - 0.08), (3.7, 1.2, 0.1), "#7a4c31", turn=(0, 0, -3))
-    for x in (-1.5, 1.1):
-        m.pole((x, 2.6, z - 0.12), (x, 3.3, z - 0.12), 0.06, 0.06, WOOD_DARK, n=5)
-    m.text("CAMP STORE", (-0.2, 3.36, z + 0.03), 0.42, "#3a231a", turn=-3)
-    # Stuff for sale.
-    m.pole((-3.9, 0.3, z - 0.35), (-3.9, 1.05, z - 0.35), 0.3, 0.3, "#4d7f86", n=10, end="#3b5f64")
-    m.box((-1.0, 0.5, z - 0.45), (0.6, 0.4, 0.5), WOOD_CUT, turn=(8, 0, 0))
-    for i in range(6):
-        m.lump((-1.18 + (i % 3) * 0.18, 0.74, z - 0.56 + (i // 3) * 0.2), (0.1, 0.1, 0.1), "#c0482f" if i % 2 else "#d8932e", 0.05)
-    m.box((3.7, 0.62, z - 0.4), (0.75, 0.7, 0.6), "#e9dfc6", vary=0.02)
-    m.box((3.7, 1.0, z - 0.4), (0.8, 0.09, 0.64), "#4d7f86")
-    m.pole((1.1, 0.3, z - 0.5), (1.0, 1.9, z - 0.8), 0.02, 0.012, WOOD_DARK, n=4)
-    m.pole((1.25, 0.3, z - 0.5), (1.3, 1.8, z - 0.8), 0.02, 0.012, WOOD_DARK, n=4)
-    return m
-
-
 def coffee_shop(name):
     """A small log cabin with a cup on the roof. It is not open yet."""
     m = Model(name, 32, "House")
@@ -1168,7 +1117,7 @@ if __name__ == "__main__":
         firewood("firewood"), wood_rack("wood_rack"), cut_stump("cut_stump"),
         chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
         sock_line("sock_line"), barrier("barrier"),
-        store("store"), coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
+        coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
         picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), step_stone("step_stone"),
         rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
         pine_giant("pine_giant"), standing_stone("standing_stone"), canoe("canoe"),

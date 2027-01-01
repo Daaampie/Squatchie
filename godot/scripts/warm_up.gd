@@ -9,6 +9,8 @@ extends Node3D
 @export var places: Array[Node3D]
 ## Things that only appear during the game. Add new effects here.
 @export var extras: Array[PackedScene]
+## The room behind a door. He and the camera go there for a moment.
+@export var store: StoreVisit
 
 ## The screen never stays dark for longer than this, in frames.
 const LONGEST := 180
@@ -38,6 +40,13 @@ func _ready() -> void:
 	for place in places:
 		hidden.append_array(_hidden_in(place))
 	await _show(hidden, end)
+	store.set_inside(true)
+	var home := guy.global_position
+	guy.place_at(store.inside_at)
+	await _show([], end)
+	guy.global_position = home
+	guy.reset_physics_interpolation()
+	store.set_inside(false)
 	guy.resting = false
 	var open := create_tween()
 	open.tween_property(fade, ^"modulate:a", 0.0, 0.8)
