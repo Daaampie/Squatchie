@@ -1,5 +1,10 @@
 class_name Icons
-## Draws the little pictures on the screen. They fit in about 100 by 100.
+## The little pictures on the screen. They fit in about 100 by 100.
+##
+## They are made of many shapes, which is too much work for a phone to do again and
+## again. So `paint` draws them once, into one picture that comes with the game, and
+## `draw` only shows a piece of it. After a change in `paint`, run:
+## xvfb-run -a godot --path godot --script "$PWD/tools/make_icons.gd"
 
 enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON }
 
@@ -15,7 +20,25 @@ const CONE := Color(0.62, 0.36, 0.17)
 const STEW := Color(0.66, 0.2, 0.28)
 
 
+const SHEET := preload("res://assets/textures/icons.png")
+## Every icon has a square of this size in the picture, four next to each other.
+const ROOM := 128.0
+## The picture is this much sharper than the size that they are drawn in.
+const SHARP := 2.0
+const IN_ROW := 4
+
+
 static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see := 1.0) -> void:
+	var room := Vector2.ONE * ROOM
+	on.draw_texture_rect_region(SHEET, Rect2(at - room * size / 2.0, room * size), Rect2(corner(icon) * SHARP, room * SHARP), Color(1, 1, 1, see))
+
+
+static func corner(icon: Icons.Kind) -> Vector2:
+	return Vector2(icon % IN_ROW, floori(icon / float(IN_ROW))) * ROOM
+
+
+## Only for making the picture.
+static func paint(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see := 1.0) -> void:
 	var shape := func(points: Array, color: Color) -> void:
 		var moved := PackedVector2Array()
 		for p: Vector2 in points:
