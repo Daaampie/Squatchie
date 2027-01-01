@@ -2,6 +2,7 @@
 
 Run from the repo root:
     blender --background --factory-startup --python blender/make_models.py
+Add names, such as "-- tent car", to save only those as .glb.
 
 Every model is built in Godot's directions: x is right, y is up and z points
 towards the camera, in meters. Colors are painted on the faces, so there are no
@@ -11,6 +12,7 @@ you are behind it), Glow (always bright) and Flame (flickers).
 import math
 import os
 import random
+import sys
 
 import bpy  # First, or Python can't find bmesh.
 import bmesh
@@ -218,22 +220,37 @@ def pine(name, seed, height, radius, tiers, bare, greens):
     return m
 
 
-def bush(name, seed, colors, berries=False):
+def bush(name, seed, colors):
     m = Model(name, seed)
     for i in range(4):
         t = math.tau * i / 4 + m.rnd.uniform(-0.4, 0.4)
         s = m.rnd.uniform(0.34, 0.5)
         m.lump((math.cos(t) * 0.36, s * 0.7, math.sin(t) * 0.3), (s, s * 0.85, s), colors[i % 2], 0.16, mat="Leaves", flat=0)
     m.lump((0, 0.6, 0), (0.5, 0.42, 0.46), colors[2], 0.16, mat="Leaves")
-    if berries:
-        # Shoot from outside towards the middle, so every berry sits on a leaf.
-        skin = BVHTree.FromBMesh(m.bm)
-        for i in range(22):
-            t, h = m.rnd.uniform(0, math.tau), m.rnd.uniform(0.3, 1.1)
-            start = Vector((math.cos(t) * 3, math.sin(t) * 3, h + 0.6))
-            spot = skin.ray_cast(start, Vector((0, 0, h * 0.6)) - start)[0]
-            if spot:
-                m.lump((spot.x, spot.z, -spot.y), (0.055, 0.055, 0.055), "#c22f3f", 0, 1, mat="Leaves")
+    return m
+
+
+def berries(name, on):
+    """Berries for a bush. They are apart, so he can pick them."""
+    m = Model(name)
+    # Shoot from outside towards the middle, so every berry sits on a leaf.
+    skin = BVHTree.FromBMesh(on.bm)
+    for i in range(26):
+        t, h = on.rnd.uniform(0, math.tau), on.rnd.uniform(0.3, 1.1)
+        start = Vector((math.cos(t) * 3, math.sin(t) * 3, h + 0.6))
+        spot = skin.ray_cast(start, Vector((0, 0, h * 0.6)) - start)[0]
+        if spot:
+            m.lump((spot.x, spot.z, -spot.y), (0.065, 0.065, 0.065), "#c22f3f", 0, 1, mat="Leaves")
+    return m
+
+
+def berry(name):
+    """One big berry that jumps into his backpack."""
+    m = Model(name, 51)
+    m.lump((0, 0, 0), (0.1, 0.1, 0.1), "#c22f3f", 0, 1)
+    for i in range(3):
+        t = math.tau * i / 3
+        m.leaf((0, 0.09, 0), (math.cos(t) * 0.12, 0.12, math.sin(t) * 0.12), 0.03, "#5a8a50")
     return m
 
 
@@ -403,11 +420,107 @@ def tent(name):
     slope = math.degrees(math.atan2(top - y0 - wall, w + 0.06))
     m.box((0.82, 1.48, 0.35), (0.42, 0.03, 0.4), BARN_RED, turn=(8, 0, -slope))
     m.box((-0.95, 1.33, -0.6), (0.36, 0.03, 0.46), "#4d7466", turn=(-6, 0, slope))
-    # Rolled mat and boots by the door.
+    return m
+
+
+def tent_things(name):
+    """A rolled mat and his boots, by the door of the tent."""
+    m = Model(name, 11)
     m.pole((1.25, 0.13, 1.6), (1.8, 0.13, 1.55), 0.13, 0.13, "#4d7466", n=8, end="#7aa08f")
     for x in (-1.2, -1.45):
         m.box((x, 0.1, 1.62), (0.15, 0.2, 0.17), "#4a2f20")
         m.box((x, 0.05, 1.72), (0.15, 0.1, 0.24), "#4a2f20")
+    return m
+
+
+def tent_cloth(name):
+    """The tent, spread out on the ground with its poles next to it."""
+    m = Model(name, 52)
+    n, rows = 9, 8
+    pts = []
+    for j in range(rows):
+        for i in range(n):
+            x, z = -1.75 + 3.5 * i / (n - 1), -1.6 + 3.0 * j / (rows - 1)
+            edge = i in (0, n - 1) or j in (0, rows - 1)
+            pts.append((x + m.rnd.uniform(-0.1, 0.1), 0.025 if edge else m.rnd.uniform(0.04, 0.2), z + m.rnd.uniform(-0.1, 0.1)))
+    faces = []
+    for j in range(rows - 1):
+        for i in range(n - 1):
+            a = j * n + i
+            faces += [(a, a + n, a + 1), (a + 1, a + n, a + n + 1)]
+    m.part(pts, faces, lambda p, up: BARN_RED if 0.5 < p.x < 1.0 and 0.1 < p.z < 0.6 else "#cfb67e", fix=False, vary=0.07)
+    for x, z, t in ((-0.1, 1.72, 3), (0.1, 1.84, -4)):
+        a = math.radians(t)
+        m.pole((x - math.cos(a) * 1.1, 0.045, z - math.sin(a) * 1.1), (x + math.cos(a) * 1.1, 0.045, z + math.sin(a) * 1.1), 0.045, 0.045, WOOD_DARK, n=5, end=WOOD_CUT)
+    return m
+
+
+def tent_bag(name):
+    """The tent in its bag, along x, with the poles strapped on top."""
+    m = Model(name, 53)
+    m.pole((-0.62, 0.2, 0), (0.62, 0.2, 0), 0.215, 0.215, "#c2a66e", n=10, end="#a98d58")
+    for x in (-0.34, 0.34):
+        m.pole((x - 0.035, 0.2, 0), (x + 0.035, 0.2, 0), 0.23, 0.23, "#6b4327", n=10)
+    for z in (-0.07, 0.07):
+        m.pole((-0.85, 0.45, z), (0.85, 0.45, z), 0.042, 0.042, WOOD_DARK, n=5, end=WOOD_CUT)
+    m.box((0, 0.24, 0.215), (0.24, 0.16, 0.02), BARN_RED, turn=(0, -8, 0))
+    return m
+
+
+def bear_box(name):
+    """A steel chest on feet that no bear can open. The front is +z."""
+    m = Model(name, 54)
+    green, dark = "#5b7350", "#46593f"
+    for x in (-0.52, 0.52):
+        for z in (-0.25, 0.25):
+            m.box((x, 0.07, z), (0.12, 0.16, 0.12), DARK)
+    m.box((0, 0.5, 0), (1.3, 0.72, 0.72), green, vary=0.03)
+    # The lid sticks out a little and slopes, so the rain runs off.
+    m.box((0, 0.9, 0.01), (1.38, 0.1, 0.82), dark, turn=(0, 4, 0), vary=0.03)
+    # Two doors with frames and hinges.
+    for s in (-1, 1):
+        m.box((s * 0.31, 0.5, 0.37), (0.57, 0.6, 0.04), "#667f59", vary=0.03)
+        for y in (0.3, 0.7):
+            m.box((s * 0.6, y, 0.385), (0.07, 0.11, 0.05), METAL)
+    m.box((0, 0.5, 0.405), (0.09, 0.5, 0.035), METAL)
+    m.box((0, 0.47, 0.44), (0.3, 0.07, 0.05), DARK, turn=(0, 0, 6))
+    # A yellow plate with a bear on it, screwed on not quite straight.
+    at = lambda x, y, z: (0.33 + x - y * 0.06, 0.54 + y + x * 0.06, z)
+    m.box((0.33, 0.54, 0.4), (0.38, 0.36, 0.02), MUSTARD, turn=(0, 0, 3), vary=0)
+    disc = lambda x, y, r, z, color: m.part([at(x + math.cos(math.tau * i / 10) * r, y + math.sin(math.tau * i / 10) * r, z) for i in range(10)], [tuple(range(10))], color, fix=False, vary=0)
+    for s in (-1, 1):
+        disc(s * 0.085, 0.07, 0.045, 0.413, BARK_DARK)
+    disc(0, -0.02, 0.12, 0.415, BARK_DARK)
+    disc(0, -0.06, 0.05, 0.418, WOOD_CUT)
+    disc(0, -0.045, 0.02, 0.421, DARK)
+    for s in (-1, 1):
+        disc(s * 0.045, 0.02, 0.014, 0.421, "#f0e2bd")
+    # Scratches: something with big claws really tried.
+    for i in range(3):
+        m.box((-0.42 + i * 0.07, 0.62 - i * 0.015, 0.393), (0.016, 0.24, 0.006), "#b4beb0", turn=(0, 0, -18))
+    return m
+
+
+def cook_pot(name):
+    """Three poles over the fire with a pot of stew on a hook."""
+    m = Model(name, 55)
+    top = Vector((0, 1.72, 0))
+    for i in range(3):
+        t = math.tau * i / 3 + math.pi / 2 + 0.35
+        foot = Vector((math.cos(t) * 0.92, 0.0, math.sin(t) * 0.92))
+        m.pole(foot, top + (top - foot).normalized() * 0.16, 0.035, 0.028, WOOD_DARK, n=5, end=WOOD_CUT)
+    m.pole((0, 1.62, 0), (0, 1.76, 0), 0.075, 0.075, "#d9cfb4", n=7)
+    m.pole((0, 1.3, 0), (0, 1.64, 0), 0.012, 0.012, DARK, n=3)
+    for s in (-1, 1):
+        m.pole((s * 0.27, 1.0, 0), (0, 1.31, 0), 0.013, 0.013, DARK, n=3)
+    rings = [(0.66, 0.16), (0.72, 0.25), (0.88, 0.29), (1.02, 0.27)]
+    n = 10
+    pts = [(math.cos(math.tau * i / n) * r, y, math.sin(math.tau * i / n) * r) for y, r in rings for i in range(n)]
+    m.part(pts, [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(3) for i in range(n)] + [tuple(range(n))], "#3a3d3f", fix=False)
+    m.pole((0, 1.01, 0), (0, 1.045, 0), 0.3, 0.3, "#54595b", n=n)
+    m.pole((0, 1.04, 0), (0, 1.052, 0), 0.25, 0.25, "#a8334a", n=n)
+    for x, z in ((0.1, 0.06), (-0.09, 0.1), (-0.02, -0.12), (0.14, -0.07)):
+        m.lump((x, 1.055, z), (0.045, 0.03, 0.045), "#d2485a", 0, 1)
     return m
 
 
@@ -1041,15 +1154,17 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     DEEP = ["#1f4640", "#285449", "#316152"]
     FRESH = ["#2b5745", "#386a4d", "#467a55"]
+    berry_bush = bush("bush_berry", 6, ["#33604a", "#3d6d4b", "#4a7c52"])
     models = [
         pine("pine_a", 1, 6.0, 1.75, 5, 0.17, DEEP), pine("pine_b", 2, 5.0, 1.6, 4, 0.16, FRESH),
         pine("pine_c", 3, 7.4, 1.8, 6, 0.24, DEEP), pine("pine_small", 4, 2.6, 0.95, 3, 0.12, ["#4c7a48", "#5d8d4f", "#70a05a"]),
-        bush("bush_a", 5, ["#2f5a43", "#386648", "#447551"]), bush("bush_berry", 6, ["#33604a", "#3d6d4b", "#4a7c52"], True),
+        bush("bush_a", 5, ["#2f5a43", "#386648", "#447551"]), berry_bush, berries("berries", berry_bush), berry("berry"),
         fern("fern", 7, "#5a8a50"), grass("grass", 8, "#6c9254"),
         rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
         stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
         old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
-        tent("tent"), car("car"), fire_pit("fire_pit"), fire_logs("fire_logs"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
+        tent("tent"), tent_things("tent_things"), tent_cloth("tent_cloth"), tent_bag("tent_bag"), bear_box("bear_box"), cook_pot("cook_pot"),
+        car("car"), fire_pit("fire_pit"), fire_logs("fire_logs"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
         firewood("firewood"), wood_rack("wood_rack"), cut_stump("cut_stump"),
         chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
         sock_line("sock_line"), barrier("barrier"),
@@ -1058,7 +1173,8 @@ if __name__ == "__main__":
         rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
         pine_giant("pine_giant"), standing_stone("standing_stone"), canoe("canoe"),
     ]
-    objects = [m.save() for m in models]
+    wanted = [m.name for m in models if m.name in sys.argv]
+    objects = [m.save(not wanted or m.name in wanted) for m in models]
     # Lay them out side by side, so the .blend file is easy to look through.
     for i, obj in enumerate(objects):
         obj.location = ((i % 6) * 10, (i // 6) * 8, 0)

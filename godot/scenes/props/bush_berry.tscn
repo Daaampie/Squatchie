@@ -2,6 +2,16 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/bush_berry.glb" id="Model"]
 
+[ext_resource type="Script" path="res://scripts/berry_bush.gd" id="Spot"]
+
+[ext_resource type="PackedScene" path="res://assets/models/berries.glb" id="Extra"]
+
 [node name="BushBerry" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Berries" parent="." instance=ExtResource("Extra")]
+
+[node name="Spot" type="Node3D" parent="."]
+script = ExtResource("Spot")
+reach = 1.7

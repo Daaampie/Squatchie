@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the tent, berries, cooking, the backpack limit and the bear-proof box in chapter 3.
+**Next task:** Daampie tries the tent, berries, cooking and storage on the Pixel 10a. After that chapter 3 is done and chapter 4 (the store) can start, when Daampie says yes.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -154,7 +154,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 
 | Question | Claude's suggestion |
 | --- | --- |
-| What are the bonuses for food and fire? | To be picked in the next step of chapter 3 |
+| What are the bonuses for food and fire? | Claude's choice, easy to change: a meal makes him run 15% faster for half a day, and a fire lets him cook and wait for the morning |
 | What does the store buy before there are photos? | Simple things you gather, such as berries or firewood |
 | Where do sleeping and saving go? | In the store chapter |
 | When does the coffee shop come? | First a coffee corner inside the camp store, and a separate coffee shop later |
@@ -195,6 +195,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | Time passes slowly by itself, with relaxed days. A clock shows it, and mornings start with fog and dew that slowly clear |
 | 2027-01-01 | The backpack holds about 6 logs. A bear-proof box at the camp stores wood, food and later finds. Both come with berries and cooking |
 | 2027-01-01 | The store sells a bigger backpack and a bigger box as upgrades |
+| 2027-01-01 | The tent starts in its bag and goes up in three steps. Cooking takes three berries |
 | 2027-01-01 | There are four clocks: a painted tree slice (the first one), a little forest window, a slim sky path, and just the time. The player picks one in a small settings menu |
 | 2027-01-01 | Seasons follow a small in-game calendar, not the real one. Both come later |
 

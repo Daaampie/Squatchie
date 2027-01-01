@@ -17,6 +17,7 @@ var spot: Spot
 var _finger := -1
 var _can := false
 var _word := ""
+var _icon := Icons.Kind.WOOD
 # Holding the button only goes on with the spot where it started.
 var _held: Spot
 # From 0, hidden, to 1.
@@ -28,6 +29,7 @@ func _process(delta: float) -> void:
 		spot = _nearest()
 		if spot:
 			_word = spot.label(guy)
+			_icon = spot.icon()
 			_can = spot.can_use(guy)
 			if _finger != -1 and _can and spot == _held:
 				spot.use(guy)
@@ -87,7 +89,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, Color(CREAM if _can else Color(0.72, 0.72, 0.68), 0.94 * see))
 	draw_arc(Vector2.ZERO, radius - 7.0, 0.0, TAU, 64, Color(INK, 0.22 * see), 3.0, true)
 	if spot:
-		Icons.draw(self, spot.icon(), Vector2(0, -6), 1.0, see)
+		Icons.draw(self, _icon, Vector2(0, -6), 1.0, see)
 	var font := get_theme_default_font()
 	var wide := font.get_string_size(_word, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 	var at := Vector2(-wide / 2.0, radius + 34.0)

@@ -236,6 +236,18 @@ def axe(m):
     m.box(at(0.47, 0.185), (0.022, 0.22, 0.05), "#d5dcd8")
 
 
+def meal(m):
+    """A bowl of stew on his left hand and a spoon in his right. Godot only shows
+    them while he eats. His left hand lies flat then, so the bowl opens along z."""
+    m.bones = "Hand.L"
+    at = lambda z: WRIST + Vector((0.01, -0.10, z))
+    m.pole(at(0.055), at(0.175), 0.075, 0.135, WOOD, n=10)
+    m.pole(at(0.165), at(0.182), 0.118, 0.118, "#a8334a", n=10, end="#a8334a")
+    m.bones = "Hand.R"
+    m.pole(GRIP + Vector((0, -0.07, 0)), GRIP + Vector((0, 0.15, 0)), 0.013, 0.013, WOOD_CUT, n=5)
+    m.lump(GRIP + Vector((0, 0.19, 0)), (0.034, 0.05, 0.018), WOOD_CUT, 0, 1)
+
+
 def carried(m, i):
     """Three logs on top of his backpack. Godot shows as many as he has."""
     m.bones = "Pack"
@@ -434,11 +446,40 @@ def tend(t):
     return pose
 
 
+def eat(t):
+    """He holds the bowl in front of his belly, takes two big bites and enjoys it."""
+    up = key(t, (0, 0), (0.12, 1), (0.9, 1), (1, 0))  # Bowl and spoon in front of him.
+    bite = max(key(t, (0.2, 0), (0.3, 1), (0.36, 1), (0.45, 0)), key(t, (0.5, 0), (0.6, 1), (0.66, 1), (0.75, 0)))
+    happy = key(t, (0.68, 0), (0.78, 1), (0.88, 1), (1, 0))
+    chew = math.sin(math.tau * 14 * t) * key(t, (0.34, 0), (0.38, 1), (0.66, 1), (0.86, 0))
+    pose = {"move": Vector((0, -0.025 - 0.01 * happy, 0)), "Hips": turned(1)}
+    pose["Chest"] = turned(2 * up + 3 * bite - 5 * happy)
+    pose["Head"] = turned(7 * up + 5 * bite - 16 * happy, 0, 5 * happy * math.sin(math.tau * 5 * t))
+    pose["Beard"] = turned(-4 * up + 3 * chew)
+    pose["Pack"] = turned(-1.5 * bite + 2 * happy)
+    rest = lambda s: Vector((s * 0.40, 0.70, 0.10))
+    flat = turned(-90)
+    second = limb(pose, "L", ("Arm", "Forearm"), [SHOULDER, ELBOW, WRIST], rest(1).lerp(Vector((0.17, 0.99, 0.37)), up), Vector((1, -0.9, -0.3)))
+    pose["Hand.L"] = Quaternion().slerp(second.inverted() @ flat, up)
+    # The spoon: from the bowl to his mouth and back.
+    dip, mouth = Vector((0.9, -0.55, 0.2)), Vector((0.85, 0.35, -0.4))
+    handle = dip.lerp(mouth, bite).normalized()
+    ahead = Vector((0, 0, 1))
+    ahead = (ahead - handle * ahead.dot(handle)).normalized()
+    turn = Matrix((handle.cross(ahead), handle, ahead)).transposed().to_quaternion()
+    fist = Vector((-0.10, 1.17, 0.47)).lerp(Vector((-0.17, 1.33, 0.40)), bite)
+    wrist = fist + turn @ (mirror(WRIST, -1) - GRIP)
+    second = limb(pose, "R", ("Arm", "Forearm"), [mirror(p, -1) for p in (SHOULDER, ELBOW, WRIST)], rest(-1).lerp(wrist, up), Vector((-1, -0.7, -0.2)))
+    pose["Hand.R"] = Quaternion().slerp(second.inverted() @ turn, up)
+    legs(pose, {"L": (Vector((0.175, 0.14, 0.04)), 0), "R": (Vector((-0.175, 0.14, -0.02)), 0)})
+    return pose
+
+
 # Name, seconds and function. One round of the walk and run is two steps and
 # lasts one second here. Godot plays them faster, to match his speed.
 MOVES = [("idle", 6.0, idle), ("walk", 1.0, walk), ("run", 1.0, run)]
 # These play once.
-ACTIONS = [("chop", 0.9, chop), ("tend", 1.8, tend)]
+ACTIONS = [("chop", 0.9, chop), ("tend", 1.8, tend), ("eat", 3.0, eat)]
 FPS = 30
 
 
@@ -498,6 +539,8 @@ def main():
     axe(figures[1])
     for i in range(3):
         carried(figures[2 + i], i)
+    figures.append(Figure("meal", 26))
+    meal(figures[-1])
     parts = []
     for figure in figures:
         weights = figure.weights

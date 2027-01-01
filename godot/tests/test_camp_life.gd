@@ -50,21 +50,21 @@ func _run() -> void:
 	_check("he faces the tree", _guy.get_node("Body").global_basis.z.dot(_guy.position.direction_to(tree.position)) > 0.95)
 	await _press(190)
 	await _wait(200)
-	_check("holding the button fells the tree", _guy.wood == 3 and not tree.get_node("Model").visible)
+	_check("holding the button fells the tree", _guy.bag.count(Items.WOOD) == 3 and not tree.get_node("Model").visible)
 	_check("he can't chop it again", _button.spot == null)
 
 	await _put(Vector3(8.4, 0, 57.8))
 	_check("the button shows the wood rack", _button.spot == rack)
 	await _press(5)
 	await _wait(180)
-	_check("he stacks the wood", _guy.wood == 0 and rack.wood == 3)
+	_check("he stacks the wood", _guy.bag.count(Items.WOOD) == 0 and rack.wood == 3)
 
 	await _put(Vector3(15.2, 0, 56.0))
 	_check("the fire can use the stacked wood", fire.can_use(_guy))
 	await _press(5)
 	await _wait(180)
 	_check("he lights the fire", fire.lit and rack.wood == 0)
-	_check("it stays day, and the fire burns on", _daylight.part == Daylight.Part.DAY and _button.spot == null)
+	_check("it stays day, and the fire burns on", _daylight.part == Daylight.Part.DAY and not fire.can_use(_guy))
 	_daylight.time = Daylight.EVENING - 0.5
 	await _wait(60)
 	_check("the evening comes by itself", _daylight.part == Daylight.Part.EVENING)
@@ -81,7 +81,7 @@ func _run() -> void:
 	await _put(Vector3(20, 0, 55.6))
 	await _press(250)
 	await _wait(200)
-	_check("and he can chop it again", _guy.wood == 3)
+	_check("and he can chop it again", _guy.bag.count(Items.WOOD) == 3)
 
 	# A night without doing anything.
 	_daylight.time = Daylight.WHOLE_DAY - 0.5

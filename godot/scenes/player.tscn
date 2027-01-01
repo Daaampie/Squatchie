@@ -35,11 +35,18 @@ animation = &"chop"
 [sub_resource type="AnimationNodeAnimation" id="TendPose"]
 animation = &"tend"
 
+[sub_resource type="AnimationNodeAnimation" id="EatPose"]
+animation = &"eat"
+
 [sub_resource type="AnimationNodeOneShot" id="Chop"]
 fadein_time = 0.1
 fadeout_time = 0.15
 
 [sub_resource type="AnimationNodeOneShot" id="Tend"]
+fadein_time = 0.15
+fadeout_time = 0.2
+
+[sub_resource type="AnimationNodeOneShot" id="Eat"]
 fadein_time = 0.15
 fadeout_time = 0.2
 
@@ -60,8 +67,12 @@ nodes/TendPose/node = SubResource("TendPose")
 nodes/TendPose/position = Vector2(680, 260)
 nodes/Tend/node = SubResource("Tend")
 nodes/Tend/position = Vector2(920, 100)
-nodes/output/position = Vector2(1160, 100)
-node_connections = [&"output", 0, &"Tend", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
+nodes/EatPose/node = SubResource("EatPose")
+nodes/EatPose/position = Vector2(920, 260)
+nodes/Eat/node = SubResource("Eat")
+nodes/Eat/position = Vector2(1160, 100)
+nodes/output/position = Vector2(1400, 100)
+node_connections = [&"output", 0, &"Eat", &"Eat", 0, &"Tend", &"Eat", 1, &"EatPose", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("Script")

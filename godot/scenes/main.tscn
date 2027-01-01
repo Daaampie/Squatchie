@@ -12,11 +12,13 @@
 
 [ext_resource type="Script" path="res://scripts/action_button.gd" id="ActionButton"]
 
-[ext_resource type="Script" path="res://scripts/wood_counter.gd" id="WoodCounter"]
+[ext_resource type="Script" path="res://scripts/bag_counter.gd" id="BagCounter"]
 
 [ext_resource type="Script" path="res://scripts/day_clock.gd" id="DayClock"]
 
 [ext_resource type="Script" path="res://scripts/settings_menu.gd" id="SettingsMenu"]
+
+[ext_resource type="Script" path="res://scripts/box_menu.gd" id="BoxMenu"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -108,18 +110,18 @@ mouse_filter = 2
 script = ExtResource("ActionButton")
 guy = NodePath("../../Player")
 
-[node name="WoodCounter" type="Control" parent="UI" node_paths=PackedStringArray("guy")]
+[node name="BagCounter" type="Control" parent="UI" node_paths=PackedStringArray("guy")]
 layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -184.0
+offset_left = -214.0
 offset_top = 36.0
 offset_right = -68.0
-offset_bottom = 92.0
+offset_bottom = 232.0
 grow_horizontal = 0
 mouse_filter = 2
-script = ExtResource("WoodCounter")
+script = ExtResource("BagCounter")
 guy = NodePath("../../Player")
 
 [node name="DayClock" type="Control" parent="UI" node_paths=PackedStringArray("daylight")]
@@ -146,6 +148,17 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("SettingsMenu")
 clock = NodePath("../DayClock")
+
+[node name="BoxMenu" type="Control" parent="UI"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("BoxMenu")
 
 [node name="Fade" type="ColorRect" parent="UI"]
 visible = false

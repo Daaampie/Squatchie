@@ -16,12 +16,19 @@ var _stump: Node3D
 @onready var _tree: Node3D = $"../Model"
 
 
-func label(_guy: Player) -> String:
-	return "" if _down else "Chop"
+func label(guy: Player) -> String:
+	if _down:
+		return ""
+	return "Chop" if can_use(guy) else "Backpack full"
 
 
-func icon() -> Icon:
-	return Icon.AXE
+func icon() -> Icons.Kind:
+	return Icons.Kind.AXE
+
+
+## All the logs of a tree have to fit.
+func can_use(guy: Player) -> bool:
+	return guy.bag.room(Items.WOOD) >= LOGS
 
 
 func use(guy: Player) -> void:
@@ -78,22 +85,8 @@ func _fall(guy: Player, away: Vector3) -> void:
 		logs.append(piece)
 	await get_tree().create_timer(0.35, false).timeout
 	for piece in logs:
-		_hop(piece, guy)
+		hop(piece, guy, Items.WOOD)
 		await get_tree().create_timer(0.16, false).timeout
-
-
-# The log jumps in a bow onto his backpack, also when he walks away.
-func _hop(piece: Node3D, guy: Player) -> void:
-	var from := piece.global_position
-	var hop := create_tween()
-	hop.tween_method(func(t: float) -> void:
-		var to := guy.global_position + Vector3.UP * 1.4
-		piece.global_position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 0.9
-		piece.rotation.x = t * TAU
-	, 0.0, 1.0, 0.45)
-	await hop.finished
-	piece.queue_free()
-	guy.wood += 1
 
 
 # Tips the tree over around its foot, in degrees.
