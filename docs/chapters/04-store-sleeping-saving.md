@@ -24,7 +24,7 @@ Next parts, each after Daampie's yes:
 - [x] Sell berries and firewood at the counter. Daampie calls the money "cones"
 - [x] Buy a bigger backpack, a bigger box and the wooden deck. Daampie: "I want people to be able to walk to the items in the store", so each one is for sale where it stands
 - [x] Automatic check of selling and buying
-- [ ] Daampie tries selling and buying on the Pixel 10a
+- [x] Daampie tried selling and buying on the Pixel 10a: "Yes feels amazing"
 - [ ] Sleep in the tent, and save the game
 
 ## How it works
