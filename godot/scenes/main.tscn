@@ -36,6 +36,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/store_inside.tscn" id="StoreInside"]
 
+[ext_resource type="Script" path="res://scripts/price_tags.gd" id="PriceTags"]
+
+[ext_resource type="Script" path="res://scripts/sell_menu.gd" id="SellMenu"]
+
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
 background_color = Color(0.56, 0.68, 0.68, 1)
@@ -118,6 +122,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("Joystick")
 
+[node name="PriceTags" type="Control" parent="UI" node_paths=PackedStringArray("guy", "button", "store")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("PriceTags")
+guy = NodePath("../../Player")
+button = NodePath("../ActionButton")
+store = NodePath("../../StoreInside")
+
 [node name="ActionButton" type="Control" parent="UI" node_paths=PackedStringArray("guy")]
 layout_mode = 3
 anchors_preset = 3
@@ -185,6 +202,17 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("BoxMenu")
 
+[node name="SellMenu" type="Control" parent="UI"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("SellMenu")
+
 [node name="Fade" type="ColorRect" parent="UI"]
 visible = false
 modulate = Color(1, 1, 1, 0)
@@ -202,5 +230,5 @@ script = ExtResource("WarmUp")
 guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
 store = NodePath("../StoreInside")
-places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent")]
+places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent"), NodePath("../RiverBend/Camp/BearBox")]
 extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5")])

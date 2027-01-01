@@ -2,11 +2,27 @@ class_name BearBox
 extends Spot
 ## The bear-proof box. He keeps his wood, food and later finds in it.
 
+## The bigger one from the store.
+const BIG := preload("res://data/upgrades/box.tres")
+
 var stash := Stash.new(Stash.Kind.BOX)
 
 
 func _ready() -> void:
 	add_to_group(&"bear_box")
+	$"../BigModel".hide()
+	var guy: Player = get_tree().get_first_node_in_group(&"player")
+	guy.wallet.got.connect(_on_got)
+
+
+func _on_got(upgrade: Upgrade) -> void:
+	if upgrade != BIG:
+		return
+	stash.size = 2
+	$"../Model".hide()
+	$"../BigModel".show()
+	$"../Collision".set_deferred(&"disabled", true)
+	$"../BigCollision".set_deferred(&"disabled", false)
 
 
 func label(_guy: Player) -> String:

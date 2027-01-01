@@ -8,3 +8,6 @@ extends Resource
 ## How many fit in the backpack and in the bear-proof box.
 @export var fits_in_bag := 6
 @export var fits_in_box := 12
+## What the store pays for one, in cones, and what the lady says then.
+@export var worth := 1
+@export var thanks := "Thank you!"

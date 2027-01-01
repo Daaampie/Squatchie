@@ -222,6 +222,22 @@ def backpack(m):
     m.pole((0.26, 0.80, z - 0.01), (0.26, 0.90, z - 0.01), 0.045, 0.05, TIN, n=7)
 
 
+def big_pack(m):
+    """The bigger backpack from the store. It goes around the first one. Godot shows
+    it after he bought it."""
+    m.bones = "Pack"
+    z, cloth, flap, mustard = -0.425, "#b5542f", "#7a4a2c", "#dda32c"
+    m.box((0, 0.97, z), (0.6, 0.6, 0.34), cloth, taper=0.9)
+    m.box((0, 1.2, z - 0.02), (0.58, 0.14, 0.38), flap, taper=0.86)
+    m.box((0, 0.9, z - 0.2), (0.38, 0.28, 0.12), flap, taper=0.9)
+    for s in (-1, 1):
+        m.box((s * 0.33, 0.9, z), (0.12, 0.32, 0.24), flap, taper=0.9)
+        m.box((s * 0.13, 1.08, z - 0.19), (0.05, 0.3, 0.03), LEATHER)
+        m.box((s * 0.13, 1.05, z - 0.21), (0.07, 0.06, 0.02), "#e0b64a")
+        m.pole((s * 0.2 - 0.02, 0.63, z - 0.02), (s * 0.2 + 0.02, 0.63, z - 0.02), 0.099, 0.099, LEATHER, n=9)
+    m.pole((-0.36, 0.63, z - 0.02), (0.36, 0.63, z - 0.02), 0.092, 0.092, mustard, n=9, end="#b77f1f")
+
+
 GRIP = Vector((-0.50, 0.63, 0.082))  # In the middle of his right fist.
 
 
@@ -541,6 +557,8 @@ def main():
         carried(figures[2 + i], i)
     figures.append(Figure("meal", 26))
     meal(figures[-1])
+    figures.append(Figure("big_pack", 27))
+    big_pack(figures[-1])
     parts = []
     for figure in figures:
         weights = figure.weights

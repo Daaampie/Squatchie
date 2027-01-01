@@ -21,7 +21,10 @@ First part, the store itself:
 
 Next parts, each after Daampie's yes:
 
-- [ ] Sell berries and firewood, and buy a bigger backpack, a bigger box and the wooden deck
+- [x] Sell berries and firewood at the counter. Daampie calls the money "cones"
+- [x] Buy a bigger backpack, a bigger box and the wooden deck. Daampie: "I want people to be able to walk to the items in the store", so each one is for sale where it stands
+- [x] Automatic check of selling and buying
+- [ ] Daampie tries selling and buying on the Pixel 10a
 - [ ] Sleep in the tent, and save the game
 
 ## How it works
@@ -30,6 +33,11 @@ Next parts, each after Daampie's yes:
 - **The door** needs no button. Walk into it and the screen goes dark for a moment. Inside, walk over the door mat to go out.
 - **The room** lies far away from the map (`scenes/store_inside.tscn`). Only the map or the room is there at a time, so the phone never draws both.
 - **The camera** follows him inside, closer and lower than outside, so signs are easy to read. It stops before it would look past the walls too far.
+- **Cones** are the money. One log is worth 2 cones and one berry 1, so a full backpack brings 21.
+- **Selling** is at the counter: one at a time, or everything of one kind.
+- **Buying** is at the thing itself. A small price hangs at each one, and becomes a card when he comes close. Then the button says "Buy", or how many cones he still needs.
+- **The upgrades:** the big backpack (30 cones) and the big box (40) hold twice as much. The tent deck (50) is a wooden floor with little lamps. The backpack is on his back at once, and the other two wait at the camp.
+- **Nothing is kept yet** when the game closes, until the last part of this chapter.
 - **Time goes on** while he is inside.
 - **The paint** is one big picture, `assets/textures/store_paint.png`. The left half has surfaces that get their color from the model, and the right half has signs and pictures.
 - **The light inside** is calculated in Blender and saved as a picture, so the phone only has to show it. The fire flickers and the water moves a little.
@@ -38,6 +46,10 @@ Next parts, each after Daampie's yes:
 
 | What | Where |
 | --- | --- |
+| A price, or the words about an upgrade | The files in `godot/data/upgrades` |
+| What the store pays, and what the lady says | `worth` and `thanks` in `godot/data/wood.tres` and `berries.tres` |
+| The name of the money | `MONEY` in `scripts/wallet.gd`. Its picture is `CONE` in `scripts/icons.gd` |
+| A new thing for sale | A new file in `data/upgrades`, and a ForSale spot under Shop in `scenes/store_inside.tscn`. Whatever changes, listens to `got` of his wallet, like `bear_box.gd` |
 | The name on the sign | `STORE_NAME` in `blender/paint_store.py`, then run that file |
 | Other signs and pictures | `blender/paint_store.py` |
 | Where things stand in the shop | `blender/make_store.py`, and the shapes under Body in `scenes/store_inside.tscn` |
@@ -52,6 +64,7 @@ The letters on the signs are the font Rye (`blender/fonts`), which is free to us
 
 ```sh
 godot --headless --path godot --fixed-fps 60 --script res://tests/test_store.gd
+godot --headless --path godot --fixed-fps 60 --script res://tests/test_shopping.gd
 ```
 
 Pictures of the room are very slow to make in the cloud, because there the compressed textures are unpacked by the processor. Load the `.png` files directly for a picture. A phone does this in its graphics chip.

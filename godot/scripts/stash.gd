@@ -8,6 +8,12 @@ enum Kind { BAG, BOX }
 
 var kind: Kind
 
+## The bigger backpack and the bigger box hold twice as much.
+var size := 1:
+	set(value):
+		size = value
+		changed.emit()
+
 var _counts: Dictionary[Item, int] = {}
 
 
@@ -20,7 +26,7 @@ func count(item: Item) -> int:
 
 
 func limit(item: Item) -> int:
-	return item.fits_in_bag if kind == Kind.BAG else item.fits_in_box
+	return (item.fits_in_bag if kind == Kind.BAG else item.fits_in_box) * size
 
 
 func room(item: Item) -> int:

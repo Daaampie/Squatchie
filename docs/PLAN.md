@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** sell berries and firewood in Bass Squatch, and buy the first upgrades (chapter 4, second part). Starts after Daampie's yes.
+**Next task:** Daampie sells and buys in Bass Squatch on the Pixel 10a (chapter 4, second part).
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -203,6 +203,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | Everything in the store is really painted, with brush strokes instead of flat colors. Daampie picked this style from pictures |
 | 2027-01-01 | The store buys berries and firewood until there are photos, and the coffee shop stays closed for now |
 | 2027-01-01 | Seasons follow a small in-game calendar, not the real one. Both come later |
+| 2027-01-01 | The money is called cones. You earn it with berries and firewood, and there are no bills or debts. Real money is never involved |
+| 2027-01-01 | Upgrades are for sale where they stand in the shop, not at the counter. The wooden deck under the tent is back, as something you can buy |
 
 ## Later (not in the MVP)
 

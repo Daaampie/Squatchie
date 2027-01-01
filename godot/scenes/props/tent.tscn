@@ -7,8 +7,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/tent_bag.glb" id="Bag"]
 [ext_resource type="PackedScene" path="res://assets/models/tent_things.glb" id="Things"]
 
+[ext_resource type="PackedScene" path="res://assets/models/tent_deck.glb" id="Deck"]
+
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(3, 2.4, 2.9)
+
+[sub_resource type="ConvexPolygonShape3D" id="DeckShape"]
+points = PackedVector3Array(-2.64, 0, -2.07, -2.64, 0, 1.92, 2.64, 0, -2.07, 2.64, 0, 1.92, -3.06, -0.24, -2.49, -3.06, -0.24, 2.34, 3.06, -0.24, -2.49, 3.06, -0.24, 2.34)
+
+[sub_resource type="BoxShape3D" id="PoleShape"]
+size = Vector3(0.14, 2.6, 0.14)
 
 [node name="Tent" type="Node3D"]
 script = ExtResource("Tent")
@@ -38,3 +46,22 @@ speed = 2.0
 [node name="Wall" type="CollisionShape3D" parent="Body"]
 position = Vector3(0, 1.2, 0)
 shape = SubResource("Shape")
+
+[node name="Deck" parent="." instance=ExtResource("Deck")]
+position = Vector3(0, -0.22, 0)
+
+[node name="DeckBody" type="StaticBody3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="DeckBody"]
+shape = SubResource("DeckShape")
+disabled = true
+
+[node name="LeftPole" type="CollisionShape3D" parent="DeckBody"]
+position = Vector3(-2.47, 1.2, -1.91)
+shape = SubResource("PoleShape")
+disabled = true
+
+[node name="RightPole" type="CollisionShape3D" parent="DeckBody"]
+position = Vector3(2.47, 1.2, -1.91)
+shape = SubResource("PoleShape")
+disabled = true

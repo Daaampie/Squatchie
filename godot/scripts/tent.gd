@@ -7,6 +7,9 @@ const CANVAS := preload("res://assets/materials/paint.tres")
 const DARK := preload("res://assets/materials/tent_inside.tres")
 ## He stays this far from the middle, in meters, so that it fits in front of him.
 const AWAY := 2.9
+## The deck from the store, and how high the tent stands on it, in meters.
+const DECK := preload("res://data/upgrades/deck.tres")
+const DECK_HIGH := 0.22
 
 var step := Step.PACKED
 
@@ -25,6 +28,9 @@ func _ready() -> void:
 	_light.hide()
 	_light.strength = 0.0
 	_wall.disabled = true
+	$Deck.hide()
+	var guy: Player = get_tree().get_first_node_in_group(&"player")
+	guy.wallet.got.connect(_on_got)
 	# The canvas glows at night, but only when there is a lamp inside.
 	_paint(CANVAS, DARK)
 
@@ -67,6 +73,15 @@ func use(guy: Player) -> void:
 			create_tween().tween_property(_light, ^"strength", 1.0, 0.8)
 			await _nobody_inside(guy)
 			_wall.disabled = false
+
+
+func _on_got(upgrade: Upgrade) -> void:
+	if upgrade != DECK:
+		return
+	position.y += DECK_HIGH
+	$Deck.show()
+	for shape: CollisionShape3D in $DeckBody.get_children():
+		shape.set_deferred(&"disabled", false)
 
 
 func _grow(what: Node3D, to: Vector3, seconds: float) -> Tween:
