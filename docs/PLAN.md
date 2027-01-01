@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** start chapter 4, the store, sleeping and saving, when Daampie says yes.
+**Next task:** chapter 4, the store, sleeping and saving. First Daampie looks at the pictures of the store.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -99,6 +99,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 
 - [ ] Google Play developer account
 - [ ] Check that the name Squatchie is free to use
+- [ ] Check the name Bass Squatch, the store in the game. It is a wink at a real shop, so its sign, logo, letters and colors stay our own, and the name must be easy to change
 - [ ] App icon, screenshots, store text and privacy policy
 - [ ] Signed release build (`.aab`) that meets Google's current target Android version
 - [ ] Closed test. New personal accounts need [at least 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), so find testers early.
@@ -197,6 +198,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | The store sells a bigger backpack and a bigger box as upgrades |
 | 2027-01-01 | The tent starts in its bag and goes up in three steps. Cooking takes three berries |
 | 2027-01-01 | There are four clocks: a painted tree slice (the first one), a little forest window, a slim sky path, and just the time. The player picks one in a small settings menu |
+| 2027-01-01 | The store is called Bass Squatch: a big outdoor-store lodge shrunk to a cozy little shop, in our own design. You can walk inside |
+| 2027-01-01 | The store buys berries and firewood until there are photos, and the coffee shop stays closed for now |
 | 2027-01-01 | Seasons follow a small in-game calendar, not the real one. Both come later |
 
 ## Later (not in the MVP)
