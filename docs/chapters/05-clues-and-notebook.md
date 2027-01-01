@@ -1,6 +1,6 @@
 # Chapter 5: Clues and notebook
 
-**Status:** built, waits for Daampie's try on the Pixel 10a.
+**Status:** done. Daampie tried it on the Pixel 10a ("Alright it works!").
 
 **Goal:** find three clues in the forest that together tell you where and when to wait for Squatchie, and what to bring.
 
@@ -14,7 +14,8 @@
 - [x] The notebook, with its own button under the gear
 - [x] Found clues are saved
 - [x] Automatic check of all of this
-- [ ] Daampie tries it on the Pixel 10a
+- [x] Daampie tried it on the Pixel 10a: "Alright it works!"
+- [x] Fix from that: the pot was hard to find, so its hint now names the picnic shelter
 
 ## The clues
 
