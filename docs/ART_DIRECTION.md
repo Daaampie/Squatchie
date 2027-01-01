@@ -90,7 +90,8 @@ Daampie approved these. Make them prettier, but keep their shape, proportions, p
 
 - Gentle, shy and mysterious. Never scary or aggressive, and never your buddy: he always hides.
 - Big, with a shape you recognize at once, and painted fur.
-- Small dark eyes. The rest of his look follows Daampie's reference, and the version that Daampie approves in chapter 6.
+- Approved by Daampie in chapter 6: red-brown fur in big jagged layers of flat, painted planes, a pointed crown, a dark brow, a broad dark nose, big bare hands and feet, and small dark eyes. `blender/make_squatchie.py` makes him.
+- He looks curious, not angry. In the game he lifts his head when he looks at you, so the camera above sees his face.
 
 ### Light and air
 

@@ -133,6 +133,21 @@ func skip_to_morning(guy: Player) -> void:
 	open.tween_callback(fade.hide)
 
 
+## The screen goes dark for a moment, and then it is night.
+func skip_to_night(guy: Player) -> void:
+	guy.resting = true
+	fade.show()
+	var close := create_tween()
+	close.tween_property(fade, ^"modulate:a", 1.0, 0.9)
+	await close.finished
+	time = maxf(time, NIGHT + 20.0)
+	await get_tree().create_timer(1.0).timeout
+	guy.resting = false
+	var open := create_tween()
+	open.tween_property(fade, ^"modulate:a", 0.0, 1.4)
+	open.tween_callback(fade.hide)
+
+
 func look_at_time(at: float) -> Dictionary:
 	var next := 1
 	while next < _looks.size() - 1 and at >= _looks[next][0]:

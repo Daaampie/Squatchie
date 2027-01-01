@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/glimpse.gd" id="Glimpse"]
+
+[ext_resource type="Script" path="res://scripts/album.gd" id="Album"]
+
+[ext_resource type="Script" path="res://scripts/squatchie.gd" id="Squatchie"]
+
+[ext_resource type="Script" path="res://scripts/ring_spot.gd" id="RingSpot"]
+
+[ext_resource type="Script" path="res://scripts/hide_spot.gd" id="HideSpot"]
+
+[ext_resource type="PackedScene" path="res://assets/models/squatchie.glb" id="Model"]
+
+[ext_resource type="PackedScene" path="res://assets/models/stew_bowl.glb" id="BowlModel"]
+
+[sub_resource type="StandardMaterial3D" id="EyeShine"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.85, 0.6, 1)
+disable_fog = true
+
+[sub_resource type="SphereMesh" id="Eye"]
+material = SubResource("EyeShine")
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[node name="Glimpse" type="Node3D"]
+script = ExtResource("Glimpse")
+
+[node name="Album" type="Node" parent="."]
+script = ExtResource("Album")
+
+[node name="Bowl" parent="." instance=ExtResource("BowlModel")]
+position = Vector3(108, 0.02, -12.5)
+
+[node name="RingSpot" type="Node3D" parent="."]
+position = Vector3(108, 0, -12.5)
+script = ExtResource("RingSpot")
+reach = 2.4
+
+[node name="HideSpot" type="Node3D" parent="."]
+position = Vector3(106.1, 0, -6.55)
+script = ExtResource("HideSpot")
+reach = 2.2
+
+[node name="Look" type="Node3D" parent="."]
+position = Vector3(107.6, 0, -11.5)
+
+[node name="Squatchie" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("Squatchie")
+
+[node name="Model" parent="Squatchie" instance=ExtResource("Model")]
+
+[node name="Eyes" type="Node3D" parent="."]
+position = Vector3(107.3, 1.45, -17.6)
+
+[node name="Left" type="MeshInstance3D" parent="Eyes"]
+position = Vector3(-0.13, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Eye")
+
+[node name="Right" type="MeshInstance3D" parent="Eyes"]
+position = Vector3(0.13, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Eye")

@@ -81,6 +81,7 @@ func use(guy: Player) -> void:
 	if pot == Pot.READY and _for_him(guy):
 		await guy.work(&"Tend", global_position)
 		guy.has_stew = true
+		_empty_pot()
 	elif pot == Pot.READY:
 		await _eat(guy)
 	elif not lit:
@@ -148,6 +149,10 @@ func _drop_in(from: Vector3) -> void:
 func _eat(guy: Player) -> void:
 	await guy.work(&"Eat", global_position)
 	guy.feed(recipe.fed_for)
+	_empty_pot()
+
+
+func _empty_pot() -> void:
 	pot = Pot.NONE
 	$Steam.hide()
 	var away := create_tween()

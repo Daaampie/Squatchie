@@ -44,9 +44,12 @@ var _new: Clue
 var _time := 0.0
 
 
-func _ready() -> void:
+func _enter_tree() -> void:
 	add_to_group(&"notebook")
 	add_to_group(&"saved")
+
+
+func _ready() -> void:
 	set_process(false)
 
 
