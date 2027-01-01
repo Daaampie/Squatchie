@@ -1,6 +1,6 @@
 # Chapter 3: Camp life
 
-**Status:** the first part is done. The time of day is done too. The last part, with the tent, berries, cooking and storage, is ready to try.
+**Status:** done. Daampie tried every part on the Pixel 10a.
 
 **Goal:** a cozy day at the camp: put up the tent, chop a tree, find food, cook a meal and light the campfire.
 
@@ -42,7 +42,7 @@ Last part, tent, food and storage:
 - [x] Automatic check of all of this
 - [x] Daampie tries it on the Pixel 10a: "Runs perfectly fine!", but the first axe swing stuttered
 - [x] The phone now prepares the wood chips, fire, pot and tent while the screen is still dark at the start
-- [ ] Daampie checks the first axe swing on the Pixel 10a
+- [x] Daampie checks the first axe swing on the Pixel 10a: "Very smooth!"
 
 ## How it works
 
