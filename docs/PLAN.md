@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the time of day in chapter 3: a sun and moon wheel, and morning fog and dew that clear.
+**Next task:** the tent, berries, cooking, the backpack limit and the bear-proof box in chapter 3.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -192,9 +192,11 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2026-12-31 | The main character is "The Cheerful Woodsman", picked from four versions: ginger hair, a big beard, slightly chubby, with a yellow beanie, red flannel shirt, suspenders and a green backpack |
 | 2026-12-31 | He walks and runs upright and relaxed, without rocking from side to side. Daampie: "its great!" |
 | 2027-01-01 | Daampie likes how chopping feels, with one more swing: four for a small tree |
-| 2027-01-01 | Time passes slowly by itself, with relaxed days. A slim sun and moon wheel shows it, and mornings start with fog and dew that slowly clear |
+| 2027-01-01 | Time passes slowly by itself, with relaxed days. A clock shows it, and mornings start with fog and dew that slowly clear |
 | 2027-01-01 | The backpack holds about 6 logs. A bear-proof box at the camp stores wood, food and later finds. Both come with berries and cooking |
 | 2027-01-01 | The store sells a bigger backpack and a bigger box as upgrades |
+| 2027-01-01 | There are four clocks: a painted tree slice (the first one), a little forest window, a slim sky path, and just the time. The player picks one in a small settings menu |
+| 2027-01-01 | Seasons follow a small in-game calendar, not the real one. Both come later |
 
 ## Later (not in the MVP)
 
@@ -205,7 +207,8 @@ The first version has the camp in the bottom left corner, a small forest next to
 3. **Deep forest** with the secret cave
 4. **Photographing other animals**
 5. **Coffee shop** of its own *(suggestion)*
-6. **More of everything:** mysteries, camp items, recipes, weather, seasons and visitors
+6. **Seasons** that follow a small in-game calendar. A paper calendar hangs in the camp, and he crosses off a day every morning. It can also show special days, such as a full moon when Squatchie is more active. *(Suggestions: about 7 game days per season, and autumn first.)*
+7. **More of everything:** mysteries, camp items, recipes, weather and visitors
 
 ## Folder layout
 

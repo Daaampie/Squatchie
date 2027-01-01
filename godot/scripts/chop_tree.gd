@@ -49,7 +49,9 @@ func grow_back() -> void:
 	_down = false
 	_hits = 0
 	_tree.transform = Transform3D.IDENTITY
+	_tree.scale = Vector3.ONE * 0.05
 	_tree.show()
+	create_tween().tween_property(_tree, ^"scale", Vector3.ONE, 2.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_stump.queue_free()
 
 

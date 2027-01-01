@@ -88,7 +88,7 @@ light_energy = 4.0
 omni_range = 9.0
 omni_attenuation = 0.9
 script = ExtResource("Firelight")
-flicker = 0.16
+flicker = 0.1
 night_reach = 1.7
 night_energy = 1.6
 

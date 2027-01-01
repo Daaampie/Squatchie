@@ -5,6 +5,8 @@ render_mode specular_disabled;
 // The river bed is part of the ground mesh. The water is a separate surface.
 
 uniform sampler2D mask : filter_linear, repeat_disable;
+// Drops on the grass: where they are (r), and when each one twinkles (g).
+uniform sampler2D dew_drops : filter_linear, repeat_enable;
 uniform vec2 mask_from = vec2(0.0);
 uniform vec2 mask_size = vec2(1.0);
 uniform vec3 moss : source_color = vec3(0.2, 0.32, 0.27);
@@ -19,6 +21,9 @@ uniform vec3 bank : source_color = vec3(0.37, 0.31, 0.24);
 uniform vec3 bank_stone : source_color = vec3(0.42, 0.4, 0.35);
 // The height of the water, in meters.
 uniform float water_level = -1.4;
+
+// 1 in the early morning, when the grass is wet.
+global uniform float dew;
 
 varying vec2 ground;
 varying float height;
@@ -86,6 +91,13 @@ void fragment() {
 		}
 		color *= mix(0.6, 1.0, smoothstep(water_level + 0.02, water_level + 0.13, height));
 		shade = light;
+	}
+	if (dew > 0.0 && inside.r < -0.2 && inside.b < -0.35 && height > -1.0) {
+		// Silvery grass, with drops that twinkle one by one.
+		color = mix(color, vec3(0.5, 0.64, 0.6), dew * (0.1 + 0.12 * step(0.5, small)));
+		vec2 drop = texture(dew_drops, ground / 4.8).rg;
+		float twinkle = smoothstep(0.1, 1.0, sin(TIME * (0.8 + drop.g * 1.4) + drop.g * 90.0 + ground.x));
+		EMISSION = vec3(0.8, 0.95, 1.0) * drop.r * (0.2 + 0.8 * twinkle) * dew;
 	}
 	ALBEDO = color * shade;
 	ROUGHNESS = 1.0;

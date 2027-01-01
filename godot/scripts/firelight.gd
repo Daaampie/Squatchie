@@ -5,6 +5,8 @@ extends OmniLight3D
 ## 0 is day, 1 is night. Daylight changes it for all lights together.
 static var night := 0.0
 
+static var _noise := _make_noise()
+
 ## 0 is steady, 0.3 is a lively campfire.
 @export_range(0.0, 1.0) var flicker := 0.25
 @export var speed := 7.0
@@ -24,6 +26,14 @@ var _time := randf() * 100.0
 
 func _process(delta: float) -> void:
 	_time += delta * speed
-	var wave := sin(_time) * 0.5 + sin(_time * 2.3) * 0.3 + sin(_time * 0.37) * 0.2
+	var wave := _noise.get_noise_1d(_time) * 1.6
 	light_energy = _energy * strength * (1.0 + wave * flicker) * lerpf(1.0, night_energy, night)
 	omni_range = _reach * lerpf(1.0, night_reach, night)
+
+
+# Waves that never repeat, so a fire does not beat like a heart.
+static func _make_noise() -> FastNoiseLite:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.22
+	noise.fractal_octaves = 3
+	return noise

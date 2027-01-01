@@ -10,6 +10,7 @@ uniform float sway = 0.012;
 uniform float most_faded : hint_range(0.0, 1.0) = 0.86;
 
 global uniform vec3 player_position;
+global uniform float dew;
 
 varying flat float hidden;
 
@@ -42,6 +43,7 @@ void fragment() {
 	if (!IN_SHADOW_PASS && hidden > 0.01 && dither(FRAGCOORD.xy) < hidden) {
 		discard;
 	}
-	ALBEDO = COLOR.rgb;
+	// A silvery layer of dew in the early morning, most on what is low.
+	ALBEDO = mix(COLOR.rgb, vec3(0.5, 0.64, 0.6), dew * (crown_height > 0.0 ? 0.06 : 0.2));
 	ROUGHNESS = 1.0;
 }
