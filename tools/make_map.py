@@ -57,6 +57,7 @@ RIVER_HALF, WATER, BED = 2.9, -1.4, -2.0
 STONES = [(66 + 0.84 * k + a, 14 + 0.54 * k + b) for k, a, b in ((-2.75, 0, 0), (-1.65, 0.05, 0.12), (-0.55, -0.05, -0.1), (0.55, 0.05, 0.1), (1.65, 0, -0.12), (2.75, 0, 0.05))]
 STONE_TOP = WATER + 0.22
 BRIDGE, BRIDGE_TURN, BRIDGE_LONG = (81.45, 54.6), 3.12, 11.0
+BRIDGE_HALF = 2.65  # From the middle to the outside of its rails.
 CLEARING = (15.0, 54.2, 9.6, 6.6)  # middle x, middle z, half width, half depth
 
 TENT, FIRE, CAR = (9.6, 52.2), (15.2, 54.6), (22.0, 58.6)
@@ -152,7 +153,10 @@ def paint_mask():
     for x, z, r in GLADES:
         glades = np.maximum(glades, r + 2 * wobble - np.hypot(xs - x, (zs - z) * 1.3))
     camp = np.maximum(camp, glades)
-    road = 2.15 + 0.25 * wobble - to_line(xs, zs, ROAD)
+    # Just before the bridge the road gets as wide as its deck.
+    wider = np.clip((BRIDGE_LONG / 2 + 5.5 - np.abs(xs - BRIDGE[0])) / 4.5, 0, 1)
+    wider = wider * wider * (3 - 2 * wider)
+    road = 2.15 + 0.6 * wider + 0.25 * wobble * (1 - 0.7 * wider) - to_line(xs, zs, ROAD)
     # The parking spot in front of the store.
     road = np.maximum(road, np.minimum(5.2 - np.abs(xs - STORE[0]), 1.1 - np.abs(zs - 52.2)) + 0.3 * wobble)
     river = river_at(xs, zs)
@@ -301,7 +305,7 @@ SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1), "bus
 # Models that are apart from the rest, because they can disappear.
 EXTRA = {"bush_berry": "berries"}
 # These have their own scene, made by hand.
-HANDMADE = ["tent", "store"]
+HANDMADE = ["bear_box", "bridge_rail", "tent", "store"]
 
 
 def write_props():
@@ -566,9 +570,43 @@ def river_blocks():
         x, z = (ax + bx) / 2, (az + bz) / 2
         if z < NORTH - 3 or z > SOUTH + 3 or near((x, z), STONES) < 2.15:
             continue
-        # Under the bridge too: the blocks stop below its deck.
-        blocks.append((x, z, look("road", x, z) < 2.3, math.degrees(math.atan2(-(bz - az), bx - ax)), math.dist((ax, az), (bx, bz)) + 0.5))
+        turn, long = math.atan2(-(bz - az), bx - ax), math.dist((ax, az), (bx, bz)) + 0.5
+        corners = []
+        for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            u, v = i * long / 2, j * (RIVER_HALF - 0.05)
+            corners.append((x + u * math.cos(turn) + v * math.sin(turn), z - u * math.sin(turn) + v * math.cos(turn)))
+        beside = [on_bridge(p)[1] for p in corners]
+        if min(beside) > BRIDGE_HALF or max(beside) < -BRIDGE_HALF:
+            blocks.append((corners, False))
+            continue
+        # At the bridge, a block is cut off along the rails, so nothing sticks out over
+        # the deck. Below the deck the whole block stays.
+        blocks.append((corners, True))
+        for side in (-1, 1):
+            part = beyond_rail(corners, side)
+            if part:
+                blocks.append((part, False))
     return blocks
+
+
+def on_bridge(p):
+    """How far along the bridge a point is, and how far beside its middle."""
+    a = math.radians(BRIDGE_TURN)
+    dx, dz = p[0] - BRIDGE[0], p[1] - BRIDGE[1]
+    return dx * math.cos(a) - dz * math.sin(a), dx * math.sin(a) + dz * math.cos(a)
+
+
+def beyond_rail(corners, side):
+    """The part of a shape on the outside of one of the rails."""
+    out = []
+    for a, b in zip(corners, corners[1:] + corners[:1]):
+        fa, fb = (on_bridge(p)[1] * side - BRIDGE_HALF for p in (a, b))
+        if fa >= 0:
+            out.append(a)
+        if fa * fb < 0:
+            t = fa / (fa - fb)
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out if len(out) > 2 and max(on_bridge(p)[1] * side for p in out) > BRIDGE_HALF + 0.05 else None
 
 
 def number(v):
@@ -631,7 +669,7 @@ def write_scene():
     walked, n = 0.0, 0
     for a, b in zip(ROAD, ROAD[1:]):
         walked += math.dist(a, b)
-        if walked > 2.9 and 25 < b[0] < 170 and abs(b[0] - BRIDGE[0]) > BRIDGE_LONG / 2 + 0.8:
+        if walked > 2.9 and 25 < b[0] < 170 and abs(b[0] - BRIDGE[0]) > BRIDGE_LONG / 2 + 2.0:
             walked, n = 0.0, n + 1
             turn = math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))
             m = basis(turn, 1)
@@ -645,9 +683,10 @@ def write_scene():
     out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Rail"]\nsize = Vector3({math.dist(STONES[0], STONES[-1]) + 0.6:.2f}, 4, 0.4)\n')
     out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Beside"]\nsize = Vector3({math.dist(STONES[0], STONES[-1]) - 0.4:.2f}, 4, 2.4)\n')
     out.append('[node name="Water" type="StaticBody3D" parent="."]\n')
-    for i, (x, z, low, turn, long) in enumerate(river_blocks()):
-        out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Water{i}"]\nsize = Vector3({long:.2f}, {3.3 if low else 6}, {2 * RIVER_HALF - 0.1:.1f})\n')
-        out.append(f'[node name="Block{i + 1}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, {-2.4 if low else 1}, {z:.2f})\nrotation_degrees = Vector3(0, {turn:.1f}, 0)\nshape = SubResource("Water{i}")\n')
+    for i, (corners, low) in enumerate(river_blocks()):
+        points = ", ".join(f"{x:.2f}, {y}, {z:.2f}" for y in ((-4, -0.75) if low else (-2, 4)) for x, z in corners)
+        out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="ConvexPolygonShape3D" id="Water{i}"]\npoints = PackedVector3Array({points})\n')
+        out.append(f'[node name="Block{i + 1}" type="CollisionShape3D" parent="Water"]\nshape = SubResource("Water{i}")\n')
     # A flat floor just under the tops of the stones. Its ends disappear into the banks.
     (ax, az), (bx, bz) = STONES[0], STONES[-1]
     turn, long = math.atan2(-(bz - az), bx - ax), math.dist(STONES[0], STONES[-1])
@@ -657,6 +696,9 @@ def write_scene():
         out.append(f'[node name="{name}" type="CollisionShape3D" parent="Water"]\nposition = Vector3({x:.2f}, 1, {z:.2f})\nrotation_degrees = Vector3(0, {math.degrees(turn):.1f}, 0)\nshape = SubResource("{shape}")\n')
     out.insert(out.index('[node name="RiverBend" type="Node3D"]\n'), f'[sub_resource type="BoxShape3D" id="Walk"]\nsize = Vector3({long + 2.2:.2f}, 0.6, 2.4)\n')
     out.append(f'[node name="StonesFloor" type="CollisionShape3D" parent="Water"]\nposition = Vector3({(ax + bx) / 2:.2f}, {STONE_TOP - 0.29:.2f}, {(az + bz) / 2:.2f})\nrotation_degrees = Vector3(0, {math.degrees(turn):.1f}, 0)\nshape = SubResource("Walk")\n')
+    # Nothing grows through the ends of the bridge rails.
+    at_rail = lambda p: 5.2 < abs(on_bridge(p[1:3])[0]) < 7.5 and 2.2 < abs(on_bridge(p[1:3])[1]) < 3.7
+    small[:] = [p for p in small if p[0].startswith("rock") or not at_rail(p)]
     for title, group in (("Camp", camp), ("Places", places), ("Forest", forest), ("Small", small)):
         out.append(f'[node name="{title}" type="Node3D" parent="."]\n')
         count = {}
@@ -666,7 +708,7 @@ def write_scene():
             m = basis(turn, size, lean)
             out.append(f'[node name="{name}" parent="{title}" instance=ExtResource("{prop}")]\ntransform = Transform3D({", ".join(number(v) for v in m.flatten())}, {number(x)}, {number(y)}, {number(z)})\n')
     out.append(f'[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]\nposition = Vector3({FIRE[0]}, 0, {FIRE[1]})\n')
-    out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.4, 1.1, 51.5)\n'
+    out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.75, 1.1, 51.4)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')
     for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):
         out.append(f'[node name="{name}" type="OmniLight3D" parent="Places"]\nposition = Vector3({x}, 1.7, {z + front})\n'

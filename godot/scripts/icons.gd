@@ -1,5 +1,10 @@
 class_name Icons
-## Draws the little pictures on the screen. They fit in about 100 by 100.
+## The little pictures on the screen. They fit in about 100 by 100.
+##
+## They are made of many shapes, which is too much work for a phone to do again and
+## again. So `paint` draws them once, into one picture that comes with the game, and
+## `draw` only shows a piece of it. After a change in `paint`, run:
+## xvfb-run -a godot --path godot --script "$PWD/tools/make_icons.gd"
 
 enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON }
 
@@ -15,7 +20,25 @@ const CONE := Color(0.62, 0.36, 0.17)
 const STEW := Color(0.66, 0.2, 0.28)
 
 
+const SHEET := preload("res://assets/textures/icons.png")
+## Every icon has a square of this size in the picture, four next to each other.
+const ROOM := 128.0
+## The picture is this much sharper than the size that they are drawn in.
+const SHARP := 2.0
+const IN_ROW := 4
+
+
 static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see := 1.0) -> void:
+	var room := Vector2.ONE * ROOM
+	on.draw_texture_rect_region(SHEET, Rect2(at - room * size / 2.0, room * size), Rect2(corner(icon) * SHARP, room * SHARP), Color(1, 1, 1, see))
+
+
+static func corner(icon: Icons.Kind) -> Vector2:
+	return Vector2(icon % IN_ROW, floori(icon / float(IN_ROW))) * ROOM
+
+
+## Only for making the picture.
+static func paint(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see := 1.0) -> void:
 	var shape := func(points: Array, color: Color) -> void:
 		var moved := PackedVector2Array()
 		for p: Vector2 in points:
@@ -23,10 +46,7 @@ static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see
 		on.draw_colored_polygon(moved, Color(color, see))
 	match icon:
 		Icons.Kind.AXE:
-			shape.call([Vector2(-34, 38), Vector2(-26, 46), Vector2(30, -28), Vector2(22, -36)], WOOD)
-			shape.call([Vector2(8, -40), Vector2(20, -50), Vector2(40, -28), Vector2(28, -17)], RED)
-			shape.call([Vector2(8, -40), Vector2(28, -17), Vector2(14, 4), Vector2(-4, -2), Vector2(-16, -14), Vector2(-20, -30)], STEEL)
-			shape.call([Vector2(14, 4), Vector2(-4, -2), Vector2(-16, -14), Vector2(-20, -30), Vector2(-27, -28), Vector2(-22, -8), Vector2(-8, 6), Vector2(12, 11)], STEEL.lightened(0.45))
+			_draw_axe(on, at, size, see)
 		Icons.Kind.WOOD:
 			for p: Vector2 in [Vector2(-22, 20), Vector2(22, 20), Vector2(0, -18)]:
 				on.draw_circle(at + p * size, 22.0 * size, Color(BARK, see))
@@ -106,3 +126,44 @@ static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see
 			shape.call(moon, Color(0.95, 0.72, 0.28))
 			for z: Vector3 in [Vector3(18, 14, 9), Vector3(33, -9, 7), Vector3(45, -28, 5)]:
 				on.draw_polyline(PackedVector2Array([at + Vector2(z.x - z.z, z.y - z.z) * size, at + Vector2(z.x + z.z, z.y - z.z) * size, at + Vector2(z.x - z.z, z.y + z.z) * size, at + Vector2(z.x + z.z, z.y + z.z) * size]), Color(Color("3d5468"), see), 4.5 * size, true)
+
+
+# A felling axe. It is drawn upright, with the blade to the left, and then leans over.
+static func _draw_axe(on: CanvasItem, at: Vector2, size: float, see: float) -> void:
+	var lean := Transform2D(deg_to_rad(38.0), Vector2.ONE * 0.96 * size, 0.0, at + Vector2(6, 5) * size)
+	var fill := func(points: PackedVector2Array, color: Color) -> void:
+		var moved := lean * points
+		on.draw_colored_polygon(moved, Color(color, see))
+		# Smooth edges.
+		moved.append(moved[0])
+		on.draw_polyline(moved, Color(color, see), 1.2 * size, true)
+	# The handle bends a little, and ends in a knob so it doesn't slip out of his hands.
+	var back := _bow([Vector2(5, -51), Vector2(5, -22), Vector2(6, -4), Vector2(8, 14), Vector2(8, 30), Vector2(6, 42), Vector2(8, 50), Vector2(11, 57)])
+	var belly := _bow([Vector2(-1, 61), Vector2(-4, 52), Vector2(-3, 40), Vector2(-1, 28), Vector2(-1, 14), Vector2(-4, -4), Vector2(-5, -22), Vector2(-5, -51)])
+	fill.call(back + belly, WOOD)
+	var shine := _bow([Vector2(-5, -20), Vector2(-4, -4), Vector2(-1, 14), Vector2(-1, 28), Vector2(-3, 40), Vector2(-4, 51)])
+	var shine_back := _bow([Vector2(-1, 51), Vector2(0, 40), Vector2(2, 28), Vector2(2, 14), Vector2(-1, -4), Vector2(-2, -20)])
+	fill.call(shine + shine_back, CUT)
+	# The head: flat at the back, and wider and wider towards the round edge.
+	var top := _bow([Vector2(19, -45), Vector2(4, -46), Vector2(-12, -47), Vector2(-26, -51), Vector2(-37, -58)])
+	var edge := _bow([Vector2(-37, -58), Vector2(-44, -47), Vector2(-47, -33), Vector2(-45, -19), Vector2(-38, -6)])
+	var under := _bow([Vector2(-38, -6), Vector2(-30, -15), Vector2(-19, -21), Vector2(-7, -23), Vector2(19, -24)])
+	fill.call(top + edge.slice(1) + under.slice(1), RED)
+	# Bare steel, and the sharp edge that catches the light.
+	var steel := _bow([Vector2(-28, -16.4), Vector2(-33, -25), Vector2(-34, -33), Vector2(-32, -43), Vector2(-25, -50.6)])
+	var wide := PackedVector2Array([Vector2(-37, -58)]) + edge.slice(1) + steel
+	fill.call(wide, STEEL)
+	var inner := _bow([Vector2(-38, -6), Vector2(-40.5, -20), Vector2(-41.5, -33), Vector2(-40, -46), Vector2(-37, -58)])
+	fill.call(edge + inner.slice(1, -1), STEEL.lightened(0.6))
+	# The shadow under the head, and the light on its back.
+	fill.call(PackedVector2Array([Vector2(19, -29), Vector2(19, -24), Vector2(-7, -23), Vector2(-19, -21), Vector2(-28, -16.4), Vector2(-30.5, -20.5), Vector2(-19, -26), Vector2(-7, -28)]), RED.darkened(0.3))
+
+
+# A smooth line through the points.
+static func _bow(points: Array) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	for i in points.size() - 1:
+		for k in 4:
+			line.append((points[i] as Vector2).cubic_interpolate(points[i + 1], points[maxi(i - 1, 0)], points[mini(i + 2, points.size() - 1)], k / 4.0))
+	line.append(points[-1])
+	return line

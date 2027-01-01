@@ -951,6 +951,10 @@ def bridge(name):
             m.pole((x + 0.95, -0.4, z), (x, -1.3, z * 1.04), 0.07, 0.07, WOOD_DARK, n=5)
     # Stacked stones where it rests on the banks.
     for s in (-1, 1):
+        # A stone sill between the planks and the road, from rail to rail.
+        for i in range(6):
+            m.box((s * 5.66, -0.43, -2.5 + i), (0.62, 0.94, 0.985), ("#6b706c", "#757a74", "#62686a")[i * 2 % 3], vary=0.05)
+        m.box((s * 5.37, -0.1, 0), (0.1, 0.29, 5.5), DARK, vary=0.02)
         m.box((s * 4.95, -0.9, 0), (0.9, 1.3, 5.3), "#5e6b6a")
         for i in range(8):
             z = -2.75 + i * 0.786
@@ -974,6 +978,13 @@ def bridge_rail(name):
     for y, t in ((0.92, 0.3), (0.52, -0.3)):
         m.box((0, y, -0.11), (10.6, 0.16, 0.08), WOOD, turn=(0, 0, t), vary=0.03)
     m.box((0, 0.1, 0), (10.4, 0.14, 0.2), "#6a452e", vary=0.03)
+    # At both ends it opens up towards the road, and goes down to the ground.
+    for s in (-1, 1):
+        for y, low in ((0.92, 0.62), (0.52, 0.3)):
+            m.pole((s * 5.25, y, 0), (s * 6.95, low, 0.62), 0.075, 0.07, WOOD, n=5, end=WOOD_CUT)
+        # Long posts, because one of them stands on the slope to the river.
+        m.box((s * 6.85, -0.2, 0.6), (0.2, 2.1, 0.2), WOOD_DARK, turn=(0, s * -20, 0))
+        m.box((s * 5.25, -0.7, 0), (0.28, 1.2, 0.28), WOOD_DARK)
     return m
 
 

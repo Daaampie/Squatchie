@@ -5,6 +5,9 @@
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(11.4, 2, 0.4)
 
+[sub_resource type="BoxShape3D" id="Wing"]
+size = Vector3(1.9, 2, 0.3)
+
 [node name="BridgeRail" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
@@ -12,3 +15,13 @@ size = Vector3(11.4, 2, 0.4)
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1, 0)
 shape = SubResource("Shape")
+
+[node name="LeftWing" type="CollisionShape3D" parent="."]
+position = Vector3(-6.1, 1, 0.33)
+rotation_degrees = Vector3(0, 20, 0)
+shape = SubResource("Wing")
+
+[node name="RightWing" type="CollisionShape3D" parent="."]
+position = Vector3(6.1, 1, 0.33)
+rotation_degrees = Vector3(0, -20, 0)
+shape = SubResource("Wing")

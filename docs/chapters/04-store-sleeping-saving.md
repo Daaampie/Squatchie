@@ -28,7 +28,8 @@ Next parts, each after Daampie's yes:
 - [x] Sleep in the tent until the next morning
 - [x] The game saves itself, and "Start over" is in the settings
 - [x] Automatic check of sleeping and saving
-- [ ] Daampie tries sleeping and saving on the Pixel 10a
+- [x] Daampie tried sleeping and saving on the Pixel 10a: "the rest works fine!!!"
+- [x] Fixed after trying: the big box and the deck touched other things, something invisible on the bridge, the ends of the bridge, and the axe on the button, which also made the game slow. Daampie: "Its fixed!"
 
 ## How it works
 
@@ -54,7 +55,7 @@ Next parts, each after Daampie's yes:
 | --- | --- |
 | A price, or the words about an upgrade | The files in `godot/data/upgrades` |
 | What the store pays, and what the lady says | `worth` and `thanks` in `godot/data/wood.tres` and `berries.tres` |
-| The name of the money | `MONEY` in `scripts/wallet.gd`. Its picture is `CONE` in `scripts/icons.gd` |
+| The name of the money | `MONEY` in `scripts/wallet.gd`. Its picture is `CONE` in `scripts/icons.gd`. After a change there, run `tools/make_icons.gd`, which puts all icons in one picture (drawing them from shapes in every frame is slow on a phone) |
 | A new thing that has to be saved | Put it in the group "saved" and give it `save_state` and `load_state`, like `bear_box.gd` |
 | A new thing for sale | A new file in `data/upgrades`, and a ForSale spot under Shop in `scenes/store_inside.tscn`. Whatever changes, listens to `got` of his wallet, like `bear_box.gd` |
 | The name on the sign | `STORE_NAME` in `blender/paint_store.py`, then run that file |

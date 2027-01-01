@@ -75,6 +75,8 @@ func _run() -> void:
 	shop.set_inside(false)
 
 	# At the camp.
+	for bought: String in ["BearBox/BigModel", "Tent/Deck"]:
+		_check("nothing sticks into %s" % bought, _sticks_in(camp.get_node(bought), main.get_node("RiverBend")) == [])
 	var box: BearBox = camp.get_node("BearBox/Spot")
 	_check("the big box stands at the camp", camp.get_node("BearBox/BigModel").visible and not camp.get_node("BearBox/Model").visible and box.stash.limit(Items.WOOD) == 24)
 	await _put(Vector3(15.6, 0.05, 51.6))
@@ -104,6 +106,33 @@ func _buy(upgrade: Upgrade) -> void:
 	await _press(5)
 	await _wait(130)
 	_check("    %s: done" % upgrade.title, not _guy.is_busy())
+
+
+# The names of everything on the map with a point inside this model.
+func _sticks_in(model: Node3D, map: Node3D) -> Array[String]:
+	var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+	# The ground doesn't count.
+	var room := mesh.get_aabb()
+	room.size.y = minf(room.size.y, 1.3) - 0.1
+	room.position.y += 0.1
+	var found: Array[String] = []
+	for other: MeshInstance3D in map.find_children("*", "MeshInstance3D", true, false):
+		if model.get_parent().is_ancestor_of(other) or other.name.begins_with("Ground") or not other.mesh or other.global_position.distance_to(model.global_position) > 9.0:
+			continue
+		var into := mesh.global_transform.affine_inverse() * other.global_transform
+		# Also halfway along every edge, because a pole only has points at its ends.
+		var points := other.mesh.get_faces()
+		for i in points.size():
+			var next := points[i + 1 if i % 3 < 2 else i - 2]
+			var inside := false
+			for t: float in [0.0, 0.2, 0.4, 0.6, 0.8]:
+				inside = inside or room.has_point(into * points[i].lerp(next, t))
+			if inside:
+				found.append(str(map.get_path_to(other)))
+				break
+	if found:
+		print("      ", model.name, ": ", found)
+	return found
 
 
 func _tap(at: Vector2) -> void:
