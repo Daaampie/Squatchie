@@ -10,3 +10,8 @@ extends Resource
 @export var price := 30
 ## The news after he bought it.
 @export var arrives := "It's waiting at your camp!"
+
+
+## Its name in the saved game, such as "backpack". It comes from the name of the file.
+func key() -> String:
+	return resource_path.get_file().get_basename()

@@ -48,6 +48,19 @@ func take(item: Item, amount := 1) -> int:
 	return taken
 
 
+func save_state() -> Dictionary:
+	var state := {}
+	for item in Items.ALL:
+		state[item.key()] = count(item)
+	return state
+
+
+func load_state(state: Dictionary) -> void:
+	for item in Items.ALL:
+		_counts[item] = int(state.get(item.key(), 0))
+	changed.emit()
+
+
 ## Moves as many as fit to the other one.
 func move_to(other: Stash, item: Item) -> void:
 	other.add(item, take(item, other.room(item)))

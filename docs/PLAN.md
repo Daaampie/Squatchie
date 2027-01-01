@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** sleep in the tent, and save the game (chapter 4, last part).
+**Next task:** Daampie sleeps in the tent, closes the game and opens it again on the Pixel 10a (chapter 4, last part).
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -210,6 +210,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | The money is called cones. You earn it with berries and firewood, and there are no bills or debts. Real money is never involved |
 | 2027-01-01 | Upgrades are for sale where they stand in the shop, not at the counter. The wooden deck under the tent is back, as something you can buy |
 | 2027-01-01 | The whole game gets the painted look of Bass Squatch, as the first step of Polish, after the glimpse. New things that we make before then are painted right away |
+| 2027-01-01 | The game saves itself, so there is no save button. He can sleep in his tent at any time of the day |
 
 ## Later (not in the MVP)
 

@@ -10,6 +10,7 @@ var stash := Stash.new(Stash.Kind.BOX)
 
 func _ready() -> void:
 	add_to_group(&"bear_box")
+	add_to_group(&"saved")
 	$"../BigModel".hide()
 	var guy: Player = get_tree().get_first_node_in_group(&"player")
 	guy.wallet.got.connect(_on_got)
@@ -23,6 +24,14 @@ func _on_got(upgrade: Upgrade) -> void:
 	$"../BigModel".show()
 	$"../Collision".set_deferred(&"disabled", true)
 	$"../BigCollision".set_deferred(&"disabled", false)
+
+
+func save_state() -> Dictionary:
+	return stash.save_state()
+
+
+func load_state(state: Dictionary) -> void:
+	stash.load_state(state)
 
 
 func label(_guy: Player) -> String:

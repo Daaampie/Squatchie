@@ -25,6 +25,21 @@ func _ready() -> void:
 	$CookPot.hide()
 	$Steam.hide()
 	_daylight.dawn.connect(_put_out)
+	add_to_group(&"saved")
+
+
+func save_state() -> Dictionary:
+	return {"lit": lit, "pot": pot}
+
+
+func load_state(state: Dictionary) -> void:
+	lit = state.lit
+	# What was cooking is ready now.
+	pot = Pot.NONE if int(state.pot) == Pot.NONE else Pot.READY
+	for part in _burning:
+		part.visible = lit
+	$CookPot.visible = pot == Pot.READY
+	$Steam.visible = pot == Pot.READY
 
 
 # Smoke catches little light in the dark.

@@ -15,6 +15,16 @@ var wood: int:
 
 func _ready() -> void:
 	add_to_group(&"wood_rack")
+	add_to_group(&"saved")
+
+
+func save_state() -> int:
+	return wood
+
+
+func load_state(state: float) -> void:
+	while wood < mini(int(state), 12):
+		_put(_place(wood))
 
 
 func label(guy: Player) -> String:
@@ -39,16 +49,22 @@ func _room() -> int:
 
 
 func _add(from: Vector3) -> void:
-	var piece: Node3D = LOG.instantiate()
-	add_child(piece)
-	var place := _place(_logs.size())
-	_logs.append(piece)
+	var place := _place(wood)
+	var piece := _put(place)
 	var start := to_local(from)
 	piece.position = start
 	var hop := piece.create_tween()
 	hop.tween_method(func(t: float) -> void:
 		piece.position = start.lerp(place, t) + Vector3.UP * sin(t * PI) * 0.5
 	, 0.0, 1.0, 0.3)
+
+
+func _put(at: Vector3) -> Node3D:
+	var piece: Node3D = LOG.instantiate()
+	add_child(piece)
+	piece.position = at
+	_logs.append(piece)
+	return piece
 
 
 func _place(index: int) -> Vector3:

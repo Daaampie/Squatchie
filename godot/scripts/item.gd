@@ -11,3 +11,8 @@ extends Resource
 ## What the store pays for one, in cones, and what the lady says then.
 @export var worth := 1
 @export var thanks := "Thank you!"
+
+
+## Its name in the saved game, such as "wood". It comes from the name of the file.
+func key() -> String:
+	return resource_path.get_file().get_basename()

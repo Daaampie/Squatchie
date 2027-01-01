@@ -1,5 +1,6 @@
 extends Spot
-## His tent. It starts in its bag, and he puts it up in three steps.
+## His tent. It starts in its bag, and he puts it up in three steps. Then he can
+## sleep in it until the next morning.
 
 enum Step { PACKED, FLAT, HALF, UP }
 
@@ -22,6 +23,7 @@ var step := Step.PACKED
 
 
 func _ready() -> void:
+	add_to_group(&"saved")
 	_tent.hide()
 	_cloth.hide()
 	_things.hide()
@@ -35,15 +37,40 @@ func _ready() -> void:
 	_paint(CANVAS, DARK)
 
 
-func label(_guy: Player) -> String:
-	return "Put up tent" if step != Step.UP else ""
+func save_state() -> int:
+	return step
+
+
+func load_state(state: float) -> void:
+	step = int(state) as Step
+	_bag.visible = step == Step.PACKED
+	_cloth.visible = step == Step.FLAT
+	_tent.visible = step >= Step.HALF
+	if step == Step.HALF:
+		_tent.scale = Vector3(1.0, 0.5, 1.0)
+	if step == Step.UP:
+		_things.show()
+		_paint(null, null)
+		_light.show()
+		_light.strength = 1.0
+		_wall.disabled = false
+
+
+func label(guy: Player) -> String:
+	if step != Step.UP:
+		return "Put up tent"
+	# The door is at the front.
+	return "Sleep" if to_local(guy.global_position).z > 1.0 else ""
 
 
 func icon() -> Icons.Kind:
-	return Icons.Kind.TENT
+	return Icons.Kind.TENT if step != Step.UP else Icons.Kind.MOON
 
 
 func use(guy: Player) -> void:
+	if step == Step.UP:
+		_sleep(guy)
+		return
 	if step == Step.PACKED:
 		await guy.work(&"Tend", _bag.global_position, 1.0)
 	else:
@@ -73,6 +100,18 @@ func use(guy: Player) -> void:
 			create_tween().tween_property(_light, ^"strength", 1.0, 0.8)
 			await _nobody_inside(guy)
 			_wall.disabled = false
+
+
+# He crawls in while it gets dark, and stands at the door in the morning.
+func _sleep(guy: Player) -> void:
+	guy.work(&"Tend", to_global(Vector3(0, 0, 1.0)))
+	create_tween().tween_property(_light, ^"strength", 0.15, 0.9)
+	var daylight: Daylight = get_tree().get_first_node_in_group(&"daylight")
+	daylight.woke.connect(func() -> void:
+		guy.place_at($Morning)
+		_light.strength = 1.0
+	, CONNECT_ONE_SHOT)
+	await daylight.skip_to_morning(guy)
 
 
 func _on_got(upgrade: Upgrade) -> void:

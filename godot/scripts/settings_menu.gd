@@ -13,6 +13,9 @@ const GEAR_SIZE := 34.0
 ## In the menu, a whole day goes by in this many seconds.
 const DAY_IN_MENU := 16.0
 
+# He taps "Start over" twice, so it never goes by accident.
+var _sure := false
+
 var _clocks: Array[DayClock] = []
 
 
@@ -68,6 +71,7 @@ func _notification(what: int) -> void:
 
 func open() -> void:
 	super()
+	_sure = false
 	for i in _clocks.size():
 		_window(i).show()
 		_clocks[i].part_of_day = clock.part_of_day
@@ -80,6 +84,13 @@ func close() -> void:
 
 
 func _press(at: Vector2) -> void:
+	if _over().has_point(at):
+		if _sure:
+			close()
+			(get_tree().get_first_node_in_group(&"save_game") as SaveGame).start_over.call_deferred()
+		_sure = not _sure
+		return
+	_sure = false
 	for i in _clocks.size():
 		if _card(i).has_point(at):
 			clock.kind = i as ClockFace.Kind
@@ -87,6 +98,10 @@ func _press(at: Vector2) -> void:
 			saved.load(FILE)
 			saved.set_value("screen", "clock", i)
 			saved.save(FILE)
+
+
+func _over() -> Rect2:
+	return Rect2(Vector2(_board().end.x - 424, _board().position.y + 84), Vector2(400, 52))
 
 
 func _window(i: int) -> Control:
@@ -104,6 +119,9 @@ func _draw() -> void:
 		return
 	_draw_menu("Settings")
 	_write("Clock", _board().position + Vector2(36, 122), 32, YELLOW)
+	var over := _over()
+	_draw_box(over, _sure)
+	_write_middle("Really? Tap again to start over" if _sure else "Start over from day 1", over.get_center() + Vector2(0, 9), 26, YELLOW if _sure else ClockFace.CREAM)
 	for i in _clocks.size():
 		var card := _card(i)
 		var picked := clock.kind == i

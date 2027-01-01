@@ -63,6 +63,7 @@ func _run() -> void:
 
 
 func _start() -> void:
+	SaveGame.file = ""
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
 	_menu = _main.get_node("UI/Settings")

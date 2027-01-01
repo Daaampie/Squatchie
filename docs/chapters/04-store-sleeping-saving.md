@@ -25,7 +25,10 @@ Next parts, each after Daampie's yes:
 - [x] Buy a bigger backpack, a bigger box and the wooden deck. Daampie: "I want people to be able to walk to the items in the store", so each one is for sale where it stands
 - [x] Automatic check of selling and buying
 - [x] Daampie tried selling and buying on the Pixel 10a: "Yes feels amazing"
-- [ ] Sleep in the tent, and save the game
+- [x] Sleep in the tent until the next morning
+- [x] The game saves itself, and "Start over" is in the settings
+- [x] Automatic check of sleeping and saving
+- [ ] Daampie tries sleeping and saving on the Pixel 10a
 
 ## How it works
 
@@ -37,7 +40,10 @@ Next parts, each after Daampie's yes:
 - **Selling** is at the counter: one at a time, or everything of one kind.
 - **Buying** is at the thing itself. A small price hangs at each one, and becomes a card when he comes close. Then the button says "Buy", or how many cones he still needs.
 - **The upgrades:** the big backpack (30 cones) and the big box (40) hold twice as much. The tent deck (50) is a wooden floor with little lamps. The backpack is on his back at once, and the other two wait at the camp.
-- **Nothing is kept yet** when the game closes, until the last part of this chapter.
+- **Sleeping:** stand in front of the tent, at any time of the day, and the button says "Sleep". The screen shows which day it is.
+- **Saving** goes by itself: every morning, after selling and buying, every half minute, and when you leave the game. There is one saved game, on the phone itself.
+- **What is kept:** where he is, the day and the time, his cones, upgrades and backpack, the box, the wood rack, the tent, the fire, and the trees and bushes of today. In the store, he comes back at its door.
+- **Starting over** is in the settings. It asks once more before it throws the game away.
 - **Time goes on** while he is inside.
 - **The paint** is one big picture, `assets/textures/store_paint.png`. The left half has surfaces that get their color from the model, and the right half has signs and pictures.
 - **The light inside** is calculated in Blender and saved as a picture, so the phone only has to show it. The fire flickers and the water moves a little.
@@ -49,6 +55,7 @@ Next parts, each after Daampie's yes:
 | A price, or the words about an upgrade | The files in `godot/data/upgrades` |
 | What the store pays, and what the lady says | `worth` and `thanks` in `godot/data/wood.tres` and `berries.tres` |
 | The name of the money | `MONEY` in `scripts/wallet.gd`. Its picture is `CONE` in `scripts/icons.gd` |
+| A new thing that has to be saved | Put it in the group "saved" and give it `save_state` and `load_state`, like `bear_box.gd` |
 | A new thing for sale | A new file in `data/upgrades`, and a ForSale spot under Shop in `scenes/store_inside.tscn`. Whatever changes, listens to `got` of his wallet, like `bear_box.gd` |
 | The name on the sign | `STORE_NAME` in `blender/paint_store.py`, then run that file |
 | Other signs and pictures | `blender/paint_store.py` |
@@ -65,6 +72,7 @@ The letters on the signs are the font Rye (`blender/fonts`), which is free to us
 ```sh
 godot --headless --path godot --fixed-fps 60 --script res://tests/test_store.gd
 godot --headless --path godot --fixed-fps 60 --script res://tests/test_shopping.gd
+godot --headless --path godot --fixed-fps 60 --script res://tests/test_saving.gd
 ```
 
 Pictures of the room are very slow to make in the cloud, because there the compressed textures are unpacked by the processor. Load the `.png` files directly for a picture. A phone does this in its graphics chip.

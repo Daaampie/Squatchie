@@ -6,6 +6,8 @@ extends Node
 
 ## A new day begins.
 signal dawn
+## He slept, or rested at the fire, and the new day is there.
+signal woke
 
 enum Part { MORNING, DAY, EVENING, NIGHT }
 
@@ -55,6 +57,8 @@ var outdoors := true:
 
 ## Seconds since dawn.
 var time := 0.0
+## The first morning is day 1.
+var day := 1
 
 var part: Part:
 	get:
@@ -71,6 +75,17 @@ var _shown := {}
 
 func _enter_tree() -> void:
 	add_to_group(&"daylight")
+	add_to_group(&"saved")
+
+
+func save_state() -> Dictionary:
+	return {"time": time, "day": day}
+
+
+func load_state(state: Dictionary) -> void:
+	time = state.time
+	day = int(state.day)
+	_show(look_at_time(time))
 
 
 func _ready() -> void:
@@ -101,15 +116,17 @@ func is_night() -> bool:
 ## The screen goes dark for a moment and a new day begins.
 func skip_to_morning(guy: Player) -> void:
 	guy.resting = true
+	var today := day
 	fade.show()
 	var close := create_tween()
 	close.tween_property(fade, ^"modulate:a", 1.0, 0.9)
 	await close.finished
 	# It may just have become morning by itself.
-	if is_night():
+	if day == today:
 		time = 0.0
 		_start_day()
-	await get_tree().create_timer(0.6).timeout
+	woke.emit()
+	await get_tree().create_timer(1.9).timeout
 	guy.resting = false
 	var open := create_tween()
 	open.tween_property(fade, ^"modulate:a", 0.0, 1.4)
@@ -136,6 +153,7 @@ func look_at_time(at: float) -> Dictionary:
 
 
 func _start_day() -> void:
+	day += 1
 	get_tree().call_group(&"grows_back", &"grow_back")
 	dawn.emit()
 

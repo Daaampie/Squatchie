@@ -35,3 +35,17 @@ func buy(upgrade: Upgrade) -> bool:
 
 func has(upgrade: Upgrade) -> bool:
 	return upgrade in owned
+
+
+func save_state() -> Dictionary:
+	return {"cones": cones, "owned": owned.map(func(upgrade: Upgrade) -> String: return upgrade.key())}
+
+
+func load_state(state: Dictionary) -> void:
+	cones = int(state.cones)
+	for key: String in state.owned:
+		var path := "res://data/upgrades/%s.tres" % key
+		if ResourceLoader.exists(path):
+			owned.append(load(path))
+			got.emit(owned.back())
+	changed.emit()

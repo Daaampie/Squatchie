@@ -1,7 +1,7 @@
 class_name Icons
 ## Draws the little pictures on the screen. They fit in about 100 by 100.
 
-enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE }
+enum Kind { AXE, WOOD, FIRE, SUN, BERRIES, TENT, POT, BOWL, BOX, CONE, MOON }
 
 const WOOD := Color(0.6, 0.39, 0.24)
 const BARK := Color(0.39, 0.24, 0.17)
@@ -96,3 +96,13 @@ static func draw(on: CanvasItem, icon: Icons.Kind, at: Vector2, size := 1.0, see
 					var x := 0.0 if many == 1 else lerpf(-wide, wide, i / (many - 1.0)) * 0.78
 					shape.call([Vector2(x - 11, y - 8), Vector2(x, y - 13), Vector2(x + 11, y - 8), Vector2(x + 8, y + 3), Vector2(x, y + 9), Vector2(x - 8, y + 3)], CONE)
 					shape.call([Vector2(x - 8, y + 3), Vector2(x - 6, y - 1), Vector2(x + 6, y - 1), Vector2(x + 8, y + 3), Vector2(x, y + 9)], CUT)
+		Icons.Kind.MOON:
+			# Two circles that cross each other.
+			var moon: Array = []
+			for i in 21:
+				moon.append(Vector2.from_angle(deg_to_rad(lerpf(53.1, 306.9, i / 20.0) - 20.0)) * 42.0 + Vector2(-2, 4))
+			for i in range(1, 14):
+				moon.append((Vector2(20, 0) + Vector2.from_angle(deg_to_rad(lerpf(278.8, 81.2, i / 14.0))) * 34.0).rotated(deg_to_rad(-20.0)) + Vector2(-2, 4))
+			shape.call(moon, Color(0.95, 0.72, 0.28))
+			for z: Vector3 in [Vector3(18, 14, 9), Vector3(33, -9, 7), Vector3(45, -28, 5)]:
+				on.draw_polyline(PackedVector2Array([at + Vector2(z.x - z.z, z.y - z.z) * size, at + Vector2(z.x + z.z, z.y - z.z) * size, at + Vector2(z.x - z.z, z.y + z.z) * size, at + Vector2(z.x + z.z, z.y + z.z) * size]), Color(Color("3d5468"), see), 4.5 * size, true)
