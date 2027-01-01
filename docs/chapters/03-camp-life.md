@@ -1,6 +1,6 @@
 # Chapter 3: Camp life
 
-**Status:** the first part is done. The next part is the time of day.
+**Status:** the first part is done. The time of day is ready to try.
 
 **Goal:** a cozy day at the camp: put up the tent, chop a tree, find food, cook a meal and light the campfire.
 
@@ -23,9 +23,12 @@ First part:
 
 Next part, time of day (Daampie's ideas):
 
-- [ ] Time passes slowly by itself, with relaxed days. The evening also comes without a fire
-- [ ] A slim wheel at the edge of the screen that turns from sun to moon
-- [ ] Morning fog and dew that clear during the morning
+- [x] Time passes slowly by itself, with relaxed days. The evening also comes without a fire
+- [x] A clock at the top of the screen. Daampie liked all four designs, so the player picks one
+- [x] A small settings menu (the gear) with "Clock" in it. The phone remembers the choice
+- [x] Morning fog and dew that clear during the morning
+- [x] The fire flickers irregularly, without the "heartbeat"
+- [ ] Daampie tries it on the Pixel 10a
 
 After that:
 
@@ -40,7 +43,9 @@ After that:
 - **The button** only shows when there is something to do. Tap for one swing of the axe, or hold it to keep chopping. It is grey when something is missing, such as wood.
 - **Every small, light green pine** can be chopped, in the whole forest. Four swings. They are back the next morning.
 - **Firewood** sits on his backpack. He can stack up to 12 logs in the rack. The fire uses wood from his backpack first and then from the rack.
-- **There is no clock yet.** The next part changes this. For now it stays day until he lights the fire. The sunset takes about 45 seconds in total, and then it stays night until he chooses "Till morning" at the fire.
+- **A whole day takes 15 minutes:** fog that clears for 2.5 minutes, then the day, 3 minutes of sunset, and about 4 minutes of night. Nothing bad happens when it gets late.
+- **The fire** can be lit at any time and burns until the next dawn. At night, "Till morning" at a burning fire skips the rest of the night.
+- **The game waits** while the settings are open.
 - The phone buzzes softly when the axe hits.
 
 ## Numbers to play with
@@ -50,8 +55,10 @@ After that:
 | Button size | 84 (about 15 mm across on the Pixel 10a) | `scenes/main.tscn`, UI/ActionButton |
 | Swings and logs per tree | 4 and 3 | `scripts/chop_tree.gd` |
 | Wood for a fire | 3 | `scripts/campfire.gd` |
-| Seconds to sunset, sunset stays, to night | 7, 25, 14 | `scenes/main.tscn`, Daylight |
-| Colors of the sunset and night | | `scripts/daylight.gd` |
+| When the fog clears, the sunset comes and so on | See the list at the top | `scripts/daylight.gd` |
+| Shorter days, to try things out | Speed 1 | `scenes/main.tscn`, Daylight |
+| Colors of the morning, sunset and night | | `scripts/daylight.gd` |
+| The clocks | | `scripts/day_clock.gd` |
 | Colors of the day | | `scenes/main.tscn`: Sun and WorldEnvironment |
 
 ## Adding something to do
@@ -69,4 +76,5 @@ Make a script that extends `scripts/spot.gd`, and put it on a node at that place
 
 ```sh
 godot --headless --path godot --fixed-fps 60 --script res://tests/test_camp_life.gd
+godot --headless --path godot --fixed-fps 60 --script res://tests/test_settings.gd
 ```

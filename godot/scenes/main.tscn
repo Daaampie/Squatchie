@@ -14,7 +14,9 @@
 
 [ext_resource type="Script" path="res://scripts/wood_counter.gd" id="WoodCounter"]
 
-[ext_resource type="Script" path="res://scripts/day_wheel.gd" id="DayWheel"]
+[ext_resource type="Script" path="res://scripts/day_clock.gd" id="DayClock"]
+
+[ext_resource type="Script" path="res://scripts/settings_menu.gd" id="SettingsMenu"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -120,18 +122,30 @@ mouse_filter = 2
 script = ExtResource("WoodCounter")
 guy = NodePath("../../Player")
 
-[node name="DayWheel" type="Control" parent="UI" node_paths=PackedStringArray("daylight")]
+[node name="DayClock" type="Control" parent="UI" node_paths=PackedStringArray("daylight")]
 layout_mode = 3
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -100.0
 offset_right = 100.0
-offset_bottom = 104.0
+offset_bottom = 110.0
 grow_horizontal = 2
 mouse_filter = 2
-script = ExtResource("DayWheel")
+script = ExtResource("DayClock")
 daylight = NodePath("../../Daylight")
+
+[node name="Settings" type="Control" parent="UI" node_paths=PackedStringArray("clock")]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("SettingsMenu")
+clock = NodePath("../DayClock")
 
 [node name="Fade" type="ColorRect" parent="UI"]
 visible = false

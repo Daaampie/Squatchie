@@ -31,9 +31,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_move_thumb(event.position)
 
 
-# A phone call or app switch can swallow the moment the thumb lifts.
+# A phone call, app switch or the settings menu can swallow the moment the thumb lifts.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_PAUSED]:
 		_release()
 
 

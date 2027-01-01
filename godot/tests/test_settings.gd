@@ -1,0 +1,100 @@
+extends SceneTree
+## Opens the settings with a pretend thumb and picks every clock.
+## godot --headless --path godot --fixed-fps 60 --script res://tests/test_settings.gd
+
+var _failed := 0
+var _main: Node3D
+var _menu: SettingsMenu
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	# Keep the choice of whoever runs this on their own computer.
+	var before := FileAccess.get_file_as_bytes(SettingsMenu.FILE) if FileAccess.file_exists(SettingsMenu.FILE) else PackedByteArray()
+	DirAccess.remove_absolute(SettingsMenu.FILE)
+	await _start()
+	var clock: DayClock = _main.get_node("UI/DayClock")
+	var joystick: Joystick = _main.get_node("UI/Joystick")
+	_check("the tree slice is the first clock", clock.kind == DayClock.Kind.TREE_SLICE)
+	_touch(0, Vector2(300, 400), true)
+	await _wait(2)
+	_drag(0, Vector2(400, 400))
+	await _wait(5)
+	_check("he walks", joystick.push.x > 0.5)
+	await _tap(SettingsMenu.GEAR_AT)
+	_check("the gear opens the menu, also with a thumb on the joystick", _menu.is_open and paused)
+	_check("and he stops", joystick.push == Vector2.ZERO)
+	var daylight: Daylight = _main.get_node("Daylight")
+	var time := daylight.time
+	for kind in [1, 2, 3, 0, 2]:
+		await _tap(_menu._card(kind).get_center())
+		await _wait(8)
+		_check("%s can be picked" % DayClock.NAMES[kind], clock.kind == kind and _menu.is_open)
+	_check("time waits while the menu is open", daylight.time == time)
+	_touch(0, Vector2(300, 400), false)
+	await _tap(_menu._cross())
+	_check("the cross closes it", not _menu.is_open and not paused)
+	_check("and he stands still", joystick.push == Vector2.ZERO)
+	await _tap(SettingsMenu.GEAR_AT)
+	_menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check("Android's back button closes it too", not _menu.is_open and not paused)
+	await _tap(SettingsMenu.GEAR_AT)
+	await _tap(Vector2(20, 700))
+	_check("a tap next to the board closes it", not _menu.is_open and joystick.push == Vector2.ZERO)
+
+	for at: Array in [[0.0, "06:00"], [0.35, "13:10"], [0.7, "20:50"], [0.99, "05:40"]]:
+		clock.part_of_day = at[0]
+		_check("the time is right at %s" % at[1], clock.time_text() == at[1])
+
+	_main.queue_free()
+	await _wait(3)
+	await _start()
+	_check("the game remembers the clock", (_main.get_node("UI/DayClock") as DayClock).kind == DayClock.Kind.SKY_PATH)
+	DirAccess.remove_absolute(SettingsMenu.FILE)
+	if before:
+		FileAccess.open(SettingsMenu.FILE, FileAccess.WRITE).store_buffer(before)
+	print("Failed checks: %d" % _failed)
+	quit(1 if _failed else 0)
+
+
+func _start() -> void:
+	_main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(_main)
+	_menu = _main.get_node("UI/Settings")
+	await _wait(5)
+
+
+func _tap(at: Vector2) -> void:
+	_touch(1, at, true)
+	await _wait(2)
+	_touch(1, at, false)
+	await _wait(2)
+
+
+func _touch(finger: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = root.get_final_transform() * at
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _drag(finger: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = finger
+	event.position = root.get_final_transform() * at
+	Input.parse_input_event(event)
+
+
+func _wait(frames: int) -> void:
+	for i in frames:
+		await physics_frame
+
+
+func _check(what: String, passed: bool) -> void:
+	print(("ok    " if passed else "FAIL  ") + what)
+	if not passed:
+		_failed += 1
