@@ -301,7 +301,7 @@ SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1), "bus
 # Models that are apart from the rest, because they can disappear.
 EXTRA = {"bush_berry": "berries"}
 # These have their own scene, made by hand.
-HANDMADE = ["tent"]
+HANDMADE = ["tent", "store"]
 
 
 def write_props():

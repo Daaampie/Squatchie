@@ -46,7 +46,7 @@
 - The river bed is part of the ground (`assets/models/ground.obj`, made by `make_map.py`). The water is a flat surface 1.4 meters lower. `scripts/ground.gd` lets you walk on the slopes.
 - Invisible walls run along the edges, and next to the stepping stones.
 - The tent and fire are already set up, to judge the look. Chapter 3 makes them something you do yourself.
-- You can't go inside the store yet (chapter 4). The coffee shop has an "Opening soon" sign until we decide when it opens.
+- The store has its own scripts, `blender/paint_store.py` and `blender/make_store.py`, and you can go inside (chapter 4). The coffee shop has an "Opening soon" sign until we decide when it opens.
 
 ## Colors and light
 
