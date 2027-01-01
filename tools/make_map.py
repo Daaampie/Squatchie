@@ -288,7 +288,7 @@ PROPS = {
     "old_log": ("box", (3.0, 1, 0.6), 0.5), "rock_pile": ("cylinder", (0.8, 1.2), 0.6), "mushrooms_tan": None, "flowers": None, "reeds": None,
     "tent": ("box", (3.0, 2.4, 2.9), 1.2), "car": ("box", (3.7, 1.8, 1.7), 0.9), "log_bench": ("box", (1.9, 0.8, 0.5), 0.4),
     "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "wood_rack": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
-    "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
+    "bear_box": ("box", (1.34, 1.2, 0.76), 0.6), "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
     "sock_line": None, "fire_pit": ("cylinder", (0.9, 1), 0.5),
     "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": ("box", (5.8, 4, 4.0), 2), "soon_sign": ("box", (1.8, 1.6, 0.3), 0.8),
     "forest_sign": ("box", (4.6, 2.6, 0.6), 1.3), "picnic_shelter": None, "picnic_table": ("box", (2.1, 0.9, 1.9), 0.45),
@@ -297,14 +297,22 @@ PROPS = {
 }
 
 # Props where he can do something: the script for it, and how close he has to be.
-SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1)}
+SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1), "bush_berry": ("berry_bush", 1.7), "bear_box": ("bear_box", 2.0)}
+# Models that are apart from the rest, because they can disappear.
+EXTRA = {"bush_berry": "berries"}
+# These have their own scene, made by hand.
+HANDMADE = ["tent"]
 
 
 def write_props():
     for name, shape in PROPS.items():
+        if name in HANDMADE:
+            continue
         lines = ["[gd_scene format=3]\n", f'[ext_resource type="PackedScene" path="res://assets/models/{name}.glb" id="Model"]\n']
         if name in SPOTS:
             lines.append(f'[ext_resource type="Script" path="res://scripts/{SPOTS[name][0]}.gd" id="Spot"]\n')
+        if name in EXTRA:
+            lines.append(f'[ext_resource type="PackedScene" path="res://assets/models/{EXTRA[name]}.glb" id="Extra"]\n')
         root = "Node3D"
         if shape:
             root = "StaticBody3D"
@@ -316,6 +324,8 @@ def write_props():
         title = "".join(p.capitalize() for p in name.split("_"))
         lines.append(f'[node name="{title}" type="{root}"]\n')
         lines.append('[node name="Model" parent="." instance=ExtResource("Model")]\n')
+        if name in EXTRA:
+            lines.append(f'[node name="{EXTRA[name].capitalize()}" parent="." instance=ExtResource("Extra")]\n')
         if shape:
             lines.append(f'[node name="Collision" type="CollisionShape3D" parent="."]\nposition = Vector3(0, {shape[2]}, 0)\nshape = SubResource("Shape")\n')
         if name in SPOTS:
@@ -656,9 +666,6 @@ def write_scene():
             m = basis(turn, size, lean)
             out.append(f'[node name="{name}" parent="{title}" instance=ExtResource("{prop}")]\ntransform = Transform3D({", ".join(number(v) for v in m.flatten())}, {number(x)}, {number(y)}, {number(z)})\n')
     out.append(f'[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]\nposition = Vector3({FIRE[0]}, 0, {FIRE[1]})\n')
-    glow = math.radians(14)
-    out.append(f'[node name="TentLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3({TENT[0] + math.sin(glow) * 2.1:.2f}, 1.0, {TENT[1] + math.cos(glow) * 2.1:.2f})\n'
-               'light_color = Color(1, 0.72, 0.36, 1)\nlight_energy = 1.6\nomni_range = 4.5\nscript = ExtResource("firelight")\nflicker = 0.06\nspeed = 2.0\n')
     out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.4, 1.1, 51.5)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')
     for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):

@@ -2,8 +2,6 @@ class_name Player
 extends CharacterBody3D
 ## The vacation guy. A small push of the joystick walks, a full push runs.
 
-signal wood_changed
-
 @export var joystick: Joystick
 ## Speeds in meters per second.
 @export var walk_speed := 1.8
@@ -26,15 +24,17 @@ const RUN_STRIDES := 2.5
 const WORK := {
 	&"Chop": {"time": 0.85, "moment": 0.48, "from": 1.08},
 	&"Tend": {"time": 1.7, "moment": 1.2, "from": 1.35},
+	&"Eat": {"time": 2.9, "moment": 2.5, "from": 1.5},
 }
 
-## Firewood in his backpack. The first three logs are visible on top of it.
-var wood := 0:
-	set(value):
-		wood = value
-		for i in _logs.size():
-			_logs[i].visible = wood > i
-		wood_changed.emit()
+## How much faster he is when he is well fed.
+const FED_BOOST := 1.15
+
+var bag := Stash.new(Stash.Kind.BAG)
+
+## How long he is still well fed, in seconds, and how long that was at first.
+var fed_left := 0.0
+var fed_for := 1.0
 
 ## True while he sleeps or rests. Then he doesn't react to anything.
 var resting := false
@@ -42,26 +42,33 @@ var resting := false
 var _work: Dictionary = {}
 var _work_at := Vector3.ZERO
 var _work_left := 0.0
+var _work_from := 0.0
 
 @onready var _body: Node3D = $Body
 @onready var _animations: AnimationTree = $AnimationTree
 @onready var _axe: Node3D = _part("axe")
+@onready var _meal: Node3D = _part("meal")
+# The first three logs in his backpack are visible on top of it.
 @onready var _logs: Array[Node3D] = [_part("log_1"), _part("log_2"), _part("log_3")]
 
 
 func _ready() -> void:
 	_axe.hide()
-	for piece in _logs:
-		piece.hide()
+	_meal.hide()
+	bag.changed.connect(_show_logs)
+	_show_logs()
 
 
 ## Turns to a spot and plays a movement there. Returns at the moment it does its
-## work, such as when the axe hits the tree.
-func work(what: StringName, at: Vector3) -> void:
+## work, such as when the axe hits the tree. `from` is how far he stands from the
+## spot, if that is different from the normal distance.
+func work(what: StringName, at: Vector3, from := 0.0) -> void:
 	_work = WORK[what]
 	_work_at = at
 	_work_left = _work.time
+	_work_from = from if from > 0.0 else float(_work.from)
 	_axe.visible = what == &"Chop"
+	_meal.visible = what == &"Eat"
 	_animations.set("parameters/%s/request" % what, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	await get_tree().create_timer(_work.moment, false, true).timeout
 
@@ -70,11 +77,26 @@ func is_busy() -> bool:
 	return _work_left > 0.0 or resting
 
 
+func feed(seconds: float) -> void:
+	fed_for = seconds
+	fed_left = seconds
+
+
+func is_fed() -> bool:
+	return fed_left > 0.0
+
+
+func _show_logs() -> void:
+	for i in _logs.size():
+		_logs[i].visible = bag.count(Items.WOOD) > i
+
+
 func _part(title: String) -> Node3D:
 	return $Body/Guy.find_child(title, true, false)
 
 
 func _physics_process(delta: float) -> void:
+	fed_left = maxf(fed_left - delta, 0.0)
 	# The camera never turns, so up on the joystick is always away from it.
 	var push := joystick.push
 	var direction := Vector3(push.x, 0.0, push.y).normalized()
@@ -86,11 +108,12 @@ func _physics_process(delta: float) -> void:
 		_work_left -= delta
 		if _work_left <= 0.0:
 			_axe.hide()
+			_meal.hide()
 		# He looks at his work, and steps to the right distance from it.
 		direction = global_position.direction_to(_work_at)
 		direction.y = 0.0
 		direction = direction.normalized()
-		var too_far := Vector2(global_position.x - _work_at.x, global_position.z - _work_at.z).length() - float(_work.from)
+		var too_far := Vector2(global_position.x - _work_at.x, global_position.z - _work_at.z).length() - _work_from
 		target = direction * clampf(too_far * 8.0, -walk_speed, walk_speed)
 
 	var ground_velocity := Vector3(velocity.x, 0.0, velocity.z)
@@ -115,7 +138,8 @@ func _process(_delta: float) -> void:
 func _speed_for(strength: float) -> float:
 	if strength == 0.0:
 		return 0.0
-	return lerpf(walk_speed, run_speed, smoothstep(walk_until, run_from, strength))
+	var speed := lerpf(walk_speed, run_speed, smoothstep(walk_until, run_from, strength))
+	return speed * FED_BOOST if is_fed() else speed
 
 
 # Mixes standing, walking and running to match how fast he really goes, so he

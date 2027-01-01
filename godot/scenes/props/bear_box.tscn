@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bear_box.glb" id="Model"]
+
+[ext_resource type="Script" path="res://scripts/bear_box.gd" id="Spot"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.34, 1.2, 0.76)
+
+[node name="BearBox" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape")
+
+[node name="Spot" type="Node3D" parent="."]
+script = ExtResource("Spot")
+reach = 2.0

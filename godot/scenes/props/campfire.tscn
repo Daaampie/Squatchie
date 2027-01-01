@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/firelight.gd" id="Firelight"]
 [ext_resource type="PackedScene" path="res://assets/models/fire_logs.glb" id="FireLogs"]
 [ext_resource type="Script" path="res://scripts/campfire.gd" id="Campfire"]
+[ext_resource type="PackedScene" path="res://assets/models/cook_pot.glb" id="CookPot"]
+[ext_resource type="Resource" path="res://data/berry_stew.tres" id="Stew"]
 
 [sub_resource type="Gradient" id="HaloColors"]
 offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1)
@@ -42,6 +44,10 @@ point_count = 2
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.75, 0.7, 0.66, 0, 0.72, 0.74, 0.74, 0.2, 0.75, 0.82, 0.82, 0)
 
+[sub_resource type="Gradient" id="SteamFade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 0.97, 0.94, 0, 1, 0.97, 0.94, 0.5, 1, 1, 1, 0)
+
 [sub_resource type="StandardMaterial3D" id="EmberMat"]
 shading_mode = 0
 albedo_color = Color(1, 0.62, 0.2, 1)
@@ -74,6 +80,7 @@ size = Vector2(1.5, 1.5)
 
 [node name="Campfire" type="Node3D"]
 script = ExtResource("Campfire")
+recipe = ExtResource("Stew")
 reach = 2.4
 
 [node name="FireLogs" parent="." instance=ExtResource("FireLogs")]
@@ -129,3 +136,24 @@ initial_velocity_min = 0.7
 initial_velocity_max = 1.0
 scale_amount_curve = SubResource("Grow")
 color_ramp = SubResource("SmokeFade")
+
+[node name="CookPot" parent="." instance=ExtResource("CookPot")]
+
+[node name="Steam" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1.1, 0)
+cast_shadow = 0
+amount = 7
+lifetime = 1.6
+mesh = SubResource("SmokeMesh")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0.1, 1, 0)
+spread = 10.0
+gravity = Vector3(0.1, 0.2, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 0.6
+scale_amount_min = 0.35
+scale_amount_max = 0.45
+scale_amount_curve = SubResource("Grow")
+color = Color(1, 1, 1, 1)
+color_ramp = SubResource("SteamFade")

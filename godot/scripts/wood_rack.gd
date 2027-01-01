@@ -18,13 +18,13 @@ func _ready() -> void:
 
 
 func label(guy: Player) -> String:
-	return "Stack wood" if guy.wood > 0 and _room() > 0 else ""
+	return "Stack wood" if guy.bag.count(Items.WOOD) > 0 and _room() > 0 else ""
 
 
 func use(guy: Player) -> void:
 	await guy.work(&"Tend", global_position)
-	for i in mini(guy.wood, _room()):
-		guy.wood -= 1
+	for i in mini(guy.bag.count(Items.WOOD), _room()):
+		guy.bag.take(Items.WOOD)
 		_add(guy.global_position + Vector3.UP * 0.9)
 		await get_tree().create_timer(0.12, false).timeout
 
