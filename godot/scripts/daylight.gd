@@ -60,6 +60,7 @@ var part: Part:
 
 # What it looks like at which time, in order.
 var _looks: Array[Array] = []
+var _shown := {}
 
 
 func _enter_tree() -> void:
@@ -134,6 +135,10 @@ func _start_day() -> void:
 
 
 func _show(look: Dictionary) -> void:
+	# Most of the time nothing changes.
+	if look == _shown:
+		return
+	_shown = look
 	sun.rotation_degrees.x = look.sun_angle
 	sun.light_color = look.sun_color
 	sun.light_energy = look.sun

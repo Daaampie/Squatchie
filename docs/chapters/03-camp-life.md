@@ -28,7 +28,9 @@ Next part, time of day (Daampie's ideas):
 - [x] A small settings menu (the gear) with "Clock" in it. The phone remembers the choice
 - [x] Morning fog and dew that clear during the morning
 - [x] The fire flickers irregularly, without the "heartbeat"
-- [ ] Daampie tries it on the Pixel 10a
+- [x] Daampie tries it on the Pixel 10a: "Fog is cool but it eats up fps!" It dropped to 35 to 40
+- [x] The same look with much less work for the phone: one look at the clouds per layer of mist instead of three, drops of dew from a small picture, and the clock drawn to a picture four times per second
+- [ ] Daampie checks the speed on the Pixel 10a
 
 After that:
 
@@ -58,8 +60,14 @@ After that:
 | When the fog clears, the sunset comes and so on | See the list at the top | `scripts/daylight.gd` |
 | Shorter days, to try things out | Speed 1 | `scenes/main.tscn`, Daylight |
 | Colors of the morning, sunset and night | | `scripts/daylight.gd` |
-| The clocks | | `scripts/day_clock.gd` |
+| The clocks | | `scripts/clock_face.gd` |
 | Colors of the day | | `scenes/main.tscn`: Sun and WorldEnvironment |
+
+## Keeping it fast
+
+- Mist covers the whole screen, twice. Keep the work per pixel in `mist.gdshader` as small as possible, and do slow changes in `vertex()`.
+- Things on the screen made of many shapes, such as the clocks, are drawn to a picture first (`scripts/day_clock.gd`).
+- The cloud can't measure the speed of a phone. Only the Pixel 10a tells.
 
 ## Adding something to do
 

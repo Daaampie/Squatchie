@@ -51,12 +51,14 @@
 [ext_resource type="Shader" path="res://assets/materials/mist.gdshader" id="mist"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_mask.png" id="mask"]
 [ext_resource type="Texture2D" path="res://assets/textures/mist_noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://assets/textures/dew_drops.png" id="dew_drops"]
 [ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="water"]
 [ext_resource type="ArrayMesh" path="res://assets/models/ground.obj" id="ground_mesh"]
 [ext_resource type="ArrayMesh" path="res://assets/models/grass.res" id="grass"]
 
 [sub_resource type="ShaderMaterial" id="GroundMat"]
 shader = ExtResource("ground")
+shader_parameter/dew_drops = ExtResource("dew_drops")
 shader_parameter/mask = ExtResource("mask")
 shader_parameter/mask_from = Vector2(-24, -50)
 shader_parameter/mask_size = Vector2(196, 128)
@@ -79,6 +81,7 @@ shader = ExtResource("mist")
 shader_parameter/noise = ExtResource("noise")
 shader_parameter/strength = 0.4
 shader_parameter/drift = Vector2(0.012, 0.004)
+shader_parameter/cloud_size = Vector2(34, 21)
 shader_parameter/map_edge = Vector4(1.0, -24.0, 146.0, 63.0)
 shader_parameter/mask = ExtResource("mask")
 shader_parameter/mask_from = Vector2(-24, -50)
@@ -87,12 +90,15 @@ shader_parameter/mask_size = Vector2(196, 128)
 [sub_resource type="PlaneMesh" id="MistMesh1"]
 material = SubResource("Mist1")
 size = Vector2(196, 128)
+subdivide_width = 97
+subdivide_depth = 63
 
 [sub_resource type="ShaderMaterial" id="Mist2"]
 shader = ExtResource("mist")
 shader_parameter/noise = ExtResource("noise")
 shader_parameter/strength = 0.16
-shader_parameter/drift = Vector2(0.006, 0.008)
+shader_parameter/drift = Vector2(-0.02, -0.007)
+shader_parameter/cloud_size = Vector2(19, 13)
 shader_parameter/map_edge = Vector4(1.0, -24.0, 146.0, 63.0)
 shader_parameter/mask = ExtResource("mask")
 shader_parameter/mask_from = Vector2(-24, -50)
@@ -101,6 +107,8 @@ shader_parameter/mask_size = Vector2(196, 128)
 [sub_resource type="PlaneMesh" id="MistMesh2"]
 material = SubResource("Mist2")
 size = Vector2(196, 128)
+subdivide_width = 97
+subdivide_depth = 63
 
 [sub_resource type="StandardMaterial3D" id="DashMat"]
 albedo_color = Color(0.72, 0.56, 0.2, 1)

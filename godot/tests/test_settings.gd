@@ -18,7 +18,7 @@ func _run() -> void:
 	await _start()
 	var clock: DayClock = _main.get_node("UI/DayClock")
 	var joystick: Joystick = _main.get_node("UI/Joystick")
-	_check("the tree slice is the first clock", clock.kind == DayClock.Kind.TREE_SLICE)
+	_check("the tree slice is the first clock", clock.kind == ClockFace.Kind.TREE_SLICE)
 	_touch(0, Vector2(300, 400), true)
 	await _wait(2)
 	_drag(0, Vector2(400, 400))
@@ -32,7 +32,7 @@ func _run() -> void:
 	for kind in [1, 2, 3, 0, 2]:
 		await _tap(_menu._card(kind).get_center())
 		await _wait(8)
-		_check("%s can be picked" % DayClock.NAMES[kind], clock.kind == kind and _menu.is_open)
+		_check("%s can be picked" % ClockFace.NAMES[kind], clock.kind == kind and _menu.is_open)
 	_check("time waits while the menu is open", daylight.time == time)
 	_touch(0, Vector2(300, 400), false)
 	await _tap(_menu._cross())
@@ -45,14 +45,16 @@ func _run() -> void:
 	await _tap(Vector2(20, 700))
 	_check("a tap next to the board closes it", not _menu.is_open and joystick.push == Vector2.ZERO)
 
+	var face := ClockFace.new()
 	for at: Array in [[0.0, "06:00"], [0.35, "13:10"], [0.7, "20:50"], [0.99, "05:40"]]:
-		clock.part_of_day = at[0]
-		_check("the time is right at %s" % at[1], clock.time_text() == at[1])
+		face.part_of_day = at[0]
+		_check("the time is right at %s" % at[1], face.time_text() == at[1])
+	face.free()
 
 	_main.queue_free()
 	await _wait(3)
 	await _start()
-	_check("the game remembers the clock", (_main.get_node("UI/DayClock") as DayClock).kind == DayClock.Kind.SKY_PATH)
+	_check("the game remembers the clock", (_main.get_node("UI/DayClock") as DayClock).kind == ClockFace.Kind.SKY_PATH)
 	DirAccess.remove_absolute(SettingsMenu.FILE)
 	if before:
 		FileAccess.open(SettingsMenu.FILE, FileAccess.WRITE).store_buffer(before)

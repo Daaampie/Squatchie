@@ -25,10 +25,11 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	var saved := ConfigFile.new()
 	saved.load(FILE)
-	clock.kind = clampi(saved.get_value("screen", "clock", 0), 0, DayClock.NAMES.size() - 1) as DayClock.Kind
-	for kind: DayClock.Kind in DayClock.Kind.values():
+	clock.kind = clampi(saved.get_value("screen", "clock", 0), 0, ClockFace.NAMES.size() - 1) as ClockFace.Kind
+	for kind: ClockFace.Kind in ClockFace.Kind.values():
 		var example := DayClock.new()
 		example.kind = kind
+		example.pause = 0.04
 		example.mouse_filter = MOUSE_FILTER_IGNORE
 		example.scale = Vector2.ONE * 0.84
 		example.position = Vector2(CARD.x / 2.0 - 6.0, 0)
@@ -92,7 +93,7 @@ func close() -> void:
 func _press(at: Vector2) -> void:
 	for i in _clocks.size():
 		if _card(i).has_point(at):
-			clock.kind = i as DayClock.Kind
+			clock.kind = i as ClockFace.Kind
 			var saved := ConfigFile.new()
 			saved.load(FILE)
 			saved.set_value("screen", "clock", i)
@@ -126,15 +127,15 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.06, 0.07, 0.6))
 	_draw_board()
 	var corner := _board().position
-	_write("Settings", corner + Vector2(36, 62), 46, DayClock.CREAM)
+	_write("Settings", corner + Vector2(36, 62), 46, ClockFace.CREAM)
 	_write("Clock", corner + Vector2(36, 122), 32, YELLOW)
 	for i in _clocks.size():
 		_draw_card(i)
 	var cross := _cross()
-	draw_circle(cross + Vector2(0, 3), 26.0, DayClock.SHADOW, true, -1.0, true)
-	draw_circle(cross, 26.0, DayClock.RED, true, -1.0, true)
+	draw_circle(cross + Vector2(0, 3), 26.0, ClockFace.SHADOW, true, -1.0, true)
+	draw_circle(cross, 26.0, ClockFace.RED, true, -1.0, true)
 	for way: Vector2 in [Vector2(9, 9), Vector2(9, -9)]:
-		draw_line(cross - way, cross + way, DayClock.CREAM, 6.0, true)
+		draw_line(cross - way, cross + way, ClockFace.CREAM, 6.0, true)
 
 
 func _draw_gear() -> void:
@@ -142,7 +143,7 @@ func _draw_gear() -> void:
 	var teeth := PackedVector2Array()
 	for i in 32:
 		teeth.append(GEAR_AT + Vector2.from_angle(TAU * (i + 0.5) / 32.0) * (20.0 if i % 4 < 2 else 14.5))
-	draw_colored_polygon(teeth, Color(DayClock.CREAM, 0.9))
+	draw_colored_polygon(teeth, Color(ClockFace.CREAM, 0.9))
 	draw_circle(GEAR_AT, 6.5, Color("4a3f38"), true, -1.0, true)
 
 
@@ -161,24 +162,24 @@ func _draw_board() -> void:
 		draw_line(Vector2(left + 4, y + high - 1), Vector2(right - 4, y + high - 1), Color("5a3a26"), 2.5, true)
 		draw_line(Vector2(left + 300 + i * 70, y + high * 0.45), Vector2(left + 470 + i * 90, y + high * 0.5), Color(Color("5a3a26"), 0.45), 2.0, true)
 		for x: float in [left + 14.0, right - 14.0]:
-			draw_circle(Vector2(x, y + high / 2.0), 3.5, DayClock.INK, true, -1.0, true)
+			draw_circle(Vector2(x, y + high / 2.0), 3.5, ClockFace.INK, true, -1.0, true)
 
 
 func _draw_card(i: int) -> void:
 	var picked := clock.kind == i
 	var card := _card(i)
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color("2c3f38") if picked else Color(DayClock.INK, 0.55)
+	box.bg_color = Color("2c3f38") if picked else Color(ClockFace.INK, 0.55)
 	box.set_corner_radius_all(18)
 	box.border_color = YELLOW
 	box.set_border_width_all(5 if picked else 0)
 	draw_style_box(box, card)
-	var words := DayClock.NAMES[i]
+	var words := ClockFace.NAMES[i]
 	var wide := get_theme_default_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
-	_write(words, Vector2(card.get_center().x - wide / 2.0, card.end.y - 24), 27, YELLOW if picked else DayClock.CREAM)
+	_write(words, Vector2(card.get_center().x - wide / 2.0, card.end.y - 24), 27, YELLOW if picked else ClockFace.CREAM)
 
 
 func _write(words: String, at: Vector2, high: int, color: Color) -> void:
 	var font := get_theme_default_font()
-	draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, high, 8, Color(DayClock.INK, 0.8))
+	draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, high, 8, Color(ClockFace.INK, 0.8))
 	draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, high, color)

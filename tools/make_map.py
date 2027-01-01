@@ -262,6 +262,22 @@ def paint_noise():
     Image.fromarray((v * 255).astype(np.uint8), "L").save(os.path.join(GODOT, "assets/textures/mist_noise.png"))
 
 
+def paint_dew():
+    """A tile of 4.8 by 4.8 meters with drops of dew. Red is the drop, green is its own number."""
+    n, cells = 512, 16
+    g, px = np.random.default_rng(5), n // cells
+    tile = np.zeros((n, n, 3))
+    ys, xs = np.mgrid[0:px, 0:px] + 0.5
+    for j in range(cells):
+        for i in range(cells):
+            x, y, r = g.uniform(8, px - 8), g.uniform(8, px - 8), g.uniform(2.2, 3.6)
+            part = tile[j * px:(j + 1) * px, i * px:(i + 1) * px]
+            part[..., 1] = g.uniform()
+            if g.uniform() < 0.3:
+                part[..., 0] = np.clip((r - np.hypot(xs - x, ys - y)) / 1.4, 0, 1)
+    Image.fromarray((tile * 255).astype(np.uint8), "RGB").save(os.path.join(GODOT, "assets/textures/dew_drops.png"))
+
+
 # --- Props ----------------------------------------------------------------
 # Name: (shape, size, height of its middle). Models without a shape have no collision.
 PROPS = {
@@ -560,19 +576,20 @@ def write_scene():
             '[ext_resource type="Shader" path="res://assets/materials/mist.gdshader" id="mist"]',
             '[ext_resource type="Texture2D" path="res://assets/textures/ground_mask.png" id="mask"]',
             '[ext_resource type="Texture2D" path="res://assets/textures/mist_noise.png" id="noise"]',
+            '[ext_resource type="Texture2D" path="res://assets/textures/dew_drops.png" id="dew_drops"]',
             '[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="water"]',
             '[ext_resource type="ArrayMesh" path="res://assets/models/ground.obj" id="ground_mesh"]',
             '[ext_resource type="ArrayMesh" path="res://assets/models/grass.res" id="grass"]\n']
     area = f"shader_parameter/mask = ExtResource(\"mask\")\nshader_parameter/mask_from = Vector2{FROM}\nshader_parameter/mask_size = Vector2{SIZE}\n"
     middle = (FROM[0] + SIZE[0] / 2, FROM[1] + SIZE[1] / 2)
-    out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nshader = ExtResource("ground")\n{area}')
+    out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nshader = ExtResource("ground")\nshader_parameter/dew_drops = ExtResource("dew_drops")\n{area}')
     out.append(f'[sub_resource type="ShaderMaterial" id="WaterMat"]\nshader = ExtResource("water")\n{area}')
     out.append(f'[sub_resource type="PlaneMesh" id="WaterMesh"]\nmaterial = SubResource("WaterMat")\nsize = Vector2{SIZE}\n')
     out.append('[sub_resource type="WorldBoundaryShape3D" id="Bottom"]\nplane = Plane(0, 1, 0, -4)\n')
     for i, strength in ((1, 0.4), (2, 0.16)):
         out.append(f'[sub_resource type="ShaderMaterial" id="Mist{i}"]\nshader = ExtResource("mist")\nshader_parameter/noise = ExtResource("noise")\n'
-                   f'shader_parameter/strength = {strength}\nshader_parameter/drift = Vector2({0.012 / i}, {0.004 * i})\nshader_parameter/map_edge = Vector4({WEST}, {NORTH}, {EAST}, {SOUTH})\n{area}')
-        out.append(f'[sub_resource type="PlaneMesh" id="MistMesh{i}"]\nmaterial = SubResource("Mist{i}")\nsize = Vector2{SIZE}\n')
+                   f'shader_parameter/strength = {strength}\nshader_parameter/drift = Vector2({0.012 if i == 1 else -0.02}, {0.004 if i == 1 else -0.007})\nshader_parameter/cloud_size = Vector2{(34, 21) if i == 1 else (19, 13)}\nshader_parameter/map_edge = Vector4({WEST}, {NORTH}, {EAST}, {SOUTH})\n{area}')
+        out.append(f'[sub_resource type="PlaneMesh" id="MistMesh{i}"]\nmaterial = SubResource("Mist{i}")\nsize = Vector2{SIZE}\nsubdivide_width = {SIZE[0] // 2 - 1}\nsubdivide_depth = {SIZE[1] // 2 - 1}\n')
     out.append('[sub_resource type="BoxMesh" id="Dash"]\nmaterial = SubResource("DashMat")\nsize = Vector3(1.3, 0.02, 0.13)\n')
     out.insert(-1, '[sub_resource type="StandardMaterial3D" id="DashMat"]\nalbedo_color = Color(0.72, 0.56, 0.2, 1)\nroughness = 1.0\nspecular_mode = 2\n')
     out.append(f'[sub_resource type="BoxShape3D" id="WallLong"]\nsize = Vector3({EAST - WEST + 2}, 6, 1)\n')
@@ -656,6 +673,7 @@ TABLE = make_heights()
 paint_mask()
 make_ground()
 paint_noise()
+paint_dew()
 write_props()
 lay_out()
 write_scene()
