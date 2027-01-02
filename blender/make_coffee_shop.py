@@ -8,12 +8,36 @@ It is painted with the same picture as Bass Squatch. See make_store.py.
 from make_store import *
 
 HONEY, TEAL, TEAL_DARK, FOAM = "#c79a63", "#35756b", "#24524b", "#f2e6cb"
+BULBS = [-2.9, -2.35, 0.1, 0.72, 1.35, 1.95, 2.55, 3.0]  # Not under the round sign.
 SHINGLES = ["#7d4a38", "#8a5440", "#704032", "#93604a"]
 
 
 def mug(m, x, y, z, color, r=0.075):
     m.pole((x, y, z), (x, y + r * 2.1, z), r * 0.9, r, color, n=10, end="#4a2a1a", kind="skin")
     m.box((x + r * 1.35, y + r * 1.1, z), (r * 0.7, r * 1.1, r * 0.4), color, kind="skin")
+
+
+def striped_mug(m, x, y, z, r=0.09):
+    mug(m, x, y, z, FOAM, r)
+    m.pole((x, y + r * 0.9, z), (x, y + r * 1.45, z), r * 0.975, r * 1.0, "#b5372c", n=10, kind="skin")
+
+
+def big_mug(m, x, y, z, r):
+    """The big red mug. Its footprint faces us."""
+    h, n = r * 1.9, 16; X, Y, W, H = TILES["bigmug"][0]; at = lambda i: math.tau * i / n
+    low, top = [[(x + k * r * math.sin(at(i)), yy, z + k * r * math.cos(at(i))) for i in range(n)] for k, yy in ((0.93, y), (1, y + h))]
+    u = lambda i: X + 3 + (0.5 + 0.5 * math.sin(at(i)) * (1 if math.cos(at(i)) > -0.01 else 0.3)) * (W - 6)
+    m.add(low + top, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], [[(u(i), Y + H - 3), (u(i + 1), Y + H - 3), (u(i + 1), Y + 3), (u(i), Y + 3)] for i in range(n)], "#888888", vary=0, smooth=True, tint=AS_PAINTED)
+    m.pole((x, y + h - 0.02, z), (x, y + h + 0.02, z), r * 1.05, r * 1.05, FOAM, n=n, kind="skin", end=FOAM); m.pole((x, y + h, z), (x, y + h + 0.024, z), r * 0.88, r * 0.88, "#5a2f1a", n=n, kind="skin")
+    for a, b in ((-0.3, 0.2), (0.25, 0.35), (0.1, -0.3)): m.box((x + a * r, y + h + 0.04, z + b * r), (r * 0.36, r * 0.3, r * 0.34), "#fffaf0", turn=(0, a * 90, 0), kind="skin")
+    for p, q in (((0.95, 0.8), (1.42, 0.72)), ((1.42, 0.76), (1.42, 0.3)), ((1.42, 0.34), (0.93, 0.2))): m.pole((x + p[0] * r, y + p[1] * h, z), (x + q[0] * r, y + q[1] * h, z), r * 0.13, r * 0.13, "#b5322a", n=8, kind="skin")
+
+
+def pie(m, x, y, z, r):
+    m.pole((x, y, z), (x, y + r * 0.34, z), r * 0.78, r * 0.98, "#4f7f9a", n=18, kind="skin"); X, Y, W, H = TILES["pie"][0]; k = 24; ring = [math.tau * i / k for i in range(k)]
+    edge = [1.1 if i % 2 else 1.03 for i in range(k)]; out = lambda s, yy: [(x + math.cos(a) * r * e * s, yy, z + math.sin(a) * r * e * s) for a, e in zip(ring, edge)]; uv = lambda a, q: (X + W / 2 + W * q * math.cos(a), Y + H / 2 + H * q * math.sin(a))
+    low, high = out(1, y + r * 0.3), out(0.9, y + r * 0.46); m.add(high, [range(k - 1, -1, -1)], [[uv(a, 0.42) for a in ring[::-1]]], "#888888", vary=0, tint=AS_PAINTED)
+    m.add(low + high, [((i + 1) % k, i, k + i, k + (i + 1) % k) for i in range(k)], [[uv(ring[(i + 1) % k], 0.49), uv(ring[i], 0.49), uv(ring[i], 0.42), uv(ring[(i + 1) % k], 0.42)] for i in range(k)], "#888888", vary=0, tint=AS_PAINTED)
 
 
 def coffee_shop(name):
@@ -48,9 +72,9 @@ def coffee_shop(name):
     wx, wy, ww, wh = -1.15, 1.3, 2.0, 1.16
     m.box((wx, wy, f - 0.02), (ww + 0.22, wh + 0.2, 0.14), TEAL, kind="plank", round=0.03); m.pic((wx, wy, f + 0.056), (ww, wh), "cafe", mat="Glow", bright=0.7)
     for x in (-ww / 6, ww / 6): m.box((wx + x, wy, f + 0.07), (0.055, wh, 0.05), TEAL, kind="plank")
-    m.box((wx, wy - wh / 2 - 0.1, f + 0.17), (ww + 0.36, 0.08, 0.34), HONEY, kind="plank")
+    m.box((wx, wy - wh / 2 - 0.1, f + 0.22), (ww + 0.4, 0.09, 0.46), HONEY, kind="plank")
     for s in (-1, 1): m.box((wx + s * 0.8, wy - wh / 2 - 0.22, f + 0.1), (0.08, 0.2, 0.2), LOG_DARK)
-    for x, c in ((-0.86, BARN_RED), (-0.62, FOAM), (0.9, MUSTARD)): mug(m, wx + x, wy - wh / 2 - 0.06, f + 0.19, c)
+    sill = wy - wh / 2 - 0.055; big_mug(m, wx - 0.68, sill, f + 0.24, 0.19); striped_mug(m, wx - 0.12, sill, f + 0.26); pie(m, wx + 0.58, sill, f + 0.24, 0.22)
     # The awning, with a wavy edge.
     n = 9; ax, aw = wx - 1.3, 2.6 / n; ay, ey, ez = 2.34, 2.06, f + 0.56
     for i in range(n):
@@ -72,20 +96,29 @@ def coffee_shop(name):
         m.box((dx, y - h / 2 - 0.05, z), (sw - 0.1, 0.14, 0.34), "#5e6664", kind="clean")
         for k in (-0.1, 0.1): m.box((dx, y, z + k), (sw, h, 0.19), m.rnd.choice([WOOD, "#a5703f"]), kind="plank", round=0.025)
     # Little lamps along the edge of the roof.
-    for i in range(11): x = -2.9 + i * 0.58; m.lump((x, 2.24 + 0.045 * math.sin(i * 1.9), d / 2 + ov + 0.1), (0.06, 0.08, 0.06), ("#ffcf6e", "#ffe7a6", "#ff9d5c")[i % 3], 0, mat="Glow")
+    z = d / 2 + ov + 0.1; hang = lambda x: 2.36 - 0.1 * abs(math.sin((x + 3.1) / 6.2 * math.pi * 4))
+    for i in range(24): x = -3.1 + i * 6.2 / 24; m.pole((x, hang(x), z), (x + 6.2 / 24, hang(x + 6.2 / 24), z), 0.014, 0.014, DARK, kind="skin")
+    for x in BULBS: m.pole((x, hang(x) + 0.01, z), (x, hang(x) - 0.07, z), 0.035, 0.045, DARK, kind="skin"); m.lump((x, hang(x) - 0.15, z), (0.085, 0.1, 0.085), "#ffdf96", 0.0, mat="Glow")
     # The big round sign. It leans back a little, so you can read it from above.
     c = Vector((-1.15, 3.12, d / 2 + 0.34)); lean = math.radians(20); front = Vector((0, math.sin(lean), math.cos(lean))); up = Vector((0, math.cos(lean), -math.sin(lean))); right = Vector((1, 0, 0)); r, k = 0.86, 28
     for s in (-1, 1): m.pole((c.x + s * 0.5, 2.62, 1.35), c + right * s * 0.5 - front * 0.06 + up * 0.15, 0.05, 0.05, LOG_DARK); m.pole((c.x + s * 0.5, 2.5, 2.0), c + right * s * 0.5 - up * 0.45 - front * 0.06, 0.05, 0.05, LOG_DARK)
     m.pole(c - front * 0.07, c + front * 0.05, r + 0.04, r + 0.04, TEAL_DARK, n=k, kind="skin")
     X, Y, W, H = TILES["cup"][0]; ring = [math.tau * i / k for i in range(k)]
     m.add([c + front * 0.056 + right * math.cos(a) * r + up * math.sin(a) * r for a in ring], [range(k)], [[(X + W / 2 + W * 0.485 * math.cos(a), Y + H / 2 - H * 0.485 * math.sin(a)) for a in ring]], "#888888", vary=0, tint=AS_PAINTED)
+    # Its name, over the door. It leans back in the same way.
+    c = Vector((1.5, 2.86, d / 2 + 0.44)); half = (1.3, 0.3); corner = lambda a, b, z=0.0: c + right * a * half[0] + up * b * half[1] + front * z
+    m.box(c - front * 0.03, (2.72, 0.72, 0.07), HONEY, turn=(-20, 0, 0), kind="plank", round=0.03); X, Y, W, H = TILES["bigsip"][0]
+    m.add([corner(-1, -1, 0.012), corner(1, -1, 0.012), corner(1, 1, 0.012), corner(-1, 1, 0.012)], [range(4)], [[(X + 2, Y + H - 2), (X + W - 2, Y + H - 2), (X + W - 2, Y + 2), (X + 2, Y + 2)]], "#888888", vary=0, tint=AS_PAINTED)
+    for s in (-1, 1): m.pole((c.x + s * 0.95, 2.55, 1.75), corner(s * 0.73, 0.2, -0.06), 0.045, 0.045, LOG_DARK)
     # Waiting for the opening: sacks of beans, a barrel with flowers, and the menu.
-    for x, z, h, t in ((-2.1, f + 0.4, 0.56, 10), (-1.62, f + 0.44, 0.48, -14)):
+    for x, z, h, t in ((-2.06, f + 0.44, 0.6, 10), (-1.5, f + 0.48, 0.5, -14)):
         m.box((x, h / 2, z), (0.46, h, 0.34), "#c9a673", turn=(-4, t, 3), kind="cloth", front="sack", round=0.1, taper=0.86); m.lump((x, h + 0.04, z), (0.13, 0.1, 0.1), "#b8925e", 0.15, kind="cloth")
     bx, bz = -2.72, f + 0.34
     for k in range(2): m.pole((bx, k * 0.26, bz), (bx, 0.26 + k * 0.26, bz), (0.24, 0.29)[k], (0.29, 0.24)[k], "#9a6e44", kind="plank")
     for y in (0.1, 0.36): m.pole((bx, y, bz), (bx, y + 0.05, bz), 0.285, 0.285, "#5d625e", kind="skin")
-    for i in range(9): a = i * 2.4; q = 0.07 * math.sqrt(i) ; x, z = bx + q * math.cos(a), bz + q * math.sin(a); m.lump((x, 0.56, z), (0.12, 0.1, 0.12), "#4f7d45", 0.2, kind="leaves"); m.lump((x * 1.0, 0.68 + U(0, 0.05), z), (0.06, 0.05, 0.06), ["#e6b02f", "#c0482f", FOAM][i % 3], 0.1, kind="leaves")
+    for i in range(11):
+        a = i * 2.4; q = 0.085 * math.sqrt(i); x, z, y = bx + q * math.cos(a), bz + q * math.sin(a), 0.74 + U(0, 0.08) - q * 0.3; m.lump((x, 0.57, z), (0.13, 0.11, 0.13), m.rnd.choice(["#4f7d45", "#5f8f4a"]), 0.2, kind="leaves")
+        c = ["#f0b429", "#e0622c", "#fff6e0"][i % 3]; m.lump((x, y, z), (0.085, 0.035, 0.085), c, 0.25, kind="skin"); m.lump((x, y + 0.03, z), (0.032, 0.022, 0.032), "#5a3214" if i % 3 != 2 else "#f0b429", 0, kind="skin")
     mx, mz = 0.36, f + 0.36
     m.box((mx, 0.52, mz - 0.04), (0.74, 1.02, 0.05), HONEY, turn=(-16, 8, 0), kind="plank"); v = Euler((math.radians(-16), math.radians(8), 0), "YXZ")
     pts = []

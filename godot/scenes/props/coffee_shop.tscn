@@ -2,11 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/coffee_shop.glb" id="Model"]
 
+[ext_resource type="Script" path="res://scripts/halos.gd" id="Halos"]
+
 [sub_resource type="BoxShape3D" id="Building"]
 size = Vector3(5.8, 4, 3.9)
 
 [sub_resource type="BoxShape3D" id="Sacks"]
-size = Vector3(1, 1.5, 0.5)
+size = Vector3(2.4, 1.5, 0.6)
 
 [sub_resource type="BoxShape3D" id="Barrel"]
 size = Vector3(0.6, 1.5, 0.6)
@@ -23,7 +25,7 @@ position = Vector3(0, 2, -0.05)
 shape = SubResource("Building")
 
 [node name="Sacks" type="CollisionShape3D" parent="."]
-position = Vector3(-1.86, 0.75, 2.15)
+position = Vector3(-1.25, 0.75, 2.15)
 shape = SubResource("Sacks")
 
 [node name="Barrel" type="CollisionShape3D" parent="."]
@@ -33,3 +35,9 @@ shape = SubResource("Barrel")
 [node name="Menu" type="CollisionShape3D" parent="."]
 position = Vector3(0.36, 0.75, 2.05)
 shape = SubResource("Menu")
+
+[node name="Bulbs" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("Halos")
+places = PackedVector3Array(-2.9, 2.17, 2.35, -2.35, 2.11, 2.35, 0.1, 2.19, 2.35, 0.72, 2.11, 2.35, 1.35, 2.17, 2.35, 1.95, 2.14, 2.35, 2.55, 2.12, 2.35, 3.0, 2.19, 2.35)
+size = 1.1
+strength = 0.5

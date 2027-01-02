@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** paint the picnic shelter and its table. After that the car. Daampie may send example pictures for the coffee shop: those get their own small round.
+**Next task:** the inside of The Big Sip, with coffee and pie to buy. After that the picnic shelter and the car.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -96,6 +96,8 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [x] 1. Light and colors: golden sun, sunbeams, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Daampie: "Its looking faboulus"
   - [ ] 2. Buildings and vehicles, one at a time, each with its own test app:
     - [x] The coffee shop and its "Opening soon" board. Daampie: "looks good!" The round cup sign hangs lower, so you can see it from the path
+    - [x] The coffee shop gets its name, The Big Sip, and things from Daampie's pack: a name sign, the big red mug, a pie, bigger lamps and flowers. Daampie: "Looks amazing continue!"
+    - [ ] The inside of The Big Sip, which you walk into like Bass Squatch: a counter, a wood stove, a plaid corner bench and a braided rug. The "Opening soon" board goes away then
     - [ ] The picnic shelter and its table
     - [ ] The car
   - [ ] 3. The river and living nature: moving water, bending grass, fireflies, and his footprints
@@ -236,6 +238,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-02 | The player picks 60 fps or no limit in the settings, a wish of Daampie. 60 is the first choice, because it saves battery, and it stays the goal for every step |
 | 2027-01-02 | The second set of example pictures shows how to paint the camp things. Our own shapes, places and the red lamp stay. We don't use its clue pictures, because they don't match our clues |
 | 2027-01-02 | The light comes before the buildings, because it changes the whole screen at once. Daampie let Claude pick the order |
+| 2027-01-02 | The coffee shop is called The Big Sip (Daampie: "yes i lov eit"). The game stays Squatchie, and the camp store stays Bass Squatch |
+| 2027-01-02 | You will be able to walk into the coffee shop. The outside comes first, then the inside, then the picnic shelter and the car |
 
 ## Later (not in the MVP)
 
