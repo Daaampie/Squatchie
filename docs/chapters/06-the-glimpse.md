@@ -1,6 +1,6 @@
 # Chapter 6: The glimpse
 
-**Status:** built, and waiting for Daampie to try it on the Pixel 10a.
+**Status:** done. Daampie tried it on the Pixel 10a ("Works amazingly well").
 
 **Goal:** wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store.
 
@@ -15,7 +15,7 @@
 - [x] The camera and the photos
 - [x] Selling photos at Bass Squatch
 - [x] Everything is saved, with an automatic check
-- [ ] Daampie tries it on the Pixel 10a
+- [x] Daampie tried it on the Pixel 10a: "Works amazingly well"
 
 ## How it goes
 
