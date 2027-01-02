@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the outside of The Big Sip on the phone. After that its inside, and then the picnic shelter and the car.
+**Next task:** the inside of The Big Sip, with coffee and pie to buy. After that the picnic shelter and the car.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -96,7 +96,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [x] 1. Light and colors: golden sun, sunbeams, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Daampie: "Its looking faboulus"
   - [ ] 2. Buildings and vehicles, one at a time, each with its own test app:
     - [x] The coffee shop and its "Opening soon" board. Daampie: "looks good!" The round cup sign hangs lower, so you can see it from the path
-    - [ ] The coffee shop gets its name, The Big Sip, and things from Daampie's pack: a name sign, the big red mug, a pie, bigger lamps and flowers. Made, waiting for Daampie's test
+    - [x] The coffee shop gets its name, The Big Sip, and things from Daampie's pack: a name sign, the big red mug, a pie, bigger lamps and flowers. Daampie: "Looks amazing continue!"
     - [ ] The inside of The Big Sip, which you walk into like Bass Squatch: a counter, a wood stove, a plaid corner bench and a braided rug. The "Opening soon" board goes away then
     - [ ] The picnic shelter and its table
     - [ ] The car
