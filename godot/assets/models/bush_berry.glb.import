@@ -44,8 +44,8 @@ _subresources={
 "materials": {
 "Leaves": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/leaves_low.tres",
-"use_external/path": "res://assets/materials/leaves_low.tres"
+"use_external/fallback_path": "res://assets/materials/leaves_bush.tres",
+"use_external/path": "res://assets/materials/leaves_bush.tres"
 }
 }
 }

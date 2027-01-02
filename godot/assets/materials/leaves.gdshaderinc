@@ -11,6 +11,9 @@ uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
 uniform float crown_radius = 1.7;
 uniform float crown_height = 0.0;
 uniform float sway = 0.012;
+// How far a low plant leans with the wind and away from his legs: 1 is for grass, and
+// stiff bushes get much less.
+uniform float bends : hint_range(0.0, 1.0) = 1.0;
 uniform float most_faded : hint_range(0.0, 1.0) = 0.86;
 
 global uniform vec3 player_position;
@@ -31,7 +34,7 @@ void vertex() {
 	float size = length(MODEL_MATRIX[1].xyz);
 	float wave = sin(TIME * 1.3 + root.x * 0.7 + root.z * 0.5) + 0.5 * sin(TIME * 2.9 + root.x);
 	float blow = gust(root.xz, TIME);
-	VERTEX.x += wave * sway * VERTEX.y * VERTEX.y * 0.3 * (1.0 + blow);
+	VERTEX.x += wave * sway * VERTEX.y * VERTEX.y * 0.3 * (1.0 + blow * bends);
 
 	// Low plants lean with the wind, and bend away from his legs.
 	if (crown_height == 0.0) {
@@ -41,7 +44,7 @@ void vertex() {
 		float push = smoothstep(0.95, 0.25, length(away)) * step(abs(root.y - player_position.y), 1.2);
 		float left = smoothstep(0.85, 0.2, length(before)) * (1.0 - push) * step(abs(root.y - player_trail.y), 1.2);
 		lean += normalize(away + 0.001) * push * 1.1 + normalize(before + 0.001) * left * (0.75 + 0.25 * sin(TIME * 17.0));
-		float tall = min(VERTEX.y, 0.7);
+		float tall = min(VERTEX.y, 0.7) * bends;
 		// From the directions of the world to those of this plant.
 		VERTEX += transpose(mat3(MODEL_MATRIX)) * vec3(lean.x, -0.45 * (push + 0.6 * left), lean.y) * tall / size;
 	}
