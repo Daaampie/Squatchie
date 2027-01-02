@@ -4,7 +4,8 @@ Run from the repo root (needs opencv-python-headless, numpy and Pillow, takes a 
     python3 blender/paint_store.py
 The left half has surfaces, such as wood and stone, that get their color from the
 model. The right half has signs and pictures. The name of the store is STORE_NAME.
-Afterwards, nothing else has to run again, unless things moved to another place.
+Afterwards, run paint_coffee.py for the pictures of the coffee shop. Nothing else has
+to run again, unless things moved to another place.
 """
 import math, os, random, sys
 import cv2, numpy as np

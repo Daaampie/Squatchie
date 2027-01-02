@@ -88,6 +88,8 @@ func _run() -> void:
 	DirAccess.remove_absolute(SettingsMenu.FILE)
 	if before:
 		FileAccess.open(SettingsMenu.FILE, FileAccess.WRITE).store_buffer(before)
+	# With smoothing on, he rushed for a moment when the fps suddenly went up.
+	_check("the game never runs faster than the clock", not OS.delta_smoothing and Engine.max_physics_steps_per_frame <= 3)
 	print("Failed checks: %d" % _failed)
 	quit(1 if _failed else 0)
 

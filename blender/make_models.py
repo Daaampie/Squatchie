@@ -919,13 +919,6 @@ def barrier(name):
 
 # --- The rest of the map ---------------------------------------------------
 
-def window(m, x, y, z, w, h, frame, turn=0.0):
-    """A lit window on a wall that faces +z."""
-    m.box((x, y, z), (w, h, 0.08), frame, turn=(0, 0, turn))
-    for s in (-1, 1):
-        m.box((x + s * w * 0.225, y, z + 0.03), (w * 0.36, h * 0.74, 0.06), "#ffd987", turn=(0, 0, turn), glow=True, vary=0.03)
-
-
 def gable(m, w, d, y0, y1, over, color, edge, x=0.0, rows=5):
     """A roof with its ridge from left to right, in uneven strips."""
     for s in (-1, 1):
@@ -940,59 +933,6 @@ def gable(m, w, d, y0, y1, over, color, edge, x=0.0, rows=5):
             m.part(pts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
                    color if i % 2 else edge, vary=0.06)
     m.box((x, y1 + 0.09, 0), (w + 2 * over + 0.1, 0.12, 0.2), edge)
-
-
-def coffee_shop(name):
-    """A small log cabin with a cup on the roof. It is not open yet."""
-    m = Model(name, 32, "House")
-    w, d = 5.4, 3.4
-    m.box((0, 0.1, 0), (w + 0.3, 0.22, d + 0.3), ROCK, vary=0.05)
-    m.box((0, 1.25, 0), (w - 0.25, 2.2, d - 0.25), "#b98d5b", vary=0.02)
-    for i in range(7):
-        y = 0.36 + i * 0.31
-        for z in (-d / 2 + 0.1, d / 2 - 0.1):
-            m.pole((-w / 2 - 0.2, y, z), (w / 2 + 0.2, y + m.rnd.uniform(-0.02, 0.02), z), 0.165, 0.16, "#c99f6b", n=7, end="#e6c793", vary=0.07)
-        for x in (-w / 2 + 0.1, w / 2 - 0.1):
-            m.pole((x, y + 0.12, -d / 2 - 0.2), (x, y + 0.12, d / 2 + 0.2), 0.15, 0.15, "#bb905e", n=7, end="#e6c793", vary=0.07)
-    for s in (-1, 1):
-        m.part([(s * (w / 2 - 0.1), 2.45, -d / 2), (s * (w / 2 - 0.1), 2.45, d / 2), (s * (w / 2 - 0.1), 3.6, 0)], [(0, 1, 2)], "#a87d4e", fix=False)
-    gable(m, w, d, 2.4, 3.7, 0.5, "#6b4433", "#59382b")
-    m.pole((1.7, 2.9, -0.5), (1.7, 4.3, -0.5), 0.16, 0.16, METAL, n=8)
-    m.pole((1.7, 4.3, -0.5), (1.7, 4.45, -0.5), 0.26, 0.05, DARK, n=8)
-    f = d / 2 + 0.08
-    window(m, -1.15, 1.45, f, 1.9, 1.05, "#2f6a62")
-    m.box((1.55, 1.17, f), (1.1, 1.95, 0.1), "#234f49")
-    m.box((1.55, 1.15, f + 0.03), (0.92, 1.8, 0.1), "#2f7a6f")
-    m.pole((1.55, 1.62, f + 0.06), (1.55, 1.62, f + 0.1), 0.24, 0.24, "#ffd987", n=10, glow=True)
-    m.box((1.55, 0.14, f + 0.45), (1.3, 0.2, 0.7), WOOD, turn=(2, 0, 0))
-    # Striped awning.
-    for i in range(8):
-        x = -2.25 + i * 0.275
-        m.part([(x, 2.28, f), (x + 0.275, 2.28, f), (x + 0.275, 1.98, f + 0.75), (x, 1.98, f + 0.75), (x + 0.275, 1.84, f + 0.75), (x, 1.84, f + 0.75)],
-               [(0, 1, 2, 3), (3, 2, 4, 5)], "#2f7a6f" if i % 2 else "#f2e6cb", fix=False, vary=0.02)
-    # Round sign with a steaming cup.
-    y, z = 3.9, 1.0
-    m.pole((-1.2, 2.9, z - 0.1), (-1.2, 3.6, z - 0.1), 0.06, 0.06, WOOD_DARK, n=5)
-    m.pole((-1.2, y, z - 0.06), (-1.2, y, z + 0.06), 0.82, 0.82, "#2f6a62", n=16, end="#2f6a62", vary=0)
-    front = z + 0.075
-    m.part([(-1.62, y - 0.02, front), (-0.9, y - 0.02, front), (-1.02, y - 0.5, front), (-1.5, y - 0.5, front)], [(0, 3, 2, 1)], "#f2e6cb", fix=False, vary=0)
-    for a, b, c, e in ((-0.9, -0.08, 0.2, 0.08), (-0.76, -0.2, 0.08, 0.22), (-0.92, -0.34, 0.22, 0.08)):
-        m.box((a + 0.03, y + b, front), (c, e, 0.02), "#f2e6cb", vary=0)
-    for x in (-1.45, -1.25, -1.05):
-        m.box((x - 0.03, y + 0.16, front), (0.055, 0.2, 0.02), "#f2e6cb", turn=(0, 0, 18), vary=0)
-        m.box((x - 0.03, y + 0.34, front), (0.055, 0.2, 0.02), "#f2e6cb", turn=(0, 0, -18), vary=0)
-    return m
-
-
-def soon_sign(name):
-    m = Model(name, 33)
-    for x in (-0.75, 0.75):
-        m.pole((x, -0.05, 0), (x * 1.02, 1.5, 0), 0.06, 0.05, WOOD_DARK, n=5)
-    m.box((0, 1.05, 0.07), (2.0, 1.0, 0.07), "#efe0bd", turn=(0, 0, 2.5), vary=0.02)
-    m.box((0, 1.05, 0.04), (2.14, 1.14, 0.07), "#2f6a62", turn=(0, 0, 2.5), vary=0.02)
-    m.text("OPENING", (-0.01, 1.27, 0.12), 0.28, "#3a231a", turn=2.5)
-    m.text("SOON", (0.01, 0.84, 0.12), 0.28, "#b0392c", turn=2.5)
-    return m
 
 
 def forest_sign(name):
@@ -1233,7 +1173,7 @@ if __name__ == "__main__":
     # make_nature.py paints the rest: the forest, and the things at the camp.
     models = [
         berry("berry"), car("car"), flames("flames"), barrier("barrier"),
-        coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
+        forest_sign("forest_sign"),
         picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), canoe("canoe"),
     ]
     wanted = [m.name for m in models if m.name in sys.argv]
