@@ -183,4 +183,26 @@ for _ in range(260): a, b, l = R.uniform(0, 384), R.uniform(0, 256), R.uniform(2
 s[18:98] = over(s[18:98], letters("FRESH", 60, 384, 80, GOLD, "#1c2623", 3)); lay, d = layer(384, 256); cup(d, 96, 140, 92, CREAM, "#b9b49c", RED); steam(d, 96, 130, 56, CREAM, 2)
 d.polygon(P([(206, 196), (326, 176), (342, 190), (342, 216), (222, 232), (206, 220)]), fill=full("#a3243c")); d.polygon(P([(202, 190), (322, 158), (348, 182), (218, 202)]), fill=full("#e2a04e")); d.polygon(P([(214, 226), (346, 208), (346, 220), (216, 238)]), fill=full("#d08a3e"))
 put(3072, 1792, oil(over(s, lay, 0.08), 1))
+
+# ---- The picnic shelter ----
+# The sign, 384 x 256: a sandwich with a bite, and who did it.
+s = board(384, 256, "#f2e3c0", 2); s[10:84] = over(s[10:84], letters("GUARD YOUR", 48, 384, 74, TEAL, "#c9b080", 3)); s[176:250] = over(s[176:250], letters("SANDWICH", 52, 384, 74, RED, "#c9b080", 3)); lay, d = layer(384, 256); d.rounded_rectangle([12, 12, 756, 500], 24, outline=rgb8(TEAL) + (255,), width=9)
+P2 = lambda q: [(2 * a, 2 * b) for a, b in q]; E = lambda x0, y0, x1, y1, c: d.ellipse([2 * x0, 2 * y0, 2 * x1, 2 * y1], fill=rgb8(c) + (255,))
+for y, c, h in ((150, "#b97c3c", 18), (140, "#5f8f42", 9), (130, "#c9402f", 11), (120, "#f0c04a", 9)): d.rounded_rectangle([2 * 92, 2 * y, 2 * 226, 2 * (y + h)], 10, fill=rgb8(c) + (255,))
+d.pieslice([2 * 92, 2 * 88, 2 * 226, 2 * 152], 180, 360, fill=rgb8("#d9a05c") + (255,))
+bite = Image.new("RGBA", lay.size, (0, 0, 0, 0)); hole = Image.new("L", lay.size, 255); h2 = ImageDraw.Draw(hole)
+for a, b in ((226, 100), (212, 122), (222, 146), (230, 166)): h2.ellipse([2 * (a - 17), 2 * (b - 15), 2 * (a + 17), 2 * (b + 15)], fill=0)
+bite.paste(lay, (0, 0), Image.fromarray(np.minimum(np.asarray(hole), np.asarray(lay.getchannel("A"))))); lay = bite; d = ImageDraw.Draw(lay); d.rounded_rectangle([12, 12, 756, 500], 24, outline=rgb8(TEAL) + (255,), width=9)
+foot(d, 2 * 142, 2 * 64, 84, rgb8("#5a3524") + (255,))
+put(3456, 1792, oil(over(s, lay, 0.06), 1))
+
+# A map of the forest on paper, 256 x 256.
+im, _ = canvas(256, 256); d = ImageDraw.Draw(im); fade(im, (0, 0, 256, 256), "#f2e6c4", "#e2cf9f"); L = lambda pts, c, w: d.line([(2 * a, 2 * b) for a, b in pts], fill=rgb8(c), width=w, joint="curve")
+L([(150, 0), (128, 50), (150, 100), (118, 150), (140, 205), (120, 256)], "#6fa5ad", 30)
+L([(28, 222), (70, 190), (84, 130), (130, 112), (190, 92), (222, 50)], "#b0523a", 7)
+for a, b in ((40, 60), (62, 84), (34, 110), (76, 48), (200, 150), (222, 178), (186, 196), (230, 130), (196, 30)): d.polygon([(2 * a, 2 * (b - 20)), (2 * (a - 12), 2 * (b + 12)), (2 * (a + 12), 2 * (b + 12))], fill=rgb8("#5f8a5a"))
+for x, y, c in ((26, 222, "#d8a24a"), (222, 50, "#a8332b")):  # His tent, and the coffee.
+    d.polygon([(2 * a, 2 * b) for a, b in ((x - 16, y + 10), (x, y - 16), (x + 16, y + 10))], fill=rgb8(c))
+for a in (85, 170): L([(a, 0), (a, 256)], "#cdb98a", 4); L([(0, a), (256, a)], "#cdb98a", 4)
+put(3840, 1792, oil(repaint(done(im), (8, 4, 2.4), 0.04), 1))
 Image.fromarray((np.clip(atlas, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT)

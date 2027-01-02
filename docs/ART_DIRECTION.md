@@ -159,7 +159,7 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 
 - `blender/paint_nature.py` paints two pictures: `nature_paint.png` for things, and `ground_paint.png` for the ground. They have their own strokes for bark, needles, leaves, moss, stone, canvas and wood.
 - `blender/make_nature.py` paints and saves all trees, plants, rocks, logs and camp things. The trees, bushes, ferns, grass and rocks get their shape there. The others keep the shape that `make_models.py` gives them.
-- Still flat, and made by `make_models.py`: the car, the picnic shelter and its table, the forest sign, the bridge, the canoe and the road blocks. The water and the guy are flat too.
+- Still flat, and made by `make_models.py`: the car, the forest sign, the bridge, the canoe and the road blocks. The water and the guy are flat too.
 - Colors for another season: the uniforms at the top of `ground.gdshader`, and the greens at the bottom of `make_nature.py`.
 - Tufts of grass come from `grass.res`. After changing the tuft, save the mesh of `grass.glb` there again.
 
@@ -187,6 +187,10 @@ It has the same picture and shader as Bass Squatch, so it adds only one small sh
 Signs that lean back about 20 degrees are easy to read from the high camera.
 
 The room works like the one of Bass Squatch: `scenes/coffee_inside.tscn`, with `store_visit.gd`. All light in it is calculated before, so it is light work for the phone (58,000 triangles and about 40 things drawn per frame). The windows have their own small shader, `window_view.gdshader`, so it gets dark behind them at night. For another building you can enter, copy that scene, add it to `rooms` of `WarmUp` in `main.tscn`, and give the building a `Door` and an `Outside` marker. The door finds its own room.
+
+## The picnic shelter
+
+`blender/make_picnic.py` makes the shelter and the table, and the end of `paint_coffee.py` paints the sign and the map on the table. The roof is higher than a real one, so you see the table from the high camera. It fades when he stands under it or behind it: see `porch` in `painted.gdshader`. The glow of a `...Light` in `make_map.py` must stay small near open ground, or its edge draws a straight line there.
 
 ## How a graphics step goes
 

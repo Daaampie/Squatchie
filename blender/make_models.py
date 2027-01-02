@@ -919,22 +919,6 @@ def barrier(name):
 
 # --- The rest of the map ---------------------------------------------------
 
-def gable(m, w, d, y0, y1, over, color, edge, x=0.0, rows=5):
-    """A roof with its ridge from left to right, in uneven strips."""
-    for s in (-1, 1):
-        for i in range(rows):
-            a, b = i / rows, (i + 1) / rows + 0.03
-            za, zb = s * (d / 2 + over) * (1 - a), s * (d / 2 + over) * (1 - b)
-            ya, yb = y0 + (y1 - y0) * a, y0 + (y1 - y0) * b
-            l = w / 2 + over + m.rnd.uniform(-0.07, 0.07)
-            t = 0.07 + 0.02 * (rows - i)
-            pts = [(x - l, ya, za), (x + l, ya, za), (x + l, yb, zb), (x - l, yb, zb)]
-            pts += [(p[0], p[1] + t, p[2]) for p in pts]
-            m.part(pts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
-                   color if i % 2 else edge, vary=0.06)
-    m.box((x, y1 + 0.09, 0), (w + 2 * over + 0.1, 0.12, 0.2), edge)
-
-
 def forest_sign(name):
     """The welcome sign along the road."""
     m = Model(name, 34)
@@ -950,33 +934,6 @@ def forest_sign(name):
     for i, r in enumerate((0.15, 0.22, 0.23, 0.2, 0.15, 0.09)):
         y = 2.14 + i * 0.09
         m.pole((0, y, 0.1), (0, y + 0.13, 0.1), r, r * 0.6, "#8a5a38" if i % 2 else "#774a2d", n=7)
-    return m
-
-
-def picnic_shelter(name):
-    m = Model(name, 35, "House")
-    w, d = 4.2, 2.7
-    for x in (-w / 2, w / 2):
-        for z in (-d / 2, d / 2):
-            m.pole((x, -0.05, z), (x + m.rnd.uniform(-0.05, 0.05), 2.05, z), 0.1, 0.085, BARK, n=6)
-            m.pole((x, 1.55, z), (x * 0.78, 2.03, z), 0.05, 0.05, BARK_DARK, n=5)
-        m.pole((x, 2.04, -d / 2 - 0.4), (x, 2.04, d / 2 + 0.4), 0.08, 0.08, BARK, n=6, end=WOOD_CUT)
-    gable(m, w, d, 2.05, 2.95, 0.45, "#66804a", "#546d40", rows=4)
-    return m
-
-
-def picnic_table(name):
-    m = Model(name, 36)
-    for i in range(4):
-        m.box((0, 0.78, -0.33 + i * 0.22), (2.1 + m.rnd.uniform(-0.05, 0.05), 0.06, 0.2), WOOD, vary=0.12)
-    for s in (-1, 1):
-        m.box((0, 0.45, s * 0.8), (2.1, 0.06, 0.3), WOOD, vary=0.1)
-        m.pole((s * 0.75, 0, -0.75), (s * 0.75, 0.76, 0.2), 0.05, 0.05, WOOD_DARK, n=4)
-        m.pole((s * 0.75, 0, 0.75), (s * 0.75, 0.76, -0.2), 0.05, 0.05, WOOD_DARK, n=4)
-        m.box((s * 0.75, 0.42, 0), (0.08, 0.08, 1.75), WOOD_DARK)
-    m.pole((0.5, 0.81, 0.1), (0.5, 0.94, 0.1), 0.06, 0.07, "#e9dfc6", n=8, end="#3b2116")
-    m.box((-0.4, 0.825, 0), (0.62, 0.02, 0.44), "#dfe3cf", turn=(18, 0, 0))
-    m.box((-0.36, 0.84, 0.02), (0.2, 0.012, 0.03), BARN_RED, turn=(60, 0, 0))
     return m
 
 
@@ -1174,7 +1131,7 @@ if __name__ == "__main__":
     models = [
         berry("berry"), car("car"), flames("flames"), barrier("barrier"),
         forest_sign("forest_sign"),
-        picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), canoe("canoe"),
+        bridge("bridge"), bridge_rail("bridge_rail"), canoe("canoe"),
     ]
     wanted = [m.name for m in models if m.name in sys.argv]
     objects = [m.save(not wanted or m.name in wanted) for m in models]

@@ -12629,3 +12629,19 @@ script = ExtResource("halos")
 places = PackedVector3Array(0, 0.4, 0)
 size = 10.0
 strength = 0.2
+
+[node name="ShelterLight" type="OmniLight3D" parent="Places"]
+position = Vector3(30.2, 1.7, 8.4)
+light_color = Color(1, 0.74, 0.4, 1)
+light_energy = 1.0
+omni_range = 6.5
+script = ExtResource("firelight")
+flicker = 0.0
+night_reach = 1.5
+night_energy = 2.0
+
+[node name="Glow" type="MultiMeshInstance3D" parent="Places/ShelterLight"]
+script = ExtResource("halos")
+places = PackedVector3Array(0, 0.4, 0)
+size = 5.0
+strength = 0.2

@@ -1,7 +1,15 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/house.gdshader" id="1"]
+[ext_resource type="Shader" path="res://assets/materials/painted.gdshader" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/store_paint.png" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/picnic_shelter_light.png" id="3"]
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/half_size = Vector3(2.4, 2.9, 1.7)
+shader_parameter/paint = ExtResource("2")
+shader_parameter/shade = ExtResource("3")
+shader_parameter/half_size = Vector3(2.6, 3.5, 1.8)
+shader_parameter/porch = Vector2(-3, 1.9)
+shader_parameter/porch_roof = 2.1

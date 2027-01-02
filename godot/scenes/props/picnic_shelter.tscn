@@ -2,25 +2,48 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/picnic_shelter.glb" id="Model"]
 
+[ext_resource type="Script" path="res://scripts/halos.gd" id="Halos"]
+
 [sub_resource type="BoxShape3D" id="Post"]
-size = Vector3(0.22, 2.4, 0.22)
+size = Vector3(0.44, 2.4, 0.44)
+
+[sub_resource type="BoxShape3D" id="Rail"]
+size = Vector3(4.2, 1.1, 0.16)
+
+[sub_resource type="BoxShape3D" id="Sign"]
+size = Vector3(1.16, 1.4, 0.3)
 
 [node name="PicnicShelter" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
 
 [node name="Post1" type="CollisionShape3D" parent="."]
-position = Vector3(-2.1, 1.2, -1.4)
+position = Vector3(-2.1, 1.2, -1.35)
 shape = SubResource("Post")
 
 [node name="Post2" type="CollisionShape3D" parent="."]
-position = Vector3(2.1, 1.2, -1.4)
+position = Vector3(2.1, 1.2, -1.35)
 shape = SubResource("Post")
 
 [node name="Post3" type="CollisionShape3D" parent="."]
-position = Vector3(-2.1, 1.2, 1.4)
+position = Vector3(-2.1, 1.2, 1.35)
 shape = SubResource("Post")
 
 [node name="Post4" type="CollisionShape3D" parent="."]
-position = Vector3(2.1, 1.2, 1.4)
+position = Vector3(2.1, 1.2, 1.35)
 shape = SubResource("Post")
+
+[node name="Rail" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, -1.35)
+shape = SubResource("Rail")
+
+[node name="Sign" type="CollisionShape3D" parent="."]
+position = Vector3(2.9, 0.7, 1.65)
+rotation_degrees = Vector3(0, -6, 0)
+shape = SubResource("Sign")
+
+[node name="Bulbs" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("Halos")
+places = PackedVector3Array(-2.2, 2.13, 1.5, -1.45, 2.11, 1.5, -0.7, 2.18, 1.5, 0.05, 2.09, 1.5, 0.8, 2.2, 1.5, 1.55, 2.1, 1.5, 2.2, 2.13, 1.5)
+size = 1.0
+strength = 0.5
