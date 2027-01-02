@@ -142,21 +142,22 @@ Don't make up limits for triangles or textures. Measure the game first. If somet
 
 ## The painted camp corner
 
-The first graphics step. The corner of the camp is painted, and the rest of the map is still flat, so you can compare them by walking up the path.
+The first graphics step painted only the camp, to try the look. Daampie: "everything works beautifully". The second step did the rest of the forest the same way:
 
 - `blender/paint_nature.py` paints two pictures: `nature_paint.png` for things, and `ground_paint.png` for the ground. They have their own strokes for bark, needles, leaves, moss, stone, canvas and wood.
-- `blender/make_nature.py` makes the models. Camp things keep the exact shapes of `make_models.py`. Trees and plants have new shapes of the same size, and their names start with `painted_`. **Don't make the camp things with `make_models.py` any more:** that puts the flat paint back.
-- `tools/make_map.py` uses the painted ones inside the camp corner. To paint the whole map, use them everywhere, and remove `painted_corner` from `ground.gdshader`.
+- `blender/make_nature.py` paints and saves all trees, plants, rocks, logs and camp things. The trees, bushes, ferns, grass and rocks get their shape there. The others keep the shape that `make_models.py` gives them.
+- Still flat, and made by `make_models.py`: the car, the coffee shop and its sign, the picnic shelter and its table, the forest sign, the bridge, the canoe and the road blocks. The water and the guy are flat too.
 - Colors for another season: the uniforms at the top of `ground.gdshader`, and the greens at the bottom of `make_nature.py`.
-- Tufts of grass come from `painted_grass.res`. After changing the tuft, save the mesh of `painted_grass.glb` there again.
+- Tufts of grass come from `grass.res`. After changing the tuft, save the mesh of `grass.glb` there again.
 
-| Measured | Before | After |
-| --- | --- | --- |
-| App size | 52.9 MB | 57.3 MB |
-| Memory for the two new pictures (calculated) | | about 4 MB |
-| Triangles in view at the camp, by day and at night | 105,000 and 131,000 | 144,000 and 173,000 |
-| Things drawn per frame, by day and at night | 425 and 572 | 425 and 569 |
-| Fps on the Pixel 10a | 60 | no number, but "everything works beautifully" |
+| Measured | All flat | Camp painted | Forest painted |
+| --- | --- | --- | --- |
+| App size | 52.9 MB | 57.3 MB | 57.2 MB |
+| Memory for the two new pictures (calculated) | | about 4 MB | the same |
+| Triangles in view at the camp, by day | 105,000 | 144,000 | 144,000 |
+| Triangles in view at the giant tree and the meadow | | 124,000 and 156,000 | 183,000 and 206,000 |
+| Things drawn per frame at the giant tree and the meadow | | 478 and 586 | 480 and 590 |
+| On the Pixel 10a | 60 fps | no number, but "works beautifully" | not tried yet |
 
 ## How a graphics step goes
 

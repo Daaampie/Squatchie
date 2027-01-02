@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
-// Trees and plants. They sway a little, and a tree fades while it stands between
-// the camera and the player. The camera never turns, so "in front" is always +z.
+// Trees and plants in brush strokes. `paint` is grey where the model gives the color,
+// so the season is easy to change. They sway a little, and a tree fades while it stands
+// between the camera and the player. The camera never turns, so "in front" is always +z.
 
+uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
 // How wide and tall the plant is before scaling. 0 tall means: never fade.
 uniform float crown_radius = 1.7;
 uniform float crown_height = 0.0;
@@ -44,6 +46,6 @@ void fragment() {
 		discard;
 	}
 	// A silvery layer of dew in the early morning, most on what is low.
-	ALBEDO = mix(COLOR.rgb, vec3(0.5, 0.64, 0.6), dew * (crown_height > 0.0 ? 0.06 : 0.2));
+	ALBEDO = mix(texture(paint, UV).rgb * COLOR.rgb * 2.0, vec3(0.5, 0.64, 0.6), dew * (crown_height > 0.0 ? 0.06 : 0.2));
 	ROUGHNESS = 1.0;
 }
