@@ -7,5 +7,5 @@
 [resource]
 shader = ExtResource("1")
 shader_parameter/paint = ExtResource("2")
-shader_parameter/sway = 0.05
-shader_parameter/bends = 0.15
+shader_parameter/sway = 0.035
+shader_parameter/bends = 0.09

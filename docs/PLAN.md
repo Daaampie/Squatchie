@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the river and the living nature on the phone. After that the guy.
+**Next task:** Paint the guy. Daampie said yes, and he keeps his look.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -101,7 +101,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
     - [x] He holds his coffee by the ear of the mug and takes two sips, with a movement of its own. Daampie: "that animation looks AMAZING"
     - [x] The picnic shelter and its table: a higher mossy roof so you can see the table, flat stones, little lamps that glow at night, a set table, and a sign that says "Guard your sandwich"
     - [x] The car: the same crappy car, now painted, with a green door from another car, a taped bumper, one broken lamp, a missing hubcap, tied luggage, and his coffee on the hood. Graphics chip at the camp: 8.3 to 8.7 ms
-  - [ ] 3. The river and living nature: clear moving water with stones on the bed, gusts of wind, grass that bends around his legs, fireflies at night, and footprints that fade away. Made, waiting for Daampie's test
+  - [x] 3. The river and living nature: clear moving water with stones on the bed, gusts of wind, grass that bends around his legs, fireflies at night, and footprints that fade away. Daampie: "the water looks amazing and performance is still top notch" (81 fps, graphics chip 8.1 to 8.2 ms at the river). Bushes and grass move less than in the first version, as Daampie asked
   - [ ] 4. The guy
   - [ ] 5. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already
   - [ ] 6. The main menu: the tent and the campfire at dusk, built from the real camp. Trees that move a little hint at Squatchie
@@ -242,6 +242,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-02 | The coffee shop is called The Big Sip (Daampie: "yes i lov eit"). The game stays Squatchie, and the camp store stays Bass Squatch |
 | 2027-01-02 | You will be able to walk into the coffee shop. The outside comes first, then the inside, then the picnic shelter and the car |
 | 2027-01-02 | The Big Sip sells coffee (2 cones) and berry pie (4 cones). They make you a bit faster for a while, like a meal, and pie lasts longer. It adds up to one whole day at most. The prices and times are Claude's choice |
+| 2027-01-02 | Plants move calmly. Daampie found the first version of the bushes and the grass too lively |
 
 ## Later (not in the MVP)
 
