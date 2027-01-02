@@ -154,7 +154,7 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 | --- | --- | --- | --- |
 | App size | 52.9 MB | 57.3 MB | 57.2 MB |
 | Memory for the two new pictures (calculated) | | about 4 MB | the same |
-| Triangles in view at the camp, by day | 105,000 | 144,000 | 144,000 |
+| Triangles in view at the camp, by day | 105,000 | 144,000 | 153,000 |
 | Triangles in view at the giant tree and the meadow | | 124,000 and 156,000 | 183,000 and 206,000 |
 | Things drawn per frame at the giant tree and the meadow | | 478 and 586 | 480 and 590 |
 | On the Pixel 10a | 60 fps | no number, but "works beautifully" | not tried yet |
