@@ -97,7 +97,7 @@ omni_attenuation = 0.9
 script = ExtResource("Firelight")
 flicker = 0.1
 night_reach = 1.9
-night_energy = 3.4
+night_energy = 4.6
 
 [node name="Halo" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.6, 0)

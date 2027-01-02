@@ -93,9 +93,9 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [x] A small test area: the camp corner. Daampie: "Yes everything works beautifully!!" How it works and the measurements: [the art direction](ART_DIRECTION.md#the-painted-camp-corner)
   - [x] Trees and ground, with plants and rocks, on the whole map, with the road and the river banks. Daampie: "Works and runs perfect!"
   - [x] The details of the camp: patches and seams on the tent, glowing logs and sooty stones, bare wood, scratches on the bear box, a chipped mug, berries in the stew, and a deck and string lights to match. Daampie: "merge it and continue!" The details are small from the high camera, so the next steps go for bigger changes first
-  - [ ] 1. Light and colors: golden sun, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Made, waiting for Daampie's test
+  - [ ] 1. Light and colors: golden sun, sunbeams, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Made, waiting for Daampie's test
   - [ ] 2. Buildings and vehicles: the coffee shop, the picnic shelter and the car
-  - [ ] 3. The river and living nature: moving water, bending grass, fireflies and sunbeams, and his footprints
+  - [ ] 3. The river and living nature: moving water, bending grass, fireflies, and his footprints
   - [ ] 4. The guy
   - [ ] 5. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already
   - [ ] 6. The main menu: the tent and the campfire at dusk, built from the real camp. Trees that move a little hint at Squatchie

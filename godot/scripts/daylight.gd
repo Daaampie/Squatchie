@@ -27,32 +27,33 @@ const MORNING_LOOK := {
 	"sun_angle": -27.0, "sun_color": Color(1.0, 0.78, 0.48), "sun": 2.1, "moon": 0.0,
 	"ambient_color": Color(0.5, 0.64, 0.8), "ambient": 0.8,
 	"sky": Color(0.79, 0.84, 0.79), "mist": Color(0.93, 0.92, 0.82), "night": 0.0,
-	"fog_from": 11.0, "fog_to": 40.0, "haze": 0.62, "dew": 1.0, "contrast": 1.1, "saturation": 1.2,
+	"fog_from": 11.0, "fog_to": 40.0, "haze": 0.62, "dew": 1.0, "contrast": 1.1, "saturation": 1.2, "beams": 1.0,
 }
 ## Late in the afternoon the light is golden and the shadows are long.
 const GOLDEN_LOOK := {
 	"sun_angle": -29.0, "sun_color": Color(1.0, 0.72, 0.36), "sun": 2.9, "moon": 0.0,
 	"ambient_color": Color(0.44, 0.52, 0.74), "ambient": 0.84,
 	"sky": Color(0.76, 0.72, 0.6), "mist": Color(0.95, 0.85, 0.66), "night": 0.0,
-	"fog_from": 13.0, "fog_to": 38.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.16,
+	"fog_from": 13.0, "fog_to": 38.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.16, "beams": 1.25,
 }
 const SUNSET_LOOK := {
-	"sun_angle": -23.0, "sun_color": Color(1.0, 0.57, 0.24), "sun": 4.6, "moon": 0.0,
-	"ambient_color": Color(0.52, 0.47, 0.74), "ambient": 0.95,
-	"sky": Color(0.97, 0.63, 0.44), "mist": Color(1.0, 0.72, 0.52), "night": 0.4,
-	"fog_from": 13.0, "fog_to": 36.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.14,
+	"sun_angle": -23.0, "sun_color": Color(1.0, 0.63, 0.27), "sun": 6.4, "moon": 0.0,
+	"ambient_color": Color(0.45, 0.46, 0.84), "ambient": 1.0,
+	"sky": Color(1.0, 0.68, 0.5), "mist": Color(1.0, 0.72, 0.62), "night": 0.4,
+	"fog_from": 13.0, "fog_to": 36.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.14, "beams": 0.95,
 }
 const NIGHT_LOOK := {
-	"sun_angle": -12.0, "sun_color": Color(1.0, 0.4, 0.2), "sun": 0.0, "moon": 0.6,
-	"ambient_color": Color(0.25, 0.38, 0.7), "ambient": 0.95,
+	"sun_angle": -12.0, "sun_color": Color(1.0, 0.4, 0.2), "sun": 0.0, "moon": 0.5,
+	"ambient_color": Color(0.2, 0.34, 0.74), "ambient": 0.74,
 	"sky": Color(0.045, 0.09, 0.19), "mist": Color(0.15, 0.25, 0.42), "night": 1.0,
-	"fog_from": 12.0, "fog_to": 34.0, "haze": 0.0, "dew": 0.0, "contrast": 1.04, "saturation": 1.16,
+	"fog_from": 12.0, "fog_to": 34.0, "haze": 0.0, "dew": 0.0, "contrast": 1.04, "saturation": 1.16, "beams": 0.0,
 }
 
 @export var sun: DirectionalLight3D
 @export var moon: DirectionalLight3D
 @export var world: WorldEnvironment
 @export var mist: MeshInstance3D
+@export var beams: Sunbeams
 @export var fade: Fade
 ## 1 is normal. Higher makes the days shorter, to try things out.
 @export var speed := 1.0
@@ -103,7 +104,7 @@ func _ready() -> void:
 		"ambient_color": env.ambient_light_color, "ambient": env.ambient_light_energy,
 		"sky": env.background_color, "mist": Color(0.75, 0.84, 0.83), "night": 0.0,
 		"fog_from": env.fog_depth_begin, "fog_to": env.fog_depth_end, "haze": 0.0, "dew": 0.0,
-		"contrast": env.adjustment_contrast, "saturation": env.adjustment_saturation,
+		"contrast": env.adjustment_contrast, "saturation": env.adjustment_saturation, "beams": 0.55,
 	}
 	_looks = [[0.0, MORNING_LOOK], [FOG_CLEARS, MORNING_LOOK], [DAY, day], [AFTERNOON, day], [EVENING, GOLDEN_LOOK], [SUNSET_FULL, SUNSET_LOOK],
 			[SUNSET_ENDS, SUNSET_LOOK], [NIGHT, NIGHT_LOOK], [NIGHT_ENDS, NIGHT_LOOK], [WHOLE_DAY, MORNING_LOOK]]
@@ -195,6 +196,7 @@ func _show(look: Dictionary) -> void:
 	var paint := (mist.mesh as PlaneMesh).material as ShaderMaterial
 	paint.set_shader_parameter(&"color", look.mist)
 	paint.set_shader_parameter(&"haze", look.haze)
+	beams.shine(sun.global_basis.z * Vector3(1.0, 0.0, 1.0) * 0.72 + Vector3.UP, look.sun_color * look.beams if outdoors else Color.BLACK)
 	Firelight.night = look.night
 	RenderingServer.global_shader_parameter_set(&"night", look.night)
 	RenderingServer.global_shader_parameter_set(&"dew", look.dew)

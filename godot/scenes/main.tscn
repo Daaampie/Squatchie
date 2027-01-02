@@ -64,6 +64,10 @@
 
 [ext_resource type="Script" path="res://scripts/fade.gd" id="Fade"]
 
+[ext_resource type="Script" path="res://scripts/sunbeams.gd" id="Sunbeams"]
+
+[ext_resource type="Shader" path="res://assets/materials/sunbeam.gdshader" id="Sunbeam"]
+
 [ext_resource type="Script" path="res://scripts/notebook.gd" id="Notebook"]
 
 [sub_resource type="ShaderMaterial" id="BlurryPaint"]
@@ -95,6 +99,16 @@ adjustment_contrast = 1.08
 adjustment_saturation = 1.16
 adjustment_color_correction = SubResource("GradeTexture")
 
+[sub_resource type="ShaderMaterial" id="BeamPaint"]
+shader = ExtResource("Sunbeam")
+
+[sub_resource type="QuadMesh" id="BeamQuad"]
+material = SubResource("BeamPaint")
+
+[sub_resource type="MultiMesh" id="Beams"]
+transform_format = 1
+mesh = SubResource("BeamQuad")
+
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -103,7 +117,7 @@ environment = SubResource("Env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-43, -66, 0)
 light_color = Color(1, 0.82, 0.54, 1)
-light_energy = 2.9
+light_energy = 3.3
 shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_fade_start = 0.98
@@ -121,16 +135,23 @@ directional_shadow_max_distance = 24.5
 
 [node name="RiverBend" parent="." instance=ExtResource("RiverBend")]
 
+[node name="Sunbeams" type="MultiMeshInstance3D" parent="."]
+physics_interpolation_mode = 2
+cast_shadow = 0
+multimesh = SubResource("Beams")
+script = ExtResource("Sunbeams")
+
 [node name="Player" parent="." node_paths=PackedStringArray("joystick") instance=ExtResource("Player")]
 position = Vector3(14.2, 0, 58.4)
 joystick = NodePath("../UI/Joystick")
 
-[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "world", "mist", "fade")]
+[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "world", "mist", "beams", "fade")]
 script = ExtResource("Daylight")
 sun = NodePath("../Sun")
 moon = NodePath("../Moon")
 world = NodePath("../WorldEnvironment")
 mist = NodePath("../RiverBend/Mist")
+beams = NodePath("../Sunbeams")
 fade = NodePath("../UI/Fade")
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]

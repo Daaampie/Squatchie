@@ -97,6 +97,7 @@ Daampie approved these. Make them prettier, but keep their shape, proportions, p
 
 - Warm sun, cool forest shadows, and ridges that get paler with distance.
 - The light of each part of the day is a list of numbers at the top of `godot/scripts/daylight.gd`: morning, golden afternoon, sunset and night. The day itself is set in `main.tscn`. The sun is warm and bright and the light in the shadows is blue, so the two stay apart. `Grade` in `main.tscn` makes the dark parts a bit blue and the light parts a bit warm.
+- `godot/scripts/sunbeams.gd` puts 35 beams of sunlight around the camera, all in one drawing. They are strongest in the morning and around sunset, faint at noon, and gone at night. `beams` in `daylight.gd` says how bright they are. If they cost too much on the phone, make them fewer or thinner first.
 - `godot/scripts/halos.gd` draws a soft glow around lamps at night. It doesn't light up anything, so it costs almost nothing.
 - Keep the day, sunset, night, fog and dew that we have. The white haze in the morning is fog, and it is meant to be there. Rain and snow don't exist yet, and are not part of this.
 
