@@ -52,6 +52,22 @@ func _run() -> void:
 				stuck += 1
 				print("      stuck at ", _guy.global_position)
 	print(("ok    " if stuck == 0 else "FAIL  ") + "he can walk away from all %d spots on the river banks" % tried)
+	# And around the picnic table: between the posts, the benches, the rail and the sign.
+	var lost := 0
+	var stood := 0
+	for i in 30:
+		await physics_frame
+		for k in 27:
+			var at := Vector3(26.0 + i * 0.3, 0.15, 3.0 + k * 0.3)
+			body.transform.origin = at + Vector3.UP * 1.1
+			if not space.intersect_shape(body, 1).is_empty():
+				continue
+			stood += 1
+			if not _can_leave(at):
+				lost += 1
+				print("      stuck at ", _guy.global_position)
+	print(("ok    " if lost == 0 and stood > 400 else "FAIL  ") + "and from all %d spots at the picnic shelter" % stood)
+	stuck += lost
 	print("Failed checks: %d" % signi(stuck))
 	quit(signi(stuck))
 

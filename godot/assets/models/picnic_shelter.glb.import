@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://binxj2g2j0k0j"
+uid="uid://chsjqx4lv5ghc"
 path="res://.godot/imported/picnic_shelter.glb-5669fd6f5be6150326a8f74b9e11c5f0.scn"
 
 [deps]
@@ -42,7 +42,12 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"House": {
+"Glow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/house_picnic_shelter_lit.tres",
+"use_external/path": "res://assets/materials/house_picnic_shelter_lit.tres"
+},
+"Paint": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/house_picnic_shelter.tres",
 "use_external/path": "res://assets/materials/house_picnic_shelter.tres"

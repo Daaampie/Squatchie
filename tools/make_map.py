@@ -758,11 +758,11 @@ def write_scene():
     # What Squatchie left behind. This scene is made by hand, and stands where the map stands.
     out.append('[node name="Clues" parent="." instance=ExtResource("clues")]\n')
     out.append('[node name="Glimpse" parent="." instance=ExtResource("glimpse")]\n')
-    for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):
+    for name, (x, z), front, energy, glow in (("StoreLight", STORE, 3.6, 2.2, 10.0), ("CoffeeLight", COFFEE, 2.9, 1.5, 10.0), ("ShelterLight", SHELTER, 1.5, 1.0, 5.0)):
         out.append(f'[node name="{name}" type="OmniLight3D" parent="Places"]\nposition = Vector3({x}, 1.7, {z + front})\n'
                    f'light_color = Color(1, 0.74, 0.4, 1)\nlight_energy = {energy}\nomni_range = 6.5\n'
                    f'script = ExtResource("firelight")\nflicker = 0.0\nnight_reach = 1.5\nnight_energy = 2.0\n')
-        out.append(f'[node name="Glow" type="MultiMeshInstance3D" parent="Places/{name}"]\nscript = ExtResource("halos")\nplaces = PackedVector3Array(0, 0.4, 0)\nsize = 10.0\nstrength = 0.2\n')
+        out.append(f'[node name="Glow" type="MultiMeshInstance3D" parent="Places/{name}"]\nscript = ExtResource("halos")\nplaces = PackedVector3Array(0, 0.4, 0)\nsize = {glow}\nstrength = 0.2\n')
     with open(os.path.join(GODOT, "scenes/river_bend.tscn"), "w") as f:
         f.write("\n".join(out))
     print(len(forest), "trees,", len(small), "small things,", len(spots), "tufts of grass")
