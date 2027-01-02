@@ -608,56 +608,6 @@ def cook_pot(name):
     return m
 
 
-def car(name):
-    """A small, tired hatchback. Its front points to +x."""
-    m = Model(name, 12)
-    red, light, glass = "#b0573a", "#c4694a", "#9fbdb8"
-    # Lower body with wheel gaps suggested by dark arches.
-    m.box((0, 0.62, 0), (3.5, 0.5, 1.56), red, taper=0.99, vary=0.02)
-    m.box((1.22, 0.93, 0), (1.05, 0.16, 1.5), light, turn=(0, 0, -4), taper=0.96, vary=0.02)
-    m.box((-1.5, 0.92, 0), (0.45, 0.16, 1.48), light, taper=0.96, vary=0.02)
-    # Cabin: windows below, roof on top.
-    y0, y1 = 0.86, 1.42
-    low, high = (-1.62, 0.78), (-1.32, 0.3)
-    pts = [(low[0], y0, -0.72), (low[1], y0, -0.72), (low[1], y0, 0.72), (low[0], y0, 0.72),
-           (high[0], y1, -0.6), (high[1], y1, -0.6), (high[1], y1, 0.6), (high[0], y1, 0.6)]
-    m.part(pts, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], glass, vary=0.03)
-    m.box(((high[0] + high[1]) / 2, y1 + 0.03, 0), (1.72, 0.08, 1.28), light, vary=0.02)
-    for z in (-1, 1):
-        for x0, x1 in ((low[0], high[0]), (-0.42, -0.42), (low[1], high[1])):
-            m.pole((x0, y0, z * 0.725), (x1, y1, z * 0.605), 0.045, 0.045, red, n=4)
-        # Doors. The driver's one came from another car.
-        m.box((0.2, 0.68, z * 0.785), (1.12, 0.44, 0.03), "#6f8f86" if z > 0 else red, vary=0.02)
-        m.box((0.58, 0.82, z * 0.81), (0.16, 0.035, 0.03), DARK)
-        m.box((0.78, 1.0, z * 0.86), (0.1, 0.13, 0.2), DARK)
-        for x in (-1.12, 1.12):
-            m.pole((x, 0.44, z * 0.6), (x, 0.44, z * 0.795), 0.42, 0.42, "#3d2a24", n=10)
-            m.pole((x, 0.33, z * 0.55), (x, 0.33, z * 0.83), 0.33, 0.33, DARK, n=10)
-            if not (z > 0 and x < 0):  # One hubcap is long gone.
-                m.pole((x, 0.33, z * 0.83), (x, 0.33, z * 0.86), 0.18, 0.15, "#b9bdb2", n=8)
-    # Front: round lamps, one of them blind. Bumper held up with tape.
-    for z in (-0.52, 0.52):
-        m.pole((1.72, 0.7, z), (1.79, 0.7, z), 0.15, 0.15, "#f3e3b0" if z > 0 else "#6d706a", n=8)
-        m.box((-1.76, 0.72, z), (0.05, 0.16, 0.26), "#d2452f")
-    m.box((1.76, 0.68, 0), (0.05, 0.16, 0.6), DARK)
-    m.box((1.8, 0.4, 0), (0.14, 0.15, 1.6), METAL, turn=(0, 5, 0))
-    m.box((1.81, 0.42, 0.45), (0.17, 0.2, 0.1), MUSTARD, turn=(0, 5, 0))
-    m.box((-1.8, 0.42, 0), (0.14, 0.15, 1.58), METAL)
-    m.box((-1.88, 0.55, 0), (0.03, 0.14, 0.42), "#e8dcb8")
-    # Rust and mud.
-    m.box((-1.0, 0.45, 0.79), (0.0 + 0.5, 0.1, 0.02), "#6b3a26", turn=(0, 0, 4))
-    m.box((1.45, 0.5, 0.79), (0.34, 0.14, 0.02), "#6b3a26", turn=(0, 0, -8))
-    # Roof rack, stacked too high.
-    for x in (-1.1, 0.1):
-        m.box((x, 1.52, 0), (0.06, 0.06, 1.3), DARK)
-    m.box((-0.75, 1.72, 0.12), (0.85, 0.34, 0.72), "#7a4c31", turn=(6, 0, 0))
-    m.box((-0.75, 1.72, 0.12), (0.1, 0.36, 0.74), "#d8b071", turn=(6, 0, 0))
-    m.pole((-0.1, 1.68, -0.5), (-0.1, 1.68, 0.5), 0.17, 0.17, MUSTARD, n=8, end="#b9811d")
-    m.box((-0.7, 1.99, 0.05), (0.6, 0.2, 0.5), "#4d7466", turn=(-10, 0, 3))
-    m.pole((-1.3, 1.62, -0.45), (0.45, 1.62, -0.42), 0.035, 0.035, WOOD_CUT, n=5)
-    return m
-
-
 def fire_pit(name):
     m = Model(name, 13)
     for i in range(11):
@@ -1129,7 +1079,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     # make_nature.py paints the rest: the forest, and the things at the camp.
     models = [
-        berry("berry"), car("car"), flames("flames"), barrier("barrier"),
+        berry("berry"), flames("flames"), barrier("barrier"),
         forest_sign("forest_sign"),
         bridge("bridge"), bridge_rail("bridge_rail"), canoe("canoe"),
     ]

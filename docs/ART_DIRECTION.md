@@ -192,6 +192,10 @@ The room works like the one of Bass Squatch: `scenes/coffee_inside.tscn`, with `
 
 `blender/make_picnic.py` makes the shelter and the table, and the end of `paint_coffee.py` paints the sign and the map on the table. The roof is higher than a real one, so you see the table from the high camera. It fades when he stands under it or behind it: see `porch` in `painted.gdshader`. The glow of a `...Light` in `make_map.py` must stay small near open ground, or its edge draws a straight line there.
 
+## The car
+
+`blender/make_car.py` makes the car, and the end of `paint_coffee.py` paints its paint, windows, plate and sticker. It is the same shape and size as the first car, so nothing changes for walking. From the high camera you mostly see the roof, the hood and the side with the green door, so those get the brightest colors. Dust sits only at the bottom: see `dusty`. No real car brands.
+
 ## How a graphics step goes
 
 The steps and their order are in [the plan](PLAN.md#phase-2-polish). Daampie can stop after any step, when it is pretty enough.
