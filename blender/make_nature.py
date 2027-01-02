@@ -31,7 +31,7 @@ IN_COLOR = {"bark", "moss_log", "moss_rock", "rock", "soot", "moss"}
 
 # These are lighter than the picture, so they are easy to see.
 LIGHTER = {"#939d98": "#e4e2d8", "#87918c": "#d2d2ca"}
-FIRE_STONE = {"#7d8894": "#bac0c4"}  # Cool grey, because the light of the fire is orange.
+FIRE_STONE = {"#7d8894": "#cbc5bb"}  # Warm grey, because the light in the morning is blue.
 
 
 class Painted(Model):

@@ -27,20 +27,20 @@ const MORNING_LOOK := {
 	"sun_angle": -27.0, "sun_color": Color(1.0, 0.78, 0.48), "sun": 2.1, "moon": 0.0,
 	"ambient_color": Color(0.5, 0.64, 0.8), "ambient": 0.8,
 	"sky": Color(0.79, 0.84, 0.79), "mist": Color(0.93, 0.92, 0.82), "night": 0.0,
-	"fog_from": 11.0, "fog_to": 40.0, "haze": 0.62, "dew": 1.0, "contrast": 1.1, "saturation": 1.2, "beams": 1.0,
+	"fog_from": 11.0, "fog_to": 40.0, "haze": 0.62, "dew": 1.0, "contrast": 1.1, "saturation": 1.2, "beams": 0.8,
 }
 ## Late in the afternoon the light is golden and the shadows are long.
 const GOLDEN_LOOK := {
 	"sun_angle": -29.0, "sun_color": Color(1.0, 0.72, 0.36), "sun": 2.9, "moon": 0.0,
 	"ambient_color": Color(0.44, 0.52, 0.74), "ambient": 0.84,
 	"sky": Color(0.76, 0.72, 0.6), "mist": Color(0.95, 0.85, 0.66), "night": 0.0,
-	"fog_from": 13.0, "fog_to": 38.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.16, "beams": 1.25,
+	"fog_from": 13.0, "fog_to": 38.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.16, "beams": 0.9,
 }
 const SUNSET_LOOK := {
 	"sun_angle": -23.0, "sun_color": Color(1.0, 0.63, 0.27), "sun": 6.4, "moon": 0.0,
 	"ambient_color": Color(0.45, 0.46, 0.84), "ambient": 1.0,
 	"sky": Color(1.0, 0.68, 0.5), "mist": Color(1.0, 0.72, 0.62), "night": 0.4,
-	"fog_from": 13.0, "fog_to": 36.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.14, "beams": 0.95,
+	"fog_from": 13.0, "fog_to": 36.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.14, "beams": 0.75,
 }
 const NIGHT_LOOK := {
 	"sun_angle": -12.0, "sun_color": Color(1.0, 0.4, 0.2), "sun": 0.0, "moon": 0.5,
@@ -69,6 +69,11 @@ var time := 0.0
 ## The first morning is day 1.
 var day := 1
 
+## Only for test apps: the time stands still, to look at one part of the day.
+var held := false
+# The real time of the game, while another one is held.
+var _real := 0.0
+
 var part: Part:
 	get:
 		if time < DAY:
@@ -88,7 +93,7 @@ func _enter_tree() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"time": time, "day": day}
+	return {"time": _real if held else time, "day": day}
 
 
 func load_state(state: Dictionary) -> void:
@@ -104,7 +109,7 @@ func _ready() -> void:
 		"ambient_color": env.ambient_light_color, "ambient": env.ambient_light_energy,
 		"sky": env.background_color, "mist": Color(0.75, 0.84, 0.83), "night": 0.0,
 		"fog_from": env.fog_depth_begin, "fog_to": env.fog_depth_end, "haze": 0.0, "dew": 0.0,
-		"contrast": env.adjustment_contrast, "saturation": env.adjustment_saturation, "beams": 0.55,
+		"contrast": env.adjustment_contrast, "saturation": env.adjustment_saturation, "beams": 0.5,
 	}
 	_looks = [[0.0, MORNING_LOOK], [FOG_CLEARS, MORNING_LOOK], [DAY, day], [AFTERNOON, day], [EVENING, GOLDEN_LOOK], [SUNSET_FULL, SUNSET_LOOK],
 			[SUNSET_ENDS, SUNSET_LOOK], [NIGHT, NIGHT_LOOK], [NIGHT_ENDS, NIGHT_LOOK], [WHOLE_DAY, MORNING_LOOK]]
@@ -112,11 +117,30 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if held:
+		return
 	time += delta * speed
 	if time >= WHOLE_DAY:
 		time -= WHOLE_DAY
 		_start_day()
 	_show(look_at_time(time))
+
+
+## Shows another time of this day, which stands still. The saved game keeps the real time.
+func hold(at: float) -> void:
+	if not held:
+		_real = time
+	held = true
+	time = at
+	_show(look_at_time(time))
+
+
+## Back to the real time.
+func let_go() -> void:
+	if held:
+		held = false
+		time = _real
+		_show(look_at_time(time))
 
 
 func is_night() -> bool:
@@ -130,7 +154,9 @@ func skip_to_morning(guy: Player) -> void:
 	await fade.to_dark(0.9)
 	# It may just have become morning by itself.
 	if day == today:
+		held = false
 		time = 0.0
+		beams.move()
 		_start_day()
 	woke.emit()
 	await get_tree().create_timer(1.9).timeout
@@ -142,6 +168,7 @@ func skip_to_morning(guy: Player) -> void:
 func skip_to_night(guy: Player) -> void:
 	guy.resting = true
 	await fade.to_dark(0.9)
+	let_go()
 	time = maxf(time, NIGHT + 20.0)
 	await get_tree().create_timer(1.0).timeout
 	guy.resting = false

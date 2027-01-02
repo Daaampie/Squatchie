@@ -49,7 +49,7 @@ void fragment() {
 	vec3 color = texture(paint, UV).rgb * COLOR.rgb * 2.0;
 	// The sheet of morning mist lies at 0.3 meters. Just above it things already get pale,
 	// so it doesn't cut them in two.
-	float mist = 0.35 * dew * (1.0 - smoothstep(0.3, 0.75, spot.y)) * smoothstep(3.0, 9.0, distance(spot.xz, player_position.xz));
+	float mist = 0.16 * dew * (1.0 - smoothstep(0.3, 0.75, spot.y)) * smoothstep(3.0, 9.0, distance(spot.xz, player_position.xz));
 	mist *= step(0.3, spot.y);
 	ALBEDO = color * (1.0 - lit) * (1.0 - mist);
 	EMISSION = color * 1.15 * lit + vec3(0.55, 0.63, 0.62) * mist;

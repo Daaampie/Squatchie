@@ -6,12 +6,16 @@ extends WoodenMenu
 const FILE := "user://settings.cfg"
 
 @export var clock: DayClock
+@export var daylight: Daylight
 
 const CARD := Vector2(228, 200)
 const GEAR_AT := Vector2(84, 68)
 const GEAR_SIZE := 34.0
 ## In the menu, a whole day goes by in this many seconds.
 const DAY_IN_MENU := 16.0
+
+## Temporary, only in test apps: parts of the day to look at, in seconds since dawn.
+const TIMES := {"Morning": 30.0, "Noon": 225.0, "Evening": 555.0, "Night": 750.0}
 
 const SPEEDS: Array[String] = ["60 fps", "No limit"]
 
@@ -110,6 +114,15 @@ func _press(at: Vector2) -> void:
 	if OS.is_debug_build() and _meter_box().has_point(at):
 		_meter.turn(not _meter.visible)
 		_remember("speed_meter", _meter.visible)
+	if OS.is_debug_build():
+		for i in TIMES.size():
+			if _time(i).has_point(at):
+				if _is_held(i):
+					daylight.let_go()
+				else:
+					daylight.hold(TIMES.values()[i])
+				# So he sees it right away.
+				close()
 
 
 func _remember(what: String, choice: Variant) -> void:
@@ -120,7 +133,7 @@ func _remember(what: String, choice: Variant) -> void:
 
 
 func _board_size() -> Vector2:
-	return Vector2(1040, 510)
+	return Vector2(1040, 624 if OS.is_debug_build() else 510)
 
 
 func _over() -> Rect2:
@@ -138,6 +151,14 @@ func _card(i: int) -> Rect2:
 
 func _speed(i: int) -> Rect2:
 	return Rect2(_board().position + Vector2(24 + i * 262, 416), Vector2(244, 64))
+
+
+func _time(i: int) -> Rect2:
+	return Rect2(_board().position + Vector2(24 + i * 250, 538), Vector2(242, 60))
+
+
+func _is_held(i: int) -> bool:
+	return daylight.held and is_equal_approx(daylight.time, TIMES.values()[i])
 
 
 # Only in test apps.
@@ -162,6 +183,10 @@ func _draw() -> void:
 	if OS.is_debug_build():
 		_draw_box(_meter_box(), _meter.visible)
 		_write_middle("Speed meter (test app)", _meter_box().get_center() + Vector2(0, 9), 26, YELLOW if _meter.visible else ClockFace.CREAM)
+		_write("Time (test app): tap the yellow one to go back" if daylight.held else "Time (test app): it stands still, and isn't saved", _board().position + Vector2(36, 522), 26, YELLOW)
+		for i in TIMES.size():
+			_draw_box(_time(i), _is_held(i))
+			_write_middle(TIMES.keys()[i], _time(i).get_center() + Vector2(0, 9), 27, YELLOW if _is_held(i) else ClockFace.CREAM)
 	_write("Graphics", _board().position + Vector2(36, 396), 32, YELLOW)
 	for i in SPEEDS.size():
 		var box := _speed(i)

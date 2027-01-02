@@ -113,6 +113,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [ ] Check that the name Squatchie is free to use
 - [ ] Check the name Bass Squatch, the store in the game. It is a wink at a real shop, so its sign, logo, letters and colors stay our own, and the name must be easy to change
 - [ ] App icon, screenshots, store text and privacy policy
+- [ ] Take the time choice for testing out of the settings (`TIMES` in `settings_menu.gd`, `hold` in `daylight.gd`), and the speed meter. They only show in test apps, but nobody needs them any more
 - [ ] Signed release build (`.aab`) that meets Google's current target Android version
 - [ ] Closed test. New personal accounts need [at least 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), so find testers early.
 - [ ] Release

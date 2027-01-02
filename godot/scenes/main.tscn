@@ -135,11 +135,12 @@ directional_shadow_max_distance = 24.5
 
 [node name="RiverBend" parent="." instance=ExtResource("RiverBend")]
 
-[node name="Sunbeams" type="MultiMeshInstance3D" parent="."]
+[node name="Sunbeams" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("forest")]
 physics_interpolation_mode = 2
 cast_shadow = 0
 multimesh = SubResource("Beams")
 script = ExtResource("Sunbeams")
+forest = NodePath("../RiverBend/Forest")
 
 [node name="Player" parent="." node_paths=PackedStringArray("joystick") instance=ExtResource("Player")]
 position = Vector3(14.2, 0, 58.4)
@@ -264,7 +265,7 @@ mouse_filter = 2
 script = ExtResource("DayClock")
 daylight = NodePath("../../Daylight")
 
-[node name="Settings" type="Control" parent="UI" node_paths=PackedStringArray("clock")]
+[node name="Settings" type="Control" parent="UI" node_paths=PackedStringArray("clock", "daylight")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -275,6 +276,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("SettingsMenu")
 clock = NodePath("../DayClock")
+daylight = NodePath("../../Daylight")
 
 [node name="BoxMenu" type="Control" parent="UI"]
 process_mode = 3
