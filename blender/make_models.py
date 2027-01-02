@@ -7,9 +7,9 @@ Add names, such as "-- tent car", to save only those as .glb.
 
 Every model is built in Godot's directions: x is right, y is up and z points
 towards the camera, in meters. Colors are painted on the faces, so there are no
-textures. The camp things, and the trees and plants near the camp, are painted by
-make_nature.py now: don't save those from here. Materials: Paint (normal), Leaves (sways and fades), House (fades when
-you are behind it), Glow (always bright) and Flame (flickers).
+textures. The camp things and the small things in the forest get their shapes here, but
+make_nature.py paints and saves them. Materials: Paint (normal), Leaves (sways and
+fades), House (fades when you are behind it), Glow (always bright) and Flame (flickers).
 """
 import math
 import os
@@ -189,49 +189,6 @@ class Model:
 
 # --- Forest ---------------------------------------------------------------
 
-def pine(name, seed, height, radius, tiers, bare, greens):
-    m = Model(name, seed)
-    r = m.rnd
-    m.pole((0, -0.1, 0), (0, height * 0.75, 0), 0.055 * height ** 0.75 + 0.06, 0.05, BARK, n=6, wobble=0.12, mat="Leaves")
-    for i in range(3):
-        t = r.uniform(0, math.tau)
-        m.pole((0, 0.28, 0), (math.cos(t) * 0.42, -0.08, math.sin(t) * 0.42), 0.13, 0.05, BARK_DARK, n=4, mat="Leaves")
-    lean = Vector((r.uniform(-0.12, 0.12), 0, r.uniform(-0.12, 0.12)))
-    for k in range(tiers):
-        f = k / (tiers - 1)
-        low = height * (bare + (0.86 - bare) * f)
-        tall = height * (1 - bare) / tiers * (1.9 if k < tiers - 1 else 1.5)
-        wide = radius * (1 - f * 0.78) * r.uniform(0.93, 1.07)
-        n = 9 if k < tiers - 2 else 7
-        turn = r.uniform(0, math.tau)
-        c = lean * f
-        top = c * 1.1 + Vector((0, min(low + tall, height), 0))
-        pts = [top, c + Vector((0, low + tall * 0.22, 0))]
-        for i in range(2 * n):
-            t = turn + math.pi * i / n
-            out = wide * (r.uniform(0.92, 1.1) if i % 2 == 0 else r.uniform(0.62, 0.74))
-            drop = -r.uniform(0.02, 0.14) * tall if i % 2 == 0 else tall * 0.12
-            pts.append(c + Vector((math.cos(t) * out, low + drop, math.sin(t) * out)))
-        faces = []
-        for i in range(2 * n):
-            a, b = 2 + i, 2 + (i + 1) % (2 * n)
-            faces += [(0, a, b), (1, b, a)]
-        green = greens[min(int(f * len(greens)), len(greens) - 1)]
-        under = greens[0]
-        m.part(pts, faces, lambda p, up, g=green, u=under: g if up > 0 else u, mat="Leaves", vary=0.07)
-    return m
-
-
-def bush(name, seed, colors):
-    m = Model(name, seed)
-    for i in range(4):
-        t = math.tau * i / 4 + m.rnd.uniform(-0.4, 0.4)
-        s = m.rnd.uniform(0.34, 0.5)
-        m.lump((math.cos(t) * 0.36, s * 0.7, math.sin(t) * 0.3), (s, s * 0.85, s), colors[i % 2], 0.16, mat="Leaves", flat=0)
-    m.lump((0, 0.6, 0), (0.5, 0.42, 0.46), colors[2], 0.16, mat="Leaves")
-    return m
-
-
 def berries(name, on):
     """Berries for a bush. They are apart, so he can pick them."""
     m = Model(name)
@@ -253,49 +210,6 @@ def berry(name):
     for i in range(3):
         t = math.tau * i / 3
         m.leaf((0, 0.09, 0), (math.cos(t) * 0.12, 0.12, math.sin(t) * 0.12), 0.03, "#5a8a50")
-    return m
-
-
-def fern(name, seed, color):
-    m = Model(name, seed)
-    for i in range(9):
-        t = math.tau * i / 9 + m.rnd.uniform(-0.2, 0.2)
-        l = m.rnd.uniform(0.5, 0.75)
-        m.leaf((0, -0.03, 0), (math.cos(t) * l, m.rnd.uniform(0.12, 0.3), math.sin(t) * l), 0.09, color, bend=0.22, mat="Leaves", vary=0.14)
-    return m
-
-
-def grass(name, seed, color):
-    m = Model(name, seed)
-    for i in range(7):
-        t = m.rnd.uniform(0, math.tau)
-        o = Vector((m.rnd.uniform(-0.12, 0.12), 0, m.rnd.uniform(-0.12, 0.12)))
-        m.leaf(o, o + Vector((math.cos(t) * 0.12, m.rnd.uniform(0.2, 0.38), math.sin(t) * 0.1)), 0.028, color, mat="Leaves", vary=0.14)
-    return m
-
-
-def rock(name, seed, size, moss):
-    m = Model(name, seed)
-    m.lump((0, size[1] * 0.45, 0), size, lambda p, up: MOSS if moss and up > 0.72 else ROCK, 0.17, detail=1, flat=-0.05, vary=0.09)
-    return m
-
-
-def stump(name):
-    m = Model(name, 5)
-    m.pole((0, -0.05, 0), (0, 0.5, 0), 0.42, 0.32, BARK, n=9, end=WOOD_CUT, wobble=0.08)
-    m.pole((0, 0.49, 0), (0, 0.515, 0), 0.17, 0.17, "#b98550", n=8)
-    for i in range(5):
-        t = math.tau * i / 5 + 0.3
-        m.pole((math.cos(t) * 0.25, 0.2, math.sin(t) * 0.25), (math.cos(t) * 0.68, -0.05, math.sin(t) * 0.68), 0.13, 0.05, BARK_DARK, n=5)
-    return m
-
-
-def fallen_log(name):
-    m = Model(name, 6)
-    m.pole((-1.7, 0.3, 0.1), (1.6, 0.27, -0.08), 0.34, 0.27, BARK, n=8, end=WOOD_CUT, wobble=0.07)
-    m.lump((-0.5, 0.53, 0.02), (0.75, 0.1, 0.25), MOSS, 0.15)
-    m.lump((0.8, 0.5, -0.04), (0.4, 0.08, 0.2), "#5c7a40", 0.15)
-    m.pole((0.4, 0.4, 0), (0.7, 0.95, 0.15), 0.08, 0.04, BARK_DARK, n=5)
     return m
 
 
@@ -1068,58 +982,6 @@ def brambles(name):
 
 # --- Small sights ----------------------------------------------------------
 
-def pine_giant(name):
-    """The oldest tree of the forest. You could sleep in the hollow at its foot."""
-    m = Model(name, 48)
-    r = m.rnd
-    n = 14
-    rings = ((-0.1, 2.0), (0.5, 1.55), (1.6, 1.25), (3.2, 1.08), (6.0, 0.85), (10.5, 0.3))
-    pts = []
-    for y, rad in rings:
-        for i in range(n):
-            t = math.tau * i / n
-            ridge = 1 + (0.14 if i % 2 else -0.06) * (1.3 if y < 1 else 0.7) + r.uniform(-0.03, 0.03)
-            pts.append((math.sin(t) * rad * ridge, y, math.cos(t) * rad * ridge))
-    m.part(pts, [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(5) for i in range(n)],
-           lambda p, up: "#7a4a33" if p.y > 0.6 else "#6a4030", mat="Leaves", vary=0.12)
-    # Roots that crawl over the ground.
-    for i in range(9):
-        t = math.tau * (i + 0.5) / 9
-        long = r.uniform(2.6, 3.5)
-        mid = Vector((math.sin(t + 0.12) * 2.1, 0.22, math.cos(t + 0.12) * 2.1))
-        m.pole((math.sin(t) * 1.2, 0.85, math.cos(t) * 1.2), mid, 0.42, 0.24, "#6a4030", n=6, mat="Leaves", vary=0.1)
-        m.pole(mid, (math.sin(t - 0.08) * long, -0.08, math.cos(t - 0.08) * long), 0.24, 0.07, "#5c382a", n=6, mat="Leaves", vary=0.1)
-    # The hollow, on the side of the camera.
-    door = [(-0.62, 0.02), (-0.66, 0.7), (-0.42, 1.35), (0.05, 1.75), (0.45, 1.3), (0.62, 0.65), (0.6, 0.02)]
-    lean = lambda y: 1.86 - 0.36 * min(y, 1.6)
-    m.part([(x * 1.22, y * 1.1, lean(y) - 0.02) for x, y in door], [tuple(range(7))], "#4a2b20", mat="Leaves", fix=False)
-    m.part([(x, y, lean(y) + 0.03) for x, y in door], [tuple(range(7))], "#1d120e", mat="Leaves", fix=False, vary=0)
-    for x, y, z, s in ((-1.25, 0.55, 0.95, 0.4), (1.3, 0.8, 0.6, 0.34), (0.9, 0.35, 1.5, 0.3)):
-        m.lump((x, y, z), (s, s * 0.45, s * 0.7), MOSS, 0.15, mat="Leaves")
-    for x, y in ((-0.98, 2.2), (-0.8, 2.6), (-1.02, 2.95)):
-        m.lump((x, y, 0.72), (0.3, 0.06, 0.22), "#d9a066", 0.08, mat="Leaves")
-    for a, y in ((0.9, 3.6), (4.2, 3.2), (2.6, 4.1)):
-        m.pole((math.sin(a) * 0.9, y, math.cos(a) * 0.9), (math.sin(a) * 2.3, y + 0.5, math.cos(a) * 2.3), 0.16, 0.05, BARK_DARK, n=5, mat="Leaves")
-    tiers = 7
-    for k in range(tiers):
-        f = k / (tiers - 1)
-        low, tall, wide = 4.4 + 7.0 * f, 3.4 - 1.0 * f, 3.9 * (1 - f * 0.76)
-        c = 13 if k < 5 else 9
-        turn = r.uniform(0, math.tau)
-        p = [(0, low + tall, 0), (0, low + tall * 0.25, 0)]
-        for i in range(2 * c):
-            t = turn + math.pi * i / c
-            out = wide * (r.uniform(0.9, 1.1) if i % 2 == 0 else r.uniform(0.66, 0.78))
-            p.append((math.cos(t) * out, low + (-r.uniform(0.05, 0.16) * tall if i % 2 == 0 else tall * 0.1), math.sin(t) * out))
-        faces = []
-        for i in range(2 * c):
-            a, b = 2 + i, 2 + (i + 1) % (2 * c)
-            faces += [(0, a, b), (1, b, a)]
-        green = ("#1f4a3c", "#25533f", "#2c5f45", "#336a4a")[min(3, int(f * 4))]
-        m.part(p, faces, lambda q, up, g=green: g if up > 0 else "#1b3f36", mat="Leaves", vary=0.08)
-    return m
-
-
 def standing_stone(name):
     """One stone of the ring. Nobody knows who put them there."""
     m = Model(name, 49)
@@ -1175,26 +1037,11 @@ def canoe(name):
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(OUT, exist_ok=True)
-    DEEP = ["#1f4640", "#285449", "#316152"]
-    FRESH = ["#2b5745", "#386a4d", "#467a55"]
-    berry_bush = bush("bush_berry", 6, ["#33604a", "#3d6d4b", "#4a7c52"])
+    # make_nature.py paints the rest: the forest, and the things at the camp.
     models = [
-        pine("pine_a", 1, 6.0, 1.75, 5, 0.17, DEEP), pine("pine_b", 2, 5.0, 1.6, 4, 0.16, FRESH),
-        pine("pine_c", 3, 7.4, 1.8, 6, 0.24, DEEP), pine("pine_small", 4, 2.6, 0.95, 3, 0.12, ["#4c7a48", "#5d8d4f", "#70a05a"]),
-        bush("bush_a", 5, ["#2f5a43", "#386648", "#447551"]), berry_bush, berries("berries", berry_bush), berry("berry"),
-        fern("fern", 7, "#5a8a50"), grass("grass", 8, "#6c9254"),
-        rock("rock_a", 9, (0.75, 0.6, 0.62), True), rock("rock_b", 10, (0.45, 0.34, 0.4), False),
-        stump("stump"), fallen_log("fallen_log"), mushrooms("mushrooms"),
-        old_log("old_log"), rock_pile("rock_pile"), mushrooms_tan("mushrooms_tan"), flowers("flowers"), reeds("reeds"),
-        tent("tent"), tent_things("tent_things"), tent_cloth("tent_cloth"), tent_bag("tent_bag"), bear_box("bear_box"), bear_box_big("bear_box_big"), tent_deck("tent_deck"), cook_pot("cook_pot"),
-        car("car"), fire_pit("fire_pit"), fire_logs("fire_logs"), flames("flames"), log_bench("log_bench"), wood_pile("wood_pile"),
-        firewood("firewood"), wood_rack("wood_rack"), cut_stump("cut_stump"),
-        chopping_block("chopping_block"), camp_chair("camp_chair"), cooler("cooler"), lantern("lantern"),
-        sock_line("sock_line"), barrier("barrier"),
+        berry("berry"), car("car"), flames("flames"), barrier("barrier"),
         coffee_shop("coffee_shop"), soon_sign("soon_sign"), forest_sign("forest_sign"),
-        picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), step_stone("step_stone"),
-        rockslide("rockslide"), fallen_tree("fallen_tree"), brambles("brambles"),
-        pine_giant("pine_giant"), standing_stone("standing_stone"), canoe("canoe"),
+        picnic_shelter("picnic_shelter"), picnic_table("picnic_table"), bridge("bridge"), bridge_rail("bridge_rail"), canoe("canoe"),
     ]
     wanted = [m.name for m in models if m.name in sys.argv]
     objects = [m.save(not wanted or m.name in wanted) for m in models]

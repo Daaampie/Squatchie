@@ -2,11 +2,11 @@
 
 Run from the repo root, after paint_nature.py (needs bpy, or Blender itself):
     python3 blender/make_nature.py
-Add names, such as "painted_pine_a tent", to make only those.
+Add names, such as "pine_a tent", to make only those.
 
-The camp things have exactly the shape that make_models.py gives them. Only their
-paint is new: every face shows a piece of nature_paint.png. The trees and plants get
-new shapes of the same size, with "painted_" before their name.
+Every face shows a piece of nature_paint.png. The camp things and the small things in
+the forest have the shape that make_models.py gives them. The trees, bushes, ferns,
+grass and rocks are made here.
 """
 import math
 import os
@@ -23,9 +23,14 @@ WIDE, HIGH = 2048, 1024
 # What a color is made of. Everything else is smooth paint.
 KIND = {BARK: "bark", BARK_DARK: "bark", WOOD: "plank", WOOD_DARK: "plank", WOOD_CUT: "plank", MOSS: "moss", "#5c7a40": "moss", ROCK: "rock",
         "#1f1a19": "soot", "#2b2523": "soot", "#5d5852": "soot", "#8a4a28": "end", CANVAS: "canvas", "#cdb27a": "canvas", "#cfb67e": "canvas", "#e9d4a0": "canvas", "#f0dcab": "canvas", "#c2a66e": "canvas",
+        "#6b4a38": "bark", "#7a4a33": "bark", "#6a4030": "bark", "#5c382a": "bark", "#5a4030": "bark", "#87918c": "rock", "#939d98": "rock", "#75827f": "rock",
+        "#34503c": "leaves", "#3e5a3f": "leaves", "#4a4a38": "leaves", "#3c6b4b": "bough",
         "#c08a55": "plank", "#b27f4e": "plank", "#cb9862": "plank", "#b98650": "plank"}
 # These pieces of the picture have their own colors already.
 IN_COLOR = {"bark", "moss_log", "moss_rock", "rock", "soot", "moss"}
+
+# These are lighter than the picture, so they are easy to see.
+LIGHTER = {"#939d98": "#e4e2d8", "#87918c": "#d2d2ca"}
 
 
 class Painted(Model):
@@ -86,7 +91,7 @@ class Painted(Model):
             n = sum((pts[i].cross(pts[(i + 1) % len(pts)]) for i in range(len(pts))), Vector())
             c = color(middle, n.normalized().y if n.length > 1e-9 else 1) if callable(color) else color
             k = kind or KIND.get(c, "plain")
-            self.add(pts, [range(len(f))], [self.place(pts, k)], AS_PAINTED if k in IN_COLOR else c, mat, vary)
+            self.add(pts, [range(len(f))], [self.place(pts, k)], LIGHTER.get(c, AS_PAINTED) if k in IN_COLOR else c, mat, vary)
         if fix:
             bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts[-sum(len(f) for f in faces):], dist=1e-5)
             self.bm.faces.ensure_lookup_table()
@@ -190,6 +195,34 @@ def trunk(m, height, r0, turn=0.0):
         m.pole((math.cos(t) * r0 * 0.3, r0 * 1.7, math.sin(t) * r0 * 0.3), (math.cos(t) * out, -0.08, math.sin(t) * out), r0 * 0.62, r0 * 0.2, BARK, n=4)
 
 
+def layer(m, n, c, top, low, tall, wide, base, tip):
+    """One layer of a tree: n boughs that hang down around the middle c."""
+    r = m.rnd
+    turn = r.uniform(0, math.tau)
+    light = mix(base, tip, 0.45)
+    for i in range(n):
+        x, y, w, h = r.choice(TILES["bough"])
+        mid = turn + math.tau * (i + r.uniform(-0.12, 0.12)) / n
+        out, drop = wide * r.uniform(0.92, 1.12), r.uniform(0.04, 0.16) * tall
+        half = math.pi / n
+        # Around the edge: a notch, a side point, a small notch, the big point and back.
+        rim = [(-1.12, 0.66, -0.13), (-0.62, 0.9, 0.01), (-0.36, 0.8, -0.07), (0, 1, 1), (0.36, 0.8, -0.07), (0.62, 0.9, 0.01), (1.12, 0.66, -0.13)]
+        pts, uv = [top], [(x + w / 2, y + 2)]
+        for a, far, d in rim:
+            t = mid + a * half
+            far *= out * (r.uniform(0.95, 1.05) if a else 1)
+            pts.append(c + Vector((math.cos(t) * far, low - (drop if d == 1 else d * tall), math.sin(t) * far)))
+            uv.append((x + 3 + (a / 1.12 + 1) / 2 * (w - 6), y + (0.985 if a == 0 else 0.93 if abs(a) == 0.62 else 0.8) * h))
+        # The crest of the bough lies higher than its sides, so it catches the light.
+        crest = top.lerp(pts[4], 0.62) + Vector((0, 0.05 * tall, 0))
+        pts.append(crest)
+        uv.append((x + w / 2, y + 0.6 * h))
+        shade = mix(base, "#16302c", 0.25)
+        colors = [shade] + [shade if abs(a) > 1 else light if a == 0 else base for a, _, _ in rim] + [base]
+        faces = [(0, 2, 1), (0, 8, 2), (8, 3, 2), (8, 4, 3), (8, 5, 4), (8, 6, 5), (0, 6, 8), (0, 7, 6)]
+        m.add(pts, faces, [[uv[j] for j in f_] for f_ in faces], colors, vary=0.06)
+
+
 def pine(name, seed, height, radius, tiers, bare, greens, boughs=8):
     """The same tree as before: as tall, as wide and with as many layers. Every layer now
     hangs down in boughs, with points on their sides."""
@@ -203,32 +236,9 @@ def pine(name, seed, height, radius, tiers, bare, greens, boughs=8):
         tall = height * (1 - bare) / tiers * (1.9 if k < tiers - 1 else 1.5)
         wide = radius * (1 - f * 0.78) * r.uniform(0.95, 1.07)
         n = max(5, boughs - (k >= tiers - 2) - 2 * (k == tiers - 1))
-        turn, c = r.uniform(0, math.tau), lean * f
-        top = c * 1.1 + Vector((0, min(low + tall, height), 0))
+        c = lean * f
         # Darker at the bottom of the tree, and light on the points.
-        base, tip = greens[min(int(f * len(greens)), len(greens) - 1)], greens[-1]
-        light = mix(base, tip, 0.45)
-        for i in range(n):
-            x, y, w, h = r.choice(TILES["bough"])
-            mid = turn + math.tau * (i + r.uniform(-0.12, 0.12)) / n
-            out, drop = wide * r.uniform(0.92, 1.12), r.uniform(0.04, 0.16) * tall
-            half = math.pi / n
-            # Around the edge: a notch, a side point, a small notch, the big point and back.
-            rim = [(-1.12, 0.66, -0.13), (-0.62, 0.9, 0.01), (-0.36, 0.8, -0.07), (0, 1, 1), (0.36, 0.8, -0.07), (0.62, 0.9, 0.01), (1.12, 0.66, -0.13)]
-            pts, uv = [top], [(x + w / 2, y + 2)]
-            for a, far, d in rim:
-                t = mid + a * half
-                far *= out * (r.uniform(0.95, 1.05) if a else 1)
-                pts.append(c + Vector((math.cos(t) * far, low - (drop if d == 1 else d * tall), math.sin(t) * far)))
-                uv.append((x + 3 + (a / 1.12 + 1) / 2 * (w - 6), y + (0.985 if a == 0 else 0.93 if abs(a) == 0.62 else 0.8) * h))
-            # The crest of the bough lies higher than its sides, so it catches the light.
-            crest = top.lerp(pts[4], 0.62) + Vector((0, 0.05 * tall, 0))
-            pts.append(crest)
-            uv.append((x + w / 2, y + 0.6 * h))
-            shade = mix(base, "#16302c", 0.25)
-            colors = [shade] + [shade if abs(a) > 1 else light if a == 0 else base for a, _, _ in rim] + [base]
-            faces = [(0, 2, 1), (0, 8, 2), (8, 3, 2), (8, 4, 3), (8, 5, 4), (8, 6, 5), (0, 6, 8), (0, 7, 6)]
-            m.add(pts, faces, [[uv[j] for j in f_] for f_ in faces], colors, vary=0.06)
+        layer(m, n, c, c * 1.1 + Vector((0, min(low + tall, height), 0)), low, tall, wide, greens[min(int(f * len(greens)), len(greens) - 1)], greens[-1])
     return m
 
 
@@ -330,17 +340,60 @@ def fallen_log(name):
     return m
 
 
+def pine_giant(name):
+    """The oldest tree of the forest. You could sleep in the hollow at its foot."""
+    m = Painted(name, 48)
+    r = m.rnd
+    n = 14
+    rings = ((-0.1, 2.0), (0.5, 1.55), (1.6, 1.25), (3.2, 1.08), (6.0, 0.85), (10.5, 0.3))
+    pts = []
+    for y, rad in rings:
+        for i in range(n):
+            t = math.tau * i / n
+            ridge = 1 + (0.14 if i % 2 else -0.06) * (1.3 if y < 1 else 0.7) + r.uniform(-0.03, 0.03)
+            pts.append((math.sin(t) * rad * ridge, y, math.cos(t) * rad * ridge))
+    m.part(pts, [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(5) for i in range(n)],
+           lambda p, up: "#7a4a33" if p.y > 0.6 else "#6a4030", mat="Leaves", vary=0.12)
+    # Roots that crawl over the ground.
+    for i in range(9):
+        t = math.tau * (i + 0.5) / 9
+        long = r.uniform(2.6, 3.5)
+        mid = Vector((math.sin(t + 0.12) * 2.1, 0.22, math.cos(t + 0.12) * 2.1))
+        m.pole((math.sin(t) * 1.2, 0.85, math.cos(t) * 1.2), mid, 0.42, 0.24, "#6a4030", n=6, mat="Leaves", vary=0.1)
+        m.pole(mid, (math.sin(t - 0.08) * long, -0.08, math.cos(t - 0.08) * long), 0.24, 0.07, "#5c382a", n=6, mat="Leaves", vary=0.1)
+    # The hollow, on the side of the camera.
+    door = [(-0.62, 0.02), (-0.66, 0.7), (-0.42, 1.35), (0.05, 1.75), (0.45, 1.3), (0.62, 0.65), (0.6, 0.02)]
+    lean = lambda y: 1.86 - 0.36 * min(y, 1.6)
+    m.part([(x * 1.22, y * 1.1, lean(y) - 0.02) for x, y in door], [tuple(range(7))], "#4a2b20", mat="Leaves", fix=False)
+    m.part([(x, y, lean(y) + 0.03) for x, y in door], [tuple(range(7))], "#1d120e", mat="Leaves", fix=False, vary=0)
+    for x, y, z, s in ((-1.25, 0.55, 0.95, 0.4), (1.3, 0.8, 0.6, 0.34), (0.9, 0.35, 1.5, 0.3)):
+        m.lump((x, y, z), (s, s * 0.45, s * 0.7), MOSS, 0.15, mat="Leaves")
+    for x, y in ((-0.98, 2.2), (-0.8, 2.6), (-1.02, 2.95)):
+        m.lump((x, y, 0.72), (0.3, 0.06, 0.22), "#d9a066", 0.08, mat="Leaves")
+    for a, y in ((0.9, 3.6), (4.2, 3.2), (2.6, 4.1)):
+        m.pole((math.sin(a) * 0.9, y, math.cos(a) * 0.9), (math.sin(a) * 2.3, y + 0.5, math.cos(a) * 2.3), 0.16, 0.05, BARK_DARK, n=5, mat="Leaves")
+    greens = ["#25564a", "#2b6150", "#337055", "#468259"]
+    tiers = 7
+    for k in range(tiers):
+        f = k / (tiers - 1)
+        low, tall, wide = 4.4 + 7.0 * f, 3.4 - 1.0 * f, 3.9 * (1 - f * 0.76)
+        layer(m, 15 if k < 5 else 10, Vector(), Vector((0, low + tall, 0)), low, tall, wide, greens[min(3, int(f * 4))], greens[3])
+    return m
+
+
 BERRY_BUSH = ["#3d7350", "#4a8552", "#5f955a"]
 DEEP, FRESH = ["#25564a", "#2f6a52", "#468259"], ["#30664c", "#437d52", "#5d965a"]
 MAKERS = {
-    "painted_pine_a": lambda n: pine(n, 1, 6.0, 1.75, 5, 0.17, DEEP, 9), "painted_pine_b": lambda n: pine(n, 2, 5.0, 1.6, 4, 0.16, FRESH),
-    "painted_pine_c": lambda n: pine(n, 3, 7.4, 1.8, 6, 0.24, DEEP, 9), "painted_pine_small": lambda n: pine(n, 4, 2.6, 0.95, 3, 0.12, ["#5d9148", "#78a84f", "#9cc05e"], 7),
-    "painted_bush_a": lambda n: bush(n, 5, ["#37694a", "#437a4c", "#568b53"]), "painted_fern": lambda n: fern(n, 7, "#4f8247"),
-    "painted_bush_berry": lambda n: bush(n, 6, BERRY_BUSH), "painted_berries": lambda n: old.berries(n, bush("painted_bush_berry", 6, BERRY_BUSH)),
-    "painted_grass": lambda n: grass(n, 8, "#6f9a4b"), "painted_rock_a": lambda n: rock(n, 9, (0.75, 0.6, 0.62), True),
-    "painted_rock_b": lambda n: rock(n, 10, (0.45, 0.34, 0.4), False), "painted_stump": stump, "painted_fallen_log": fallen_log,
+    "pine_a": lambda n: pine(n, 1, 6.0, 1.75, 5, 0.17, DEEP, 9), "pine_b": lambda n: pine(n, 2, 5.0, 1.6, 4, 0.16, FRESH),
+    "pine_c": lambda n: pine(n, 3, 7.4, 1.8, 6, 0.24, DEEP, 9), "pine_small": lambda n: pine(n, 4, 2.6, 0.95, 3, 0.12, ["#5d9148", "#78a84f", "#9cc05e"], 7),
+    "bush_a": lambda n: bush(n, 5, ["#37694a", "#437a4c", "#568b53"]), "fern": lambda n: fern(n, 7, "#4f8247"),
+    "bush_berry": lambda n: bush(n, 6, BERRY_BUSH), "berries": lambda n: old.berries(n, bush("bush_berry", 6, BERRY_BUSH)),
+    "grass": lambda n: grass(n, 8, "#6f9a4b"), "rock_a": lambda n: rock(n, 9, (0.75, 0.6, 0.62), True),
+    "rock_b": lambda n: rock(n, 10, (0.45, 0.34, 0.4), False), "stump": stump, "fallen_log": fallen_log, "pine_giant": pine_giant,
 }
-CAMP = ["tent", "tent_things", "tent_cloth", "tent_bag", "tent_deck", "fire_pit", "fire_logs", "cook_pot", "log_bench", "wood_rack", "firewood", "cut_stump",
+# These have their shape in make_models.py.
+SHAPED = ["mushrooms", "mushrooms_tan", "flowers", "reeds", "old_log", "rock_pile", "standing_stone", "step_stone", "rockslide", "fallen_tree", "brambles", "wood_pile",
+        "tent", "tent_things", "tent_cloth", "tent_bag", "tent_deck", "fire_pit", "fire_logs", "cook_pot", "log_bench", "wood_rack", "firewood", "cut_stump",
         "chopping_block", "camp_chair", "cooler", "lantern", "sock_line", "bear_box", "bear_box_big"]
 
 
@@ -348,7 +401,7 @@ if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     wanted = sys.argv[1:]
     old.Model = Painted
-    for name in CAMP:
+    for name in SHAPED:
         MAKERS[name] = getattr(old, name)
     for name, make in MAKERS.items():
         if not wanted or name in wanted:

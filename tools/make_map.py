@@ -301,15 +301,10 @@ PROPS = {
     "rockslide": ("box", (8.0, 4, 2.6), 2), "fallen_tree": ("box", (9.0, 3, 1.6), 1.5), "brambles": ("box", (7.4, 3, 1.8), 1.5),
 }
 
-# The corner of the camp is painted already. There, these get their new model from make_nature.py.
-PAINTED = ["pine_a", "pine_b", "pine_c", "pine_small", "bush_a", "bush_berry", "fern", "rock_a", "rock_b", "stump", "fallen_log"]
-PROPS |= {"painted_" + name: PROPS[name] for name in PAINTED}
-
 # Props where he can do something: the script for it, and how close he has to be.
 SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1), "bush_berry": ("berry_bush", 1.7), "bear_box": ("bear_box", 2.0)}
-SPOTS |= {"painted_" + name: SPOTS[name] for name in ("pine_small", "bush_berry")}
 # Models that are apart from the rest, because they can disappear.
-EXTRA = {"bush_berry": "berries", "painted_bush_berry": "painted_berries"}
+EXTRA = {"bush_berry": "berries"}
 # These have their own scene, made by hand.
 HANDMADE = ["bear_box", "bridge_rail", "tent", "store", "rock_pile", "picnic_shelter", "sock_line", "rockslide"]
 
@@ -335,7 +330,7 @@ def write_props():
         lines.append(f'[node name="{title}" type="{root}"]\n')
         lines.append('[node name="Model" parent="." instance=ExtResource("Model")]\n')
         if name in EXTRA:
-            lines.append(f'[node name="{EXTRA[name].removeprefix("painted_").capitalize()}" parent="." instance=ExtResource("Extra")]\n')
+            lines.append(f'[node name="{EXTRA[name].capitalize()}" parent="." instance=ExtResource("Extra")]\n')
         if shape:
             lines.append(f'[node name="Collision" type="CollisionShape3D" parent="."]\nposition = Vector3(0, {shape[2]}, 0)\nshape = SubResource("Shape")\n')
         if name in SPOTS:
@@ -656,11 +651,10 @@ def write_scene():
             '[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="water"]',
             '[ext_resource type="ArrayMesh" path="res://assets/models/ground.obj" id="ground_mesh"]',
             '[ext_resource type="ArrayMesh" path="res://assets/models/grass.res" id="grass"]',
-            '[ext_resource type="ArrayMesh" path="res://assets/models/painted_grass.res" id="painted_grass"]',
             '[ext_resource type="Texture2D" path="res://assets/textures/ground_paint.png" id="ground_paint"]\n']
     area = f"shader_parameter/mask = ExtResource(\"mask\")\nshader_parameter/mask_from = Vector2{FROM}\nshader_parameter/mask_size = Vector2{SIZE}\n"
     middle = (FROM[0] + SIZE[0] / 2, FROM[1] + SIZE[1] / 2)
-    out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nshader = ExtResource("ground")\nshader_parameter/dew_drops = ExtResource("dew_drops")\nshader_parameter/paint = ExtResource("ground_paint")\nshader_parameter/painted_corner = Vector2({CAMP_EAST}, {CAMP_NORTH})\n{area}')
+    out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nshader = ExtResource("ground")\nshader_parameter/dew_drops = ExtResource("dew_drops")\nshader_parameter/paint = ExtResource("ground_paint")\n{area}')
     out.append(f'[sub_resource type="ShaderMaterial" id="WaterMat"]\nshader = ExtResource("water")\n{area}')
     out.append(f'[sub_resource type="PlaneMesh" id="WaterMesh"]\nmaterial = SubResource("WaterMat")\nsize = Vector2{SIZE}\n')
     out.append('[sub_resource type="WorldBoundaryShape3D" id="Bottom"]\nplane = Plane(0, 1, 0, -4)\n')
@@ -676,14 +670,14 @@ def write_scene():
     tiles = {}
     spots = grass_spots()
     for spot in (p for p in spots if not on_prints(p[0], p[2])):
-        tiles.setdefault((int(spot[0] // 20), int(spot[2] // 20), in_camp(spot[0], spot[2])), []).append(spot)
-    for i, ((_, _, painted), tile) in enumerate(tiles.items()):
+        tiles.setdefault((int(spot[0] // 20), int(spot[2] // 20)), []).append(spot)
+    for i, tile in enumerate(tiles.values()):
         buffer = []
         for x, y, z, turn, size in tile:
             for row, pos in zip(basis(turn, size), (x, y, z)):
                 buffer += [number(v) for v in row] + [number(pos)]
         out.append(f'[sub_resource type="MultiMesh" id="Grass{i}"]\ntransform_format = 1\ninstance_count = {len(tile)}\n'
-                   f'mesh = ExtResource("{"painted_" if painted else ""}grass")\nbuffer = PackedFloat32Array({", ".join(buffer)})\n')
+                   f'mesh = ExtResource("grass")\nbuffer = PackedFloat32Array({", ".join(buffer)})\n')
 
     out.append('[node name="RiverBend" type="Node3D"]\n')
     out.append('[node name="Ground" type="StaticBody3D" parent="."]\nscript = ExtResource("ground_script")\n')
@@ -736,8 +730,7 @@ def write_scene():
             count[prop] = count.get(prop, 0) + 1
             name = "".join(p.capitalize() for p in prop.split("_")) + (str(count[prop]) if sum(g[0] == prop for g in group) > 1 else "")
             m = basis(turn, size, lean)
-            look_ = "painted_" + prop if prop in PAINTED and in_camp(x, z) else prop
-            out.append(f'[node name="{name}" parent="{title}" instance=ExtResource("{look_}")]\ntransform = Transform3D({", ".join(number(v) for v in m.flatten())}, {number(x)}, {number(y)}, {number(z)})\n')
+            out.append(f'[node name="{name}" parent="{title}" instance=ExtResource("{prop}")]\ntransform = Transform3D({", ".join(number(v) for v in m.flatten())}, {number(x)}, {number(y)}, {number(z)})\n')
     out.append(f'[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]\nposition = Vector3({FIRE[0]}, 0, {FIRE[1]})\n')
     out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.75, 1.1, 51.4)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')

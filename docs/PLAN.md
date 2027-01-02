@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** paint the trees and ground on the rest of the map, with plants and rocks: the second graphics step of Phase 2.
+**Next task:** a second look at the details of the camp, the third graphics step of Phase 2. It starts after Daampie's yes.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -91,8 +91,8 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 
 - [ ] **Graphics.** The first step, right after the glimpse chapter: paint the rest of the game like Bass Squatch. Read [the art direction](ART_DIRECTION.md) first. Every step gets before and after pictures and a speed check on the Pixel 10a, we track fps, memory use and app size, and we can stop when it is pretty enough:
   - [x] A small test area: the camp corner. Daampie: "Yes everything works beautifully!!" How it works and the measurements: [the art direction](ART_DIRECTION.md#the-painted-camp-corner)
-  - [ ] Trees and ground, with plants and rocks
-  - [ ] The camp
+  - [x] Trees and ground, with plants and rocks, on the whole map, with the road and the river banks. Daampie: "Works and runs perfect!"
+  - [ ] The camp. Its things are painted already, in the first step. Left: a second look at the details
   - [ ] Buildings and vehicles: the coffee shop, the picnic shelter and the car
   - [ ] The guy
   - [ ] Living nature: moving water, bending grass, fireflies and sunbeams, and his footprints

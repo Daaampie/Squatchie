@@ -40,9 +40,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/stew_bowl.glb" id="Extra9"]
 
-[ext_resource type="PackedScene" path="res://assets/models/painted_pine_a.glb" id="Extra10"]
-
-[ext_resource type="PackedScene" path="res://assets/models/pine_a.glb" id="Extra11"]
+[ext_resource type="PackedScene" path="res://assets/models/pine_a.glb" id="Extra10"]
 
 [ext_resource type="Script" path="res://scripts/camera_view.gd" id="CameraView"]
 
@@ -337,4 +335,4 @@ guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
 store = NodePath("../StoreInside")
 places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent"), NodePath("../RiverBend/Camp/BearBox")]
-extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9"), ExtResource("Extra10"), ExtResource("Extra11")])
+extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9"), ExtResource("Extra10")])
