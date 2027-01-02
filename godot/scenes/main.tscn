@@ -146,10 +146,11 @@ forest = NodePath("../RiverBend/Forest")
 position = Vector3(14.2, 0, 58.4)
 joystick = NodePath("../UI/Joystick")
 
-[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "world", "mist", "beams", "fade")]
+[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "moon_on_him", "world", "mist", "beams", "fade")]
 script = ExtResource("Daylight")
 sun = NodePath("../Sun")
 moon = NodePath("../Moon")
+moon_on_him = NodePath("../Player/Moonlight")
 world = NodePath("../WorldEnvironment")
 mist = NodePath("../RiverBend/Mist")
 beams = NodePath("../Sunbeams")

@@ -109,6 +109,9 @@ func _ready() -> void:
 	_meal.hide()
 	_big_pack.hide()
 	_camera.hide()
+	# The second layer is for the moonlight that shines on him alone.
+	for part: VisualInstance3D in $Body.find_children("*", "VisualInstance3D", true, false):
+		part.layers |= 2
 	wallet.got.connect(_on_got)
 	bag.changed.connect(_show_logs)
 	_show_logs()

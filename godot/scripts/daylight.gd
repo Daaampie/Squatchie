@@ -37,9 +37,9 @@ const GOLDEN_LOOK := {
 	"fog_from": 13.0, "fog_to": 38.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.16, "beams": 0.9,
 }
 const SUNSET_LOOK := {
-	"sun_angle": -23.0, "sun_color": Color(1.0, 0.63, 0.27), "sun": 6.4, "moon": 0.0,
-	"ambient_color": Color(0.45, 0.46, 0.84), "ambient": 1.0,
-	"sky": Color(1.0, 0.68, 0.5), "mist": Color(1.0, 0.72, 0.62), "night": 0.4,
+	"sun_angle": -23.0, "sun_color": Color(1.0, 0.7, 0.4), "sun": 5.4, "moon": 0.0,
+	"ambient_color": Color(0.44, 0.52, 0.84), "ambient": 1.05,
+	"sky": Color(0.96, 0.7, 0.55), "mist": Color(0.96, 0.76, 0.64), "night": 0.4,
 	"fog_from": 13.0, "fog_to": 36.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.14, "beams": 0.75,
 }
 const NIGHT_LOOK := {
@@ -51,6 +51,8 @@ const NIGHT_LOOK := {
 
 @export var sun: DirectionalLight3D
 @export var moon: DirectionalLight3D
+## Moonlight for him alone, so you still see him when the forest is dark.
+@export var moon_on_him: OmniLight3D
 @export var world: WorldEnvironment
 @export var mist: MeshInstance3D
 @export var beams: Sunbeams
@@ -211,6 +213,8 @@ func _show(look: Dictionary) -> void:
 	sun.visible = outdoors and look.sun > 0.0
 	moon.light_energy = look.moon
 	moon.visible = outdoors and look.moon > 0.0
+	moon_on_him.light_energy = look.moon * 2.8
+	moon_on_him.visible = moon.visible
 	var env := world.environment
 	env.ambient_light_color = look.ambient_color
 	env.ambient_light_energy = look.ambient

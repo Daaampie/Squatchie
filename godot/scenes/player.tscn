@@ -98,3 +98,12 @@ shape = SubResource("Shape")
 root_node = NodePath("../Body/Guy")
 tree_root = SubResource("Tree")
 anim_player = NodePath("../Body/Guy/AnimationPlayer")
+
+[node name="Moonlight" type="OmniLight3D" parent="."]
+position = Vector3(-0.9, 2.8, 2.2)
+visible = false
+light_color = Color(0.78, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+light_cull_mask = 2
+omni_range = 6.0
