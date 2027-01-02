@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Daampie tries the speed round on the Pixel 10a. After that come the details of the camp, the third graphics step of Phase 2.
+**Next task:** a second look at the details of the camp, the third graphics step of Phase 2.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -99,7 +99,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [ ] Light, together with the final colors below
   - [ ] Nicer buttons and icons
 - [x] The fps choice in the settings, under "Graphics": 60 fps or no limit. Daampie: "works a lot better". More graphics choices can go in the same place
-- [ ] A speed round, so there is room for a bigger game: lighter shadows, mist, see-through trees and ground, with the same look. Made. Daampie still has to try it
+- [x] A speed round, so there is room for a bigger game: lighter shadows, mist, see-through trees and ground, with the same look. Daampie: "plays perfectly fine", and smoother, but about the same fps (85 at best on the road)
 - [ ] Final colors, light, mist and long shadows
 - [ ] Sound and music
 - [ ] Title screen, pause, and a short how-to-play
