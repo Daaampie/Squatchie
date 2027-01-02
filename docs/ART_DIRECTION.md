@@ -182,7 +182,7 @@ The third step gave the camp things their details, in `make_models.py`:
 
 ## The coffee shop
 
-It has the same picture and shader as Bass Squatch, so it adds only one small shadow picture (about 1 MB). `blender/paint_coffee.py` paints its signs, the chalkboard and the view through the window in the empty part of `store_paint.png`. Run it after `paint_store.py`. `blender/make_coffee_shop.py` makes the shop and the "Opening soon" board.
+It has the same picture and shader as Bass Squatch, so it adds only one small shadow picture (about 1 MB). `blender/paint_coffee.py` paints its signs, the chalkboard and the view through the window in the empty part of `store_paint.png`. Run it after `paint_store.py`. `blender/make_coffee_shop.py` makes the shop and the "Opening soon" board. The name is only written in `paint_coffee.py`. The lamps glow at night with `Bulbs` in `coffee_shop.tscn`.
 
 Signs that lean back about 20 degrees are easy to read from the high camera.
 
