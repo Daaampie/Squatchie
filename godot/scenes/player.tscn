@@ -50,6 +50,11 @@ fadeout_time = 0.2
 fadein_time = 0.15
 fadeout_time = 0.2
 
+[sub_resource type="AnimationNodeAnimation" id="SpyPose"]
+animation = &"spy"
+
+[sub_resource type="AnimationNodeBlend2" id="Spy"]
+
 [sub_resource type="AnimationNodeBlendTree" id="Tree"]
 nodes/Idle/node = SubResource("Idle")
 nodes/Idle/position = Vector2(200, 40)
@@ -71,8 +76,12 @@ nodes/EatPose/node = SubResource("EatPose")
 nodes/EatPose/position = Vector2(920, 260)
 nodes/Eat/node = SubResource("Eat")
 nodes/Eat/position = Vector2(1160, 100)
-nodes/output/position = Vector2(1400, 100)
-node_connections = [&"output", 0, &"Eat", &"Eat", 0, &"Tend", &"Eat", 1, &"EatPose", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
+nodes/SpyPose/node = SubResource("SpyPose")
+nodes/SpyPose/position = Vector2(1160, 260)
+nodes/Spy/node = SubResource("Spy")
+nodes/Spy/position = Vector2(1400, 100)
+nodes/output/position = Vector2(1640, 100)
+node_connections = [&"output", 0, &"Spy", &"Spy", 0, &"Eat", &"Spy", 1, &"SpyPose", &"Eat", 0, &"Tend", &"Eat", 1, &"EatPose", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("Script")

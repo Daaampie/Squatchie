@@ -264,6 +264,15 @@ def meal(m):
     m.lump(GRIP + Vector((0, 0.19, 0)), (0.034, 0.05, 0.018), WOOD_CUT, 0, 1)
 
 
+def camera(m):
+    """An old camera in both hands. Godot only shows it while he hides."""
+    m.bones = "Hand.R"
+    c = mirror(WRIST, -1) + Vector((0.10, -0.06, 0.03))
+    m.box(c, (0.24, 0.1, 0.15), "#35302e")
+    m.box(c + Vector((0, 0, 0.088)), (0.1, 0.08, 0.035), "#c7c2b2")
+    m.pole(c + Vector((0, -0.04, 0)), c + Vector((0, -0.14, 0)), 0.052, 0.058, "#8f8b80", n=9, end="#39586a")
+
+
 def carried(m, i):
     """Three logs on top of his backpack. Godot shows as many as he has."""
     m.bones = "Pack"
@@ -491,9 +500,25 @@ def eat(t):
     return pose
 
 
+def spy(t):
+    """He squats behind something and holds his camera ready in front of his face."""
+    breath = wave(t, 2)
+    peek = key(t, (0.3, 0), (0.4, 1), (0.6, 1), (0.7, 0))
+    pose = {"move": Vector((0, -0.25 + 0.05 * peek - 0.006 * breath, -0.04)), "Hips": turned(14)}
+    pose["Chest"] = turned(4 - 1.2 * breath)
+    pose["Head"] = turned(-14 - 4 * peek + breath, 4 * wave(t, 1))
+    pose["Beard"] = turned(-10)
+    pose["Pack"] = turned(-2)
+    for side, s in (("L", 1), ("R", -1)):
+        second = limb(pose, side, ("Arm", "Forearm"), [mirror(p, s) for p in (SHOULDER, ELBOW, WRIST)], Vector((s * 0.11, 1.24, 0.43)), Vector((s, -0.9, 0)))
+        pose[f"Hand.{side}"] = second.inverted() @ turned(-90)
+    legs(pose, {"L": (Vector((0.19, 0.14, 0.08)), 0), "R": (Vector((-0.19, 0.19, -0.10)), 26)})
+    return pose
+
+
 # Name, seconds and function. One round of the walk and run is two steps and
 # lasts one second here. Godot plays them faster, to match his speed.
-MOVES = [("idle", 6.0, idle), ("walk", 1.0, walk), ("run", 1.0, run)]
+MOVES = [("idle", 6.0, idle), ("walk", 1.0, walk), ("run", 1.0, run), ("spy", 6.0, spy)]
 # These play once.
 ACTIONS = [("chop", 0.9, chop), ("tend", 1.8, tend), ("eat", 3.0, eat)]
 FPS = 30
@@ -559,6 +584,8 @@ def main():
     meal(figures[-1])
     figures.append(Figure("big_pack", 27))
     big_pack(figures[-1])
+    figures.append(Figure("camera", 28))
+    camera(figures[-1])
     parts = []
     for figure in figures:
         weights = figure.weights

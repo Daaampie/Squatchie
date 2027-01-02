@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** chapter 6, the glimpse.
+**Next task:** the first graphics step of Phase 2, a small test area with a piece of the camp and the forest next to it.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -81,7 +81,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [x] **Chapter 3: Camp life.** Put up the tent, chop a tree, find food, cook a meal and light the campfire. Food and fire give bonuses. Details: [chapter file](chapters/03-camp-life.md).
 - [x] **Chapter 4: Store, sleeping and saving.** Buy one camp upgrade that you can see at your camp, such as a bigger bear-proof box, sleep until the next day, and save the game. *(Suggestion: until there are photos, the store buys simple things you gather, such as berries or firewood. Sleeping and saving also fit in this chapter.)* Details: [chapter file](chapters/04-store-sleeping-saving.md).
 - [x] **Chapter 5: Clues and notebook.** Find three clues that together tell you where and when to wait, and what to bring. Details: [chapter file](chapters/05-clues-and-notebook.md).
-- [ ] **Chapter 6: The glimpse.** Wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store.
+- [x] **Chapter 6: The glimpse.** Wait in the right place, spot Squatchie, take the photo before he is gone, and sell it at the store. Daampie: "Works amazingly well". Details: [chapter file](chapters/06-the-glimpse.md).
 
 **The MVP is done when** you can play on a phone from setting up camp, through the three clues, to a photo of Squatchie that you sell at the store, and your progress is saved.
 
@@ -221,6 +221,9 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | The game saves itself, so there is no save button. He can sleep in his tent at any time of the day |
 | 2027-01-01 | The first three clues: footprints with seven pebbles (the ring of stones), a trail camera on the giant tree (at night) and a licked-out pot (berry stew) |
 | 2027-01-01 | The notebook works out the answers by itself. Each clue you find fills in where, when or what to bring |
+| 2027-01-01 | Squatchie is a low-poly giant after two pictures of Daampie: red-brown fur in jagged layers, a broad nose, big bare hands and feet, and small dark eyes |
+| 2027-01-01 | Photos have three qualities: a blurry blob, "that could be him", and really him. The longer he is in the frame, the sharper it gets *(suggestion, as are the prices: 10, 25 and 50 cones)* |
+| 2027-01-01 | Squatchie comes at most once a night. A missed photo costs nothing but a new bowl of stew *(suggestion)* |
 
 ## Later (not in the MVP)
 

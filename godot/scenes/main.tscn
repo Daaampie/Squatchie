@@ -36,6 +36,16 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/trail_camera.glb" id="Extra7"]
 
+[ext_resource type="PackedScene" path="res://assets/models/squatchie.glb" id="Extra8"]
+
+[ext_resource type="PackedScene" path="res://assets/models/stew_bowl.glb" id="Extra9"]
+
+[ext_resource type="Script" path="res://scripts/camera_view.gd" id="CameraView"]
+
+[ext_resource type="Script" path="res://scripts/photo_card.gd" id="PhotoCard"]
+
+[ext_resource type="Shader" path="res://assets/materials/blurry_frame.gdshader" id="BlurryFrame"]
+
 [ext_resource type="Script" path="res://scripts/warm_up.gd" id="WarmUp"]
 
 [ext_resource type="PackedScene" path="res://scenes/store_inside.tscn" id="StoreInside"]
@@ -49,6 +59,9 @@
 [ext_resource type="Script" path="res://scripts/day_card.gd" id="DayCard"]
 
 [ext_resource type="Script" path="res://scripts/notebook.gd" id="Notebook"]
+
+[sub_resource type="ShaderMaterial" id="BlurryPaint"]
+shader = ExtResource("BlurryFrame")
 
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
@@ -146,6 +159,30 @@ guy = NodePath("../../Player")
 button = NodePath("../ActionButton")
 store = NodePath("../../StoreInside")
 
+[node name="CameraView" type="Control" parent="UI" node_paths=PackedStringArray("guy", "joystick", "camera", "action_button", "flash", "in_the_way")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("CameraView")
+guy = NodePath("../../Player")
+joystick = NodePath("../Joystick")
+camera = NodePath("../../Camera")
+action_button = NodePath("../ActionButton")
+flash = NodePath("../Flash")
+in_the_way = [NodePath("../DayClock"), NodePath("../BagCounter")]
+
+[node name="Copy" type="BackBufferCopy" parent="UI/CameraView"]
+copy_mode = 2
+show_behind_parent = true
+
+[node name="Blurry" type="ColorRect" parent="UI/CameraView/Copy"]
+material = SubResource("BlurryPaint")
+mouse_filter = 2
+
 [node name="ActionButton" type="Control" parent="UI" node_paths=PackedStringArray("guy")]
 layout_mode = 3
 anchors_preset = 3
@@ -235,6 +272,28 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("Notebook")
 
+[node name="PhotoCard" type="Control" parent="UI" groups=["photo_card"]]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("PhotoCard")
+
+[node name="Flash" type="ColorRect" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.98, 0.9, 1)
+
 [node name="Fade" type="ColorRect" parent="UI"]
 visible = false
 modulate = Color(1, 1, 1, 0)
@@ -271,4 +330,4 @@ guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
 store = NodePath("../StoreInside")
 places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent"), NodePath("../RiverBend/Camp/BearBox")]
-extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7")])
+extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9")])

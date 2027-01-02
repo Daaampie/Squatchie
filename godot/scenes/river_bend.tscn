@@ -47,6 +47,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/brambles.tscn" id="brambles"]
 [ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://scenes/clues.tscn" id="clues"]
+[ext_resource type="PackedScene" path="res://scenes/glimpse.tscn" id="glimpse"]
 [ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]
 [ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]
 [ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="ground"]
@@ -12632,6 +12633,8 @@ flicker = 0.08
 speed = 3.0
 
 [node name="Clues" parent="." instance=ExtResource("clues")]
+
+[node name="Glimpse" parent="." instance=ExtResource("glimpse")]
 
 [node name="StoreLight" type="OmniLight3D" parent="Places"]
 position = Vector3(113.0, 1.7, 51.6)

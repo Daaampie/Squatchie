@@ -73,6 +73,11 @@ func _draw() -> void:
 		draw_string(font, at + Vector2(66, PILL.y / 2.0 + 12), has, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ActionButton.CREAM)
 		draw_string(font, at + Vector2(68 + wide, PILL.y / 2.0 + 12), "/%d" % guy.bag.limit(item), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(ActionButton.CREAM, 0.7))
 		at.y += PILL.y + GAP
+	if guy.has_stew:
+		draw_style_box(pill, Rect2(at, PILL))
+		Icons.draw(self, Icons.Kind.BOWL, at + Vector2(36, PILL.y / 2.0), 0.46)
+		draw_string(font, at + Vector2(66, PILL.y / 2.0 + 9), "for him", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ActionButton.CREAM)
+		at.y += PILL.y + GAP
 	if _fed > 0:
 		var middle := Vector2(size.x - 30, at.y + 32)
 		draw_circle(middle, 30.0, Color(ActionButton.INK, 0.6), true, -1.0, true)
