@@ -34,7 +34,9 @@ func label(guy: Player) -> String:
 func use(guy: Player) -> void:
 	await guy.work(&"Tend", global_position)
 	for i in mini(guy.bag.count(Items.WOOD), _room()):
-		guy.bag.take(Items.WOOD)
+		# He may have put it somewhere else in the meantime.
+		if not guy.bag.take(Items.WOOD):
+			return
 		_add(guy.global_position + Vector3.UP * 0.9)
 		await get_tree().create_timer(0.12, false).timeout
 

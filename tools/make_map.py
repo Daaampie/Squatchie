@@ -306,7 +306,7 @@ SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1), "bus
 # Models that are apart from the rest, because they can disappear.
 EXTRA = {"bush_berry": "berries"}
 # These have their own scene, made by hand.
-HANDMADE = ["bear_box", "bridge_rail", "tent", "store"]
+HANDMADE = ["bear_box", "bridge_rail", "tent", "store", "rock_pile", "picnic_shelter", "sock_line", "rockslide"]
 
 
 def write_props():
@@ -523,6 +523,21 @@ def lay_out():
             put(small, "rock_b" if rnd.random() < 0.6 else "rock_a", x, z, rnd.uniform(0, 360), rnd.uniform(0.8, 1.2), 0, WATER - 0.12)
 
 
+# Small things that the dice put in a bad spot, found by testing: from here to there.
+MOVED = {
+    (73.47, 49.95): (72.9, 48.8), (81.51, -4.72): (79.9, -5.3), (83.04, -17.6): (84.8, -16.6),  # He got stuck for good between these rocks and the steep bank.
+    (4.93, 61.6): (2.1, 59.8),  # A stump inside a fallen log.
+    (119.77, 49.71): (120.0, 49.0),  # A rock inside the bench at the store.
+}
+
+
+def move_some():
+    for i, (prop, x, z, turn, size, lean, y) in enumerate(small):
+        for (a, b), (c, d) in MOVED.items():
+            if math.hypot(x - a, z - b) < 0.03:
+                small[i] = (prop, c, d, turn, size, lean, max(WATER - 0.12, min(0.0, look("height", c, d) * 1.02)))
+
+
 def on_prints(x, z):
     """The mud with the big footprints, in scenes/clues.tscn. Nothing grows there."""
     return abs(x - PRINTS[0]) < 2.9 and abs(z - PRINTS[1]) < 1.8
@@ -736,4 +751,5 @@ paint_noise()
 paint_dew()
 write_props()
 lay_out()
+move_some()
 write_scene()

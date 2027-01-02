@@ -15,6 +15,8 @@ var size := 1:
 		changed.emit()
 
 var _counts: Dictionary[Item, int] = {}
+# What still flies through the air to this stash. It already has a place in it.
+var _coming: Dictionary[Item, int] = {}
 
 
 func _init(what: Kind) -> void:
@@ -30,13 +32,23 @@ func limit(item: Item) -> int:
 
 
 func room(item: Item) -> int:
-	return maxi(limit(item) - count(item), 0)
+	return maxi(limit(item) - count(item) - _coming.get(item, 0), 0)
 
 
 ## Look at `room` first. This never throws anything away.
 func add(item: Item, amount := 1) -> void:
 	_counts[item] = count(item) + amount
 	changed.emit()
+
+
+## Keeps a place for things that are on their way. `arrive` puts them in one by one.
+func expect(item: Item, amount: int) -> void:
+	_coming[item] = _coming.get(item, 0) + amount
+
+
+func arrive(item: Item) -> void:
+	_coming[item] = maxi(_coming.get(item, 0) - 1, 0)
+	add(item)
 
 
 ## Returns how many it really took.
@@ -51,7 +63,8 @@ func take(item: Item, amount := 1) -> int:
 func save_state() -> Dictionary:
 	var state := {}
 	for item in Items.ALL:
-		state[item.key()] = count(item)
+		# When the game closes now, nothing gets lost on the way.
+		state[item.key()] = count(item) + _coming.get(item, 0)
 	return state
 
 

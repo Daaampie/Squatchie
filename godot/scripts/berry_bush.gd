@@ -40,6 +40,7 @@ func use(guy: Player) -> void:
 	_picked = true
 	_remember()
 	_berries.hide()
+	guy.bag.expect(Items.BERRIES, PICKS)
 	var side := guy.global_position.direction_to(global_position).cross(Vector3.UP)
 	for i in PICKS:
 		var berry: Node3D = BERRY.instantiate()

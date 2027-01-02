@@ -56,6 +56,13 @@ var hiding := false:
 		hiding = value
 		_camera.visible = value
 
+## Which way he looks.
+var facing: float:
+	get:
+		return _body.rotation.y
+	set(value):
+		_body.rotation.y = value
+
 var _spying := 0.0
 var _work: Dictionary = {}
 var _work_at := Vector3.ZERO
@@ -81,13 +88,13 @@ func save_state() -> Dictionary:
 	# In the store he comes back at the door.
 	var store: StoreVisit = get_tree().get_first_node_in_group(&"store_visit")
 	var at := store.outside_at.global_position if store.is_inside else global_position
-	return {"at": [at.x, at.y, at.z], "facing": _body.rotation.y, "wallet": wallet.save_state(), "bag": bag.save_state(), "fed_left": fed_left, "fed_for": fed_for, "stew": has_stew}
+	return {"at": [at.x, at.y, at.z], "facing": facing, "wallet": wallet.save_state(), "bag": bag.save_state(), "fed_left": fed_left, "fed_for": fed_for, "stew": has_stew}
 
 
 func load_state(state: Dictionary) -> void:
 	# A little higher, so he never starts inside the ground.
 	global_position = Vector3(state.at[0], state.at[1] + 0.05, state.at[2])
-	_body.rotation.y = state.facing
+	facing = state.facing
 	reset_physics_interpolation()
 	# The bigger backpack first, and then what is in it.
 	wallet.load_state(state.wallet)
@@ -139,10 +146,10 @@ func step_to(there: Vector3, look_at_it: Vector3) -> void:
 	resting = true
 	velocity = Vector3.ZERO
 	var way := look_at_it - there
-	var facing := _body.rotation.y + angle_difference(_body.rotation.y, atan2(way.x, way.z))
+	var turned := facing + angle_difference(facing, atan2(way.x, way.z))
 	var step := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	step.tween_property(self, ^"global_position", Vector3(there.x, global_position.y, there.z), 0.5)
-	step.tween_property(_body, ^"rotation:y", facing, 0.4)
+	step.tween_property(_body, ^"rotation:y", turned, 0.4)
 	await step.finished
 	resting = false
 
@@ -201,8 +208,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if direction:
-		var facing := atan2(direction.x, direction.z)
-		_body.rotation.y = lerp_angle(_body.rotation.y, facing, 1.0 - exp(-turn_speed * delta))
+		facing = lerp_angle(facing, atan2(direction.x, direction.z), 1.0 - exp(-turn_speed * delta))
 	_spying = move_toward(_spying, 1.0 if hiding else 0.0, delta * 4.0)
 	_animations.set(&"parameters/Spy/blend_amount", smoothstep(0.0, 1.0, _spying))
 	_animate()

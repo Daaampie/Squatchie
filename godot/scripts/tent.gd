@@ -53,6 +53,7 @@ func load_state(state: float) -> void:
 		_paint(null, null)
 		_light.show()
 		_light.strength = 1.0
+		await _nobody_inside(get_tree().get_first_node_in_group(&"player"))
 		_wall.disabled = false
 
 

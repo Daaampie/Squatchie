@@ -103,7 +103,7 @@ func _input(event: InputEvent) -> void:
 		super(event)
 		return
 	var touch := event as InputEventScreenTouch
-	if touch and touch.pressed and not touch.canceled and touch.position.distance_to(BUTTON_AT) < BUTTON_SIZE * 1.4:
+	if touch and touch.pressed and not touch.canceled and touch.position.distance_to(BUTTON_AT) < BUTTON_SIZE * 1.4 and can_open():
 		open()
 		get_viewport().set_input_as_handled()
 

@@ -55,3 +55,19 @@ The blur only covers the frame. The phone copies the screen for it while the cam
 ```sh
 godot --headless --path godot --fixed-fps 60 --script res://tests/test_glimpse.gd
 ```
+
+## The big round of bug testing
+
+Before Daampie tried this chapter, the whole game was tested: every meter of the map, every upgrade, saving at odd moments, and minutes of random taps. Two new checks look for the bugs that came out of it:
+
+```sh
+godot --headless --path godot --fixed-fps 60 --script res://tests/test_odd_moments.gd
+godot --headless --path godot --fixed-fps 60 --script res://tests/test_map.gd
+```
+
+| To keep it that way | How |
+| --- | --- |
+| A rock, tree or other small thing stands in a bad spot | Put it in `MOVED` in `tools/make_map.py`. Never remove one, because the saved game knows them by their number |
+| The screen goes dark for something new | Use `to_dark` and `to_light` in `scripts/fade.gd`. The buttons wait until it is light |
+| Something flies to his backpack | Call `expect` of the backpack first, so there is a place for it and it is saved |
+| Something is drawn by a script | Only call `queue_redraw` when something changed |

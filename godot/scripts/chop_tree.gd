@@ -11,6 +11,8 @@ const NEEDLES := preload("res://scenes/effects/needles.tscn")
 
 var _hits := 0
 var _down := false
+# While it falls. Then no new one can grow yet.
+var _falling := false
 var _stump: Node3D
 
 @onready var _tree: Node3D = $"../Model"
@@ -60,7 +62,7 @@ func use(guy: Player) -> void:
 
 ## A new tree grows, and the stump is gone.
 func grow_back() -> void:
-	if not _down:
+	if not _down or _falling:
 		return
 	_down = false
 	_hits = 0
@@ -80,7 +82,9 @@ func _leave_stump() -> void:
 
 
 func _fall(guy: Player, away: Vector3) -> void:
+	_falling = true
 	_leave_stump()
+	guy.bag.expect(Items.WOOD, LOGS)
 	var fall := create_tween()
 	fall.tween_method(_tip.bind(away), 0.0, 84.0, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	fall.tween_callback(Input.vibrate_handheld.bind(45))
@@ -90,6 +94,7 @@ func _fall(guy: Player, away: Vector3) -> void:
 	for far: float in [0.6, 1.3, 2.0]:
 		_burst(NEEDLES, global_position + away * far + Vector3.UP * 0.4)
 	_tree.hide()
+	_falling = false
 	var logs: Array[Node3D] = []
 	for i in LOGS:
 		var piece: Node3D = LOG.instantiate()

@@ -41,6 +41,12 @@ func remove(photo: Photo) -> void:
 		DirAccess.remove_absolute(photo.file())
 
 
+## Throws everything away, for a new game.
+func clear() -> void:
+	while photos:
+		remove(photos[0])
+
+
 func save_state() -> Dictionary:
 	return {"taken": taken, "photos": photos.map(func(photo: Photo) -> Array: return [photo.number, photo.quality])}
 

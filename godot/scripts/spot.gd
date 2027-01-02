@@ -29,7 +29,8 @@ func use(_guy: Player) -> void:
 	pass
 
 
-## A thing jumps in a bow into his backpack, also when he walks away.
+## A thing jumps in a bow into his backpack, also when he walks away. Call `expect` of
+## the backpack first.
 func hop(piece: Node3D, guy: Player, item: Item) -> void:
 	var from := piece.global_position
 	var jump := create_tween()
@@ -40,4 +41,4 @@ func hop(piece: Node3D, guy: Player, item: Item) -> void:
 	, 0.0, 1.0, 0.45)
 	await jump.finished
 	piece.queue_free()
-	guy.bag.add(item)
+	guy.bag.arrive(item)
