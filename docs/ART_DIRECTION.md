@@ -203,6 +203,14 @@ The room works like the one of Bass Squatch: `scenes/coffee_inside.tscn`, with `
 - **Fireflies** (`fireflies.gd`) are one drawing around the camera, like the sunbeams. The shader makes them wander, blink and avoid him.
 - **Footprints** (`footprints.gd`) come when a foot of the model touches the ground, at most 48 at once. They are clear on earth and in the dew, faint in the grass, and not there on the road, wood or stone.
 
+## The guy
+
+- `blender/make_character.py` makes his shape and how he moves, and gives every piece a material, such as `kind="jeans"`. `blender/paint_guy.py` paints them into one picture, `guy_paint.png`, with one small function for every material. Run `make_character.py` after any change; it does both in about 20 seconds.
+- Every dot of the picture knows where it is on his body. So the checks run on around his shirt and sleeves, and the strokes of his beard follow the hair.
+- Keep him readable from the high camera: big checks, clear locks of hair and a light face. Small lines there only flicker.
+- He stays the Cheerful Woodsman: same shape, colors and movements. New are the painted surfaces, soft edges on both backpacks and rounder toes on his boots.
+- The soft shadows are painted into the picture, so he costs one picture (about 1.4 MB) and a simple material (`guy.tres`).
+
 ## How a graphics step goes
 
 The steps and their order are in [the plan](PLAN.md#phase-2-polish). Daampie can stop after any step, when it is pretty enough.

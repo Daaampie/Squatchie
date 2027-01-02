@@ -3,7 +3,7 @@
 Run from the repo root:
     blender --background --factory-startup --python blender/make_character.py
 
-Same directions and paint as make_models.py: x is right on the screen, y is up and
+Same directions and sizes as make_models.py: x is right on the screen, y is up and
 he looks along z, in meters. So his left hand is at +x.
 
 To add a movement later, such as chopping, write a function like `idle` that says
@@ -17,6 +17,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paint_guy
 from make_models import BARK, BARN_RED, HERE, METAL, OUT, WOOD, WOOD_CUT, Model
 
 SKIN, BLUSH, EYE = "#e8ae88", "#dd8a6c", "#2a211f"
@@ -56,9 +57,16 @@ class Figure(Model):
     def __init__(self, name, seed):
         super().__init__(name, seed)
         self.weights = []
+        self.piece = self.bm.faces.layers.int.new("piece")
+        self.pieces = []  # (material in paint_guy.py, what it needs to know) for every piece.
 
-    def part(self, points, faces, color, **kw):
+    def part(self, points, faces, color, kind=None, data=None, **kw):
+        before = len(self.bm.faces)
         super().part(points, faces, color, **kw)
+        self.bm.faces.ensure_lookup_table()
+        for i in range(before, len(self.bm.faces)):
+            self.bm.faces[i][self.piece] = len(self.pieces)
+        self.pieces.append((kind or "plain", data or (color if isinstance(color, str) else "#ffffff")))
         for p in points:
             w = self.bones(Vector(p)) if callable(self.bones) else {self.bones: 1.0}
             self.weights.append(w)
@@ -69,6 +77,24 @@ class Figure(Model):
         k = len(rings)
         faces = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(k - 1) for i in range(n)]
         self.part(pts, faces + [tuple(range(n)), tuple(range((k - 1) * n, k * n))], color, **kw)
+
+    def pole(self, a, b, *args, **kw):
+        super().pole(a, b, *args, data=(tuple(a), tuple(b)), **kw)
+
+    def sack(self, at, size, color, taper=1.0, round=0.02, **kw):
+        """A box of cloth with soft edges, which catch the light."""
+        pts, faces = [], []
+        half = [q / 2 for q in size]
+        for y in (-half[1], -half[1] + round, half[1] - round, half[1]):
+            t = (1 - (1 - taper) * (y / size[1] + 0.5))
+            k = round if abs(y) > half[1] - round / 2 else 0
+            x, z = half[0] * t - k, half[2] * t - k
+            for sx, sz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+                corner = [(sx * x, sz * (z - round)), (sx * (x - round), sz * z)]
+                pts += [Vector((a, y, b)) + Vector(at) for a, b in (corner if sx * sz > 0 else corner[::-1])]
+        for r in range(3):
+            faces += [(r * 8 + i, r * 8 + (i + 1) % 8, r * 8 + 8 + (i + 1) % 8, r * 8 + 8 + i) for i in range(8)]
+        self.part(pts, faces + [tuple(range(8)), tuple(range(24, 32))], color, **kw)
 
     def tube(self, path, radii, color, n=8, **kw):
         """A bent sleeve or trouser leg through the points."""
@@ -99,19 +125,13 @@ def shirt_at(y, x, side):
             return z + side * math.sqrt(max(0, 1 - (x / rx) ** 2)) * rz
 
 
-def band(m, x0, x1, y0, y1, width, color, side, off):
+def band(m, x0, x1, y0, y1, width, color, side, off, kind):
     """A suspender or strap that lies on the shirt."""
     pts = []
     for i in range(9):
         y, x = y0 + (y1 - y0) * i / 8, x0 + (x1 - x0) * i / 8
         pts += [(x + dx, y, shirt_at(y, x + dx, side) + side * off) for dx in (-width / 2, width / 2)]
-    m.part(pts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(8)], color, fix=False)
-
-
-def plaid(p, up):
-    col = int((math.atan2(p.x, p.z) % math.tau) / math.tau * 16) % 2
-    row = sum(p.y > r[0] for r in SHIRT[1:]) % 2
-    return ["#c23b2b", RED_DARK, RED_DARK, CUFF][col + row * 2]
+    m.part(pts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(8)], color, fix=False, kind=kind, data=(x0, x1, y0, y1, width))
 
 
 def bend(low, high, y, soft):
@@ -124,16 +144,16 @@ def bend(low, high, y, soft):
 
 def body(m):
     m.bones = bend("Hips", "Chest", 0.78, 0.24)
-    m.loft([(0.55, 0, 0.255, 0.215), (0.70, 0.018, 0.325, 0.287)], JEANS, 16)
-    m.loft(SHIRT, plaid, 16)
+    m.loft([(0.55, 0, 0.255, 0.215), (0.70, 0.018, 0.325, 0.287)], JEANS, 16, kind="jeans")
+    m.loft(SHIRT, RED, 16, kind="shirt")
     for s in (-1, 1):
         for side in (1, -1):
-            band(m, s * 0.135, s * 0.115, 0.665, 1.21, 0.05, "#e0a83a", side, 0.012)
-        m.box((s * 0.135, 0.70, shirt_at(0.70, 0.135, 1) + 0.018), (0.055, 0.05, 0.02), "#d8c9a0")
+            band(m, s * 0.135, s * 0.115, 0.665, 1.21, 0.05, YELLOW, side, 0.012, "suspender")
+        m.box((s * 0.135, 0.70, shirt_at(0.70, 0.135, 1) + 0.018), (0.055, 0.05, 0.02), "#d8c9a0", kind="clip")
         # Straps of the backpack, next to the suspenders.
-        band(m, s * 0.225, s * 0.195, 0.84, 1.20, 0.055, PACK_DARK, 1, 0.022)
+        band(m, s * 0.225, s * 0.195, 0.84, 1.20, 0.055, PACK_DARK, 1, 0.022, "pack_strap")
         z = [shirt_at(1.20, 0.195, side) for side in (1, -1)]
-        m.box((s * 0.195, 1.215, (z[0] + z[1]) / 2 - 0.05), (0.055, 0.035, z[0] - z[1] + 0.15), PACK_DARK)
+        m.box((s * 0.195, 1.215, (z[0] + z[1]) / 2 - 0.05), (0.055, 0.035, z[0] - z[1] + 0.15), PACK_DARK, kind="pack_flap")
 
 
 def limbs(m):
@@ -143,23 +163,23 @@ def limbs(m):
         hip, knee, ankle = at(HIP), at(KNEE), at(ANKLE)
         m.bones = lambda p: ({"Hips": 0.5, f"Thigh.{side}": 0.5} if p.y > 0.61 else bend(f"Shin.{side}", f"Thigh.{side}", KNEE.y, 0.12)(p))
         m.tube([hip + Vector((0, 0.03, 0)), hip.lerp(knee, 0.55), knee + Vector((0, 0.05, 0)), knee - Vector((0, 0.05, 0)), ankle + Vector((0, 0.07, 0))],
-               [0.138, 0.13, 0.125, 0.12, 0.112], JEANS)
+               [0.138, 0.13, 0.125, 0.12, 0.112], JEANS, kind="jeans")
         m.bones = f"Shin.{side}"
-        m.tube([ankle + Vector((0, 0.075, 0)), ankle + Vector((0, 0.13, 0))], [0.123, 0.126], JEANS_CUFF)
-        m.tube([ankle + Vector((0, -0.01, 0)), ankle + Vector((0, 0.09, 0))], [0.092, 0.097], SOCK)
+        m.tube([ankle + Vector((0, 0.075, 0)), ankle + Vector((0, 0.13, 0))], [0.123, 0.126], JEANS_CUFF, kind="turn_up")
+        m.tube([ankle + Vector((0, -0.01, 0)), ankle + Vector((0, 0.09, 0))], [0.092, 0.097], SOCK, kind="sock")
         # Boot. The toe is its own round piece.
         m.bones = f"Foot.{side}"
         turn = math.radians(14 * s)
         out = lambda d, y: (ankle.x + math.sin(turn) * d, y, ankle.z + math.cos(turn) * d)
         deg = math.degrees(turn)
-        m.box(out(0.055, 0.018), (0.17, 0.036, 0.31), SOLE, turn=(0, deg, 0))
-        m.box(out(0.0, 0.085), (0.155, 0.10, 0.18), BOOT, turn=(0, deg, 0), taper=0.92)
-        m.lump(out(0.115, 0.05), (0.085, 0.075, 0.095), BOOT, 0, 1, flat=0.036)
-        m.tube([out(-0.01, 0.10), out(-0.01, 0.18)], [0.09, 0.096], BOOT)
+        m.box(out(0.055, 0.018), (0.17, 0.036, 0.31), SOLE, turn=(0, deg, 0), kind="sole")
+        m.box(out(0.0, 0.085), (0.155, 0.10, 0.18), BOOT, turn=(0, deg, 0), taper=0.92, kind="boot")
+        m.lump(out(0.115, 0.05), (0.085, 0.075, 0.095), BOOT, 0, 2, flat=0.036, kind="boot")
+        m.tube([out(-0.01, 0.10), out(-0.01, 0.18)], [0.09, 0.096], BOOT, kind="boot")
         # Arm.
         sh, el, wr, kn = at(SHOULDER), at(ELBOW), at(WRIST), at(KNUCKLES)
         m.bones = lambda p: {f"Arm.{side}": 0.75, "Chest": 0.25}
-        m.lump(sh, (0.103, 0.097, 0.101), RED, 0, 1)
+        m.lump(sh, (0.103, 0.097, 0.101), RED, 0, 1, kind="sleeve", data=(sh, el, wr))
 
         def along(p):
             a, b = (el - sh).normalized(), (wr - el).normalized()
@@ -167,59 +187,59 @@ def limbs(m):
             return {f"Arm.{side}": 1 - t, f"Forearm.{side}": t}
         m.bones = along
         m.tube([sh, sh.lerp(el, 0.5), el - (el - sh).normalized() * 0.045, el + (wr - el).normalized() * 0.045, el.lerp(wr, 0.6), wr],
-               [0.092, 0.096, 0.094, 0.091, 0.086, 0.08], lambda p, up: RED if int(p.y * 14) % 2 else RED_DARK)
+               [0.092, 0.096, 0.094, 0.091, 0.086, 0.08], RED, kind="sleeve", data=(sh, el, wr))
         m.bones = f"Forearm.{side}"
         d = (wr - el).normalized()
-        m.tube([wr - d * 0.05, wr + d * 0.012], [0.09, 0.09], CUFF)
+        m.tube([wr - d * 0.05, wr + d * 0.012], [0.09, 0.09], CUFF, kind="cuff")
         m.bones = f"Hand.{side}"
-        m.lump(wr + d * 0.06, (0.06, 0.07, 0.066), SKIN, 0, 1, vary=0.03)
-        m.pole(wr + d * 0.05 + Vector((-s * 0.02, 0, 0.045)), wr + d * 0.10 + Vector((-s * 0.03, 0, 0.075)), 0.024, 0.019, SKIN, n=5)
+        m.lump(wr + d * 0.06, (0.06, 0.07, 0.066), SKIN, 0, 1, kind="hand", data=(wr, d))
+        m.pole(wr + d * 0.05 + Vector((-s * 0.02, 0, 0.045)), wr + d * 0.10 + Vector((-s * 0.03, 0, 0.075)), 0.024, 0.019, SKIN, n=5, kind="skin")
 
 
 def head(m):
     m.bones = "Head"
     y = 1.47
-    m.lump((0, y, 0.01), (0.215, 0.225, 0.205), SKIN, 0.0, 2, vary=0.015)
-    m.loft([(1.22, 0, 0.10, 0.10), (1.34, 0, 0.10, 0.10)], SKIN, 8)
+    m.lump((0, y, 0.01), (0.215, 0.225, 0.205), SKIN, 0.0, 2, kind="skin")
+    m.loft([(1.22, 0, 0.10, 0.10), (1.34, 0, 0.10, 0.10)], SKIN, 8, kind="skin")
     for s in (-1, 1):
-        m.lump((s * 0.215, y - 0.01, -0.01), (0.035, 0.058, 0.045), BLUSH, 0.0, 1)
-        m.lump((s * 0.082, 1.51, 0.2), (0.029, 0.039, 0.02), EYE, 0, 2, vary=0)
-        m.lump((s * 0.082 + 0.01, 1.525, 0.217), (0.009, 0.011, 0.007), "#fff6e6", 0, 1, vary=0)
-        m.box((s * 0.085, 1.578, 0.2), (0.1, 0.032, 0.04), GINGER_DARK, turn=(0, s * 18, s * -10))
-        m.lump((s * 0.135, 1.45, 0.158), (0.042, 0.03, 0.03), BLUSH, 0, 1, vary=0)
-    m.lump((0, 1.462, 0.235), (0.056, 0.048, 0.056), "#e39a76", 0, 1)
-    m.loft([(1.36, -0.05, 0.205, 0.175), (1.47, -0.045, 0.232, 0.185), (1.60, -0.03, 0.22, 0.19)], GINGER, 12)
+        m.lump((s * 0.215, y - 0.01, -0.01), (0.035, 0.058, 0.045), BLUSH, 0.0, 1, kind="ear")
+        m.lump((s * 0.082, 1.51, 0.2), (0.029, 0.039, 0.02), EYE, 0, 2, kind="eye")
+        m.lump((s * 0.082 + 0.01, 1.525, 0.217), (0.009, 0.011, 0.007), "#fff6e6", 0, 1)
+        m.box((s * 0.085, 1.578, 0.2), (0.1, 0.032, 0.04), GINGER_DARK, turn=(0, s * 18, s * -10), kind="brow")
+        m.lump((s * 0.135, 1.45, 0.158), (0.042, 0.03, 0.03), BLUSH, 0, 1, kind="cheek")
+    m.lump((0, 1.462, 0.235), (0.056, 0.048, 0.056), SKIN, 0, 1, kind="nose")
+    m.loft([(1.36, -0.05, 0.205, 0.175), (1.47, -0.045, 0.232, 0.185), (1.60, -0.03, 0.22, 0.19)], GINGER, 12, kind="hair")
     # The big square beard. Its lower half swings a little.
     m.bones = bend("Beard", "Head", 1.27, 0.24)
     m.loft([(1.06, 0.255, 0.085, 0.05), (1.13, 0.215, 0.165, 0.105), (1.24, 0.155, 0.222, 0.155),
             (1.34, 0.10, 0.238, 0.175), (1.42, 0.055, 0.232, 0.155), (1.50, 0.0, 0.225, 0.10)],
-           lambda p, up: GINGER if p.z > 0.2 else GINGER_DARK, 12, vary=0.09)
+           GINGER, 12, kind="beard")
     m.bones = "Head"
-    m.lump((0, 1.40, 0.155), (0.11, 0.05, 0.09), SKIN, 0, 1, vary=0)
+    m.lump((0, 1.40, 0.155), (0.11, 0.05, 0.09), SKIN, 0, 1, kind="skin")
     for s in (-1, 1):
-        m.tube([(0, 1.42, 0.275), (s * 0.085, 1.418, 0.27), (s * 0.17, 1.39, 0.22)], [0.044, 0.046, 0.008], GINGER_LIGHT, n=6)
+        m.tube([(0, 1.42, 0.275), (s * 0.085, 1.418, 0.27), (s * 0.17, 1.39, 0.22)], [0.044, 0.046, 0.008], GINGER_LIGHT, n=6, kind="moustache")
     # A grin: a half moon with a row of teeth.
     top = [(0.0744 * t, 1.352 + 0.016 * t * t, 0.298 - 0.035 * t * t) for t in (-1, -0.5, 0, 0.5, 1)]
     low = [(0.0744 * t, 1.352 + 0.016 * t * t - 0.05 * (1 - t * t), 0.294 - 0.035 * t * t) for t in (0.5, 0, -0.5)]
-    m.part(top + low, [tuple(range(8))], "#6b2a22", fix=False, vary=0)
-    m.part(top[1:4] + [(x, q - 0.014, z + 0.003) for x, q, z in top[3:0:-1]], [tuple(range(6))], "#fbf1dd", fix=False, vary=0)
+    m.part(top + low, [tuple(range(8))], "#6b2a22", fix=False)
+    m.part(top[1:4] + [(x, q - 0.014, z + 0.003) for x, q, z in top[3:0:-1]], [tuple(range(6))], "#fbf1dd", fix=False)
     # Beanie.
     m.loft([(1.585, 0, 0.243, 0.24), (1.665, 0, 0.247, 0.243)],
-           lambda p, up: YELLOW_DARK if int(math.atan2(p.x, p.z) * 16 / math.tau + 40) % 2 else YELLOW, 16)
-    m.loft([(1.66, 0, 0.232, 0.228), (1.74, -0.005, 0.205, 0.20), (1.81, -0.015, 0.13, 0.13), (1.835, -0.02, 0.05, 0.05)], YELLOW, 12)
-    m.lump((0, 1.875, -0.02), (0.062, 0.058, 0.062), CREAM, 0.12, 1)
+           YELLOW, 16, kind="brim")
+    m.loft([(1.66, 0, 0.232, 0.228), (1.74, -0.005, 0.205, 0.20), (1.81, -0.015, 0.13, 0.13), (1.835, -0.02, 0.05, 0.05)], YELLOW, 12, kind="hat")
+    m.lump((0, 1.875, -0.02), (0.062, 0.058, 0.062), CREAM, 0.12, 1, kind="wool")
 
 
 def backpack(m):
     m.bones = "Pack"
     z = -0.36
-    m.box((0, 0.98, z), (0.42, 0.5, 0.2), PACK, taper=0.88)
-    m.box((0, 1.25, z - 0.005), (0.403, 0.08, 0.224), PACK_DARK, taper=0.8)
-    m.box((0, 0.88, z - 0.135), (0.277, 0.2, 0.09), PACK_DARK, taper=0.9)
-    m.pole((-0.29, 1.30, z - 0.01), (0.29, 1.30, z - 0.01), 0.085, 0.085, MAT, n=9, end="#7fb0a2")
+    m.sack((0, 0.98, z), (0.42, 0.5, 0.2), PACK, taper=0.88, kind="pack")
+    m.sack((0, 1.25, z - 0.005), (0.403, 0.08, 0.224), PACK_DARK, taper=0.8, kind="pack_flap")
+    m.sack((0, 0.88, z - 0.135), (0.277, 0.2, 0.09), PACK_DARK, taper=0.9, round=0.015, kind="pack_pocket")
+    m.pole((-0.29, 1.30, z - 0.01), (0.29, 1.30, z - 0.01), 0.085, 0.085, MAT, n=12, kind="bedroll")
     for x in (-0.14, 0.14):
-        m.pole((x - 0.018, 1.30, z - 0.01), (x + 0.018, 1.30, z - 0.01), 0.091, 0.091, LEATHER, n=9)
-    m.pole((0.26, 0.80, z - 0.01), (0.26, 0.90, z - 0.01), 0.045, 0.05, TIN, n=7)
+        m.pole((x - 0.018, 1.30, z - 0.01), (x + 0.018, 1.30, z - 0.01), 0.091, 0.091, LEATHER, n=12, kind="strap")
+    m.pole((0.26, 0.80, z - 0.01), (0.26, 0.90, z - 0.01), 0.045, 0.05, TIN, n=9, kind="tin")
 
 
 def big_pack(m):
@@ -227,15 +247,15 @@ def big_pack(m):
     it after he bought it."""
     m.bones = "Pack"
     z, cloth, flap, mustard = -0.425, "#b5542f", "#7a4a2c", "#dda32c"
-    m.box((0, 0.97, z), (0.6, 0.6, 0.34), cloth, taper=0.9)
-    m.box((0, 1.2, z - 0.02), (0.58, 0.14, 0.38), flap, taper=0.86)
-    m.box((0, 0.9, z - 0.2), (0.38, 0.28, 0.12), flap, taper=0.9)
+    m.sack((0, 0.97, z), (0.6, 0.6, 0.34), cloth, taper=0.9, round=0.03, kind="big_pack")
+    m.sack((0, 1.2, z - 0.02), (0.58, 0.14, 0.38), flap, taper=0.86, round=0.03, kind="big_flap")
+    m.sack((0, 0.9, z - 0.2), (0.38, 0.28, 0.12), flap, taper=0.9, kind="big_pocket")
     for s in (-1, 1):
-        m.box((s * 0.33, 0.9, z), (0.12, 0.32, 0.24), flap, taper=0.9)
-        m.box((s * 0.13, 1.08, z - 0.19), (0.05, 0.3, 0.03), LEATHER)
-        m.box((s * 0.13, 1.05, z - 0.21), (0.07, 0.06, 0.02), "#e0b64a")
-        m.pole((s * 0.2 - 0.02, 0.63, z - 0.02), (s * 0.2 + 0.02, 0.63, z - 0.02), 0.099, 0.099, LEATHER, n=9)
-    m.pole((-0.36, 0.63, z - 0.02), (0.36, 0.63, z - 0.02), 0.092, 0.092, mustard, n=9, end="#b77f1f")
+        m.sack((s * 0.33, 0.9, z), (0.12, 0.32, 0.24), flap, taper=0.9, kind="big_flap")
+        m.box((s * 0.13, 1.08, z - 0.19), (0.05, 0.3, 0.03), LEATHER, kind="leather")
+        m.box((s * 0.13, 1.05, z - 0.21), (0.07, 0.06, 0.02), "#e0b64a", kind="buckle")
+        m.pole((s * 0.2 - 0.02, 0.63, z - 0.02), (s * 0.2 + 0.02, 0.63, z - 0.02), 0.099, 0.099, LEATHER, n=12, kind="strap")
+    m.pole((-0.36, 0.63, z - 0.02), (0.36, 0.63, z - 0.02), 0.092, 0.092, mustard, n=12, kind="big_roll")
 
 
 GRIP = Vector((-0.50, 0.63, 0.082))  # In the middle of his right fist.
@@ -246,10 +266,10 @@ def axe(m):
     shows it while he chops."""
     m.bones = "Hand.R"
     at = lambda y, z=0.0: GRIP + Vector((0, y, z))
-    m.pole(at(-0.24), at(0.56), 0.024, 0.027, WOOD, n=6)
-    m.box(at(0.47, 0.0), (0.075, 0.13, 0.12), BARN_RED)
-    m.box(at(0.47, 0.11), (0.05, 0.16, 0.12), METAL)
-    m.box(at(0.47, 0.185), (0.022, 0.22, 0.05), "#d5dcd8")
+    m.pole(at(-0.24), at(0.56), 0.024, 0.027, WOOD, n=6, kind="handle")
+    m.box(at(0.47, 0.0), (0.075, 0.13, 0.12), BARN_RED, kind="red_paint")
+    m.box(at(0.47, 0.11), (0.05, 0.16, 0.12), METAL, kind="metal")
+    m.box(at(0.47, 0.185), (0.022, 0.22, 0.05), "#d5dcd8", kind="metal")
 
 
 def meal(m):
@@ -257,10 +277,10 @@ def meal(m):
     them while he eats. His left hand lies flat then, so the bowl opens along z."""
     m.bones = "Hand.L"
     at = lambda z: WRIST + Vector((0.01, -0.10, z))
-    m.pole(at(0.055), at(0.175), 0.075, 0.135, WOOD, n=10)
-    m.pole(at(0.165), at(0.182), 0.118, 0.118, "#a8334a", n=10, end="#a8334a")
+    m.pole(at(0.055), at(0.175), 0.075, 0.135, WOOD, n=10, kind="bowl")
+    m.pole(at(0.165), at(0.182), 0.118, 0.118, "#a8334a", n=10, kind="stew")
     m.bones = "Hand.R"
-    m.pole(GRIP + Vector((0, -0.07, 0)), GRIP + Vector((0, 0.15, 0)), 0.013, 0.013, WOOD_CUT, n=5)
+    m.pole(GRIP + Vector((0, -0.07, 0)), GRIP + Vector((0, 0.15, 0)), 0.013, 0.013, WOOD_CUT, n=5, kind="spoon")
     m.lump(GRIP + Vector((0, 0.19, 0)), (0.034, 0.05, 0.018), WOOD_CUT, 0, 1)
 
 
@@ -268,9 +288,9 @@ def camera(m):
     """An old camera in both hands. Godot only shows it while he hides."""
     m.bones = "Hand.R"
     c = mirror(WRIST, -1) + Vector((0.10, -0.06, 0.03))
-    m.box(c, (0.24, 0.1, 0.15), "#35302e")
-    m.box(c + Vector((0, 0, 0.088)), (0.1, 0.08, 0.035), "#c7c2b2")
-    m.pole(c + Vector((0, -0.04, 0)), c + Vector((0, -0.14, 0)), 0.052, 0.058, "#8f8b80", n=9, end="#39586a")
+    m.box(c, (0.24, 0.1, 0.15), "#35302e", kind="camera")
+    m.box(c + Vector((0, 0, 0.088)), (0.1, 0.08, 0.035), "#c7c2b2", kind="metal")
+    m.pole(c + Vector((0, -0.04, 0)), c + Vector((0, -0.14, 0)), 0.052, 0.058, "#8f8b80", n=12, kind="lens")
 
 
 def carried(m, i):
@@ -278,7 +298,7 @@ def carried(m, i):
     m.bones = "Pack"
     x, y = ((0, 1.455), (0, 1.455), (0, 1.60))[i]
     z = (-0.45, -0.27, -0.36)[i]
-    m.pole((x - 0.36, y, z), (x + 0.36, y, z), 0.09, 0.085, BARK, n=7, end=WOOD_CUT, vary=0.09)
+    m.pole((x - 0.36, y, z), (x + 0.36, y, z), 0.09, 0.085, BARK, n=7, kind="log")
 
 
 # --- Moving ---------------------------------------------------------------
@@ -616,6 +636,8 @@ def main():
     for figure in figures:
         weights = figure.weights
         obj = figure.save(export=False)
+        obj["kinds"] = [kind for kind, data in figure.pieces]
+        paint_guy.PIECES[figure.name] = [data for kind, data in figure.pieces]
         for name in BONES:
             obj.vertex_groups.new(name=name)
         for i, shares in enumerate(weights):
@@ -625,6 +647,9 @@ def main():
         obj.parent = rig
         obj.modifiers.new("Bones", "ARMATURE").object = rig
         parts.append(obj)
+    logs = [o for o in parts if o.name.startswith("log_")]
+    paint_guy.paint([o for o in parts if o not in logs[1:]], [(o, logs[0]) for o in logs[1:]],
+                    os.path.join(HERE, "..", "godot", "assets", "textures", "guy_paint.png"))
     for name, seconds, move in MOVES:
         animate(rig, name, seconds, move)
     for name, seconds, move in ACTIONS:
@@ -634,7 +659,8 @@ def main():
         obj.select_set(True)
     rig.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "vacation_guy.glb"), use_selection=True, export_yup=True,
-                              export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True)
+                              export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True,
+                              export_vertex_color="NONE")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "vacation_guy.blend"), compress=True)
 
 

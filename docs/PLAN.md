@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** Paint the guy. Daampie said yes, and he keeps his look.
+**Next task:** The icons, notebook and settings, after a yes from Daampie.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -102,7 +102,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
     - [x] The picnic shelter and its table: a higher mossy roof so you can see the table, flat stones, little lamps that glow at night, a set table, and a sign that says "Guard your sandwich"
     - [x] The car: the same crappy car, now painted, with a green door from another car, a taped bumper, one broken lamp, a missing hubcap, tied luggage, and his coffee on the hood. Graphics chip at the camp: 8.3 to 8.7 ms
   - [x] 3. The river and living nature: clear moving water with stones on the bed, gusts of wind, grass that bends around his legs, fireflies at night, and footprints that fade away. Daampie: "the water looks amazing and performance is still top notch" (81 fps, graphics chip 8.1 to 8.2 ms at the river). Bushes and grass move less than in the first version, as Daampie asked
-  - [ ] 4. The guy
+  - [x] 4. The guy: painted checks, folds, locks in his beard, a knitted hat, worn jeans and boots, and both backpacks. Same shape and movements. Daampie: "looks amazing!!!" The speed on the phone is not measured for this step
   - [ ] 5. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already
   - [ ] 6. The main menu: the tent and the campfire at dusk, built from the real camp. Trees that move a little hint at Squatchie
 - [x] The fps choice in the settings, under "Graphics": 60 fps or no limit. Daampie: "works a lot better". More graphics choices can go in the same place
