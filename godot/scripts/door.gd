@@ -15,8 +15,9 @@ func _on_body_entered(body: Node3D) -> void:
 	var guy := body as Player
 	if guy == null or guy.resting:
 		return
-	var visit := get_tree().get_first_node_in_group(&"store_visit") as StoreVisit
-	if leads_in:
-		visit.go_in(guy)
-	else:
-		visit.go_out(guy)
+	for visit: StoreVisit in get_tree().get_nodes_in_group(&"store_visit"):
+		# The building where he comes out again is the one with this door.
+		if leads_in and get_parent().is_ancestor_of(visit.outside_at):
+			visit.go_in(guy)
+		elif not leads_in and visit.is_ancestor_of(self):
+			visit.go_out(guy)

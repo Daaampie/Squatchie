@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/painted_room.gdshader" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/store_paint.png" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/coffee_inside_light.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/paint = ExtResource("2")
+shader_parameter/light = ExtResource("3")
+shader_parameter/lit = 1.0
+shader_parameter/fire = Vector3(90, 0, 0)
+shader_parameter/water = Vector4(90, 0, 91, 1)

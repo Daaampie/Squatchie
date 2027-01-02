@@ -1,7 +1,7 @@
 class_name StoreVisit
 extends Node3D
-## The inside of Bass Squatch. It lies far away from the map, and only one of the
-## two is there at a time, so the phone never draws both.
+## The inside of a building: Bass Squatch or The Big Sip. It lies far away from the map,
+## and only one of them is there at a time, so the phone never draws both.
 
 @export var guy: Player
 @export var camera: FollowCamera
@@ -32,6 +32,14 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_room.hide()
+
+
+## The room where he is now, or null when he is outside.
+static func current(tree: SceneTree) -> StoreVisit:
+	for visit: StoreVisit in tree.get_nodes_in_group(&"store_visit"):
+		if visit.is_inside:
+			return visit
+	return null
 
 
 func go_in(who: Player) -> void:

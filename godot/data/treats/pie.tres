@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Treat" format=3]
+
+[ext_resource type="Script" path="res://scripts/treat.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lasts = 450.0
+drink = false
+title = "Berry pie"
+about = "Makes you quick for longer"
+price = 4
+arrives = "Best pie in the forest!"

@@ -24,9 +24,10 @@ TILES = {"stone": [T(i, 512) for i in range(8)], "clean": [T(i, 512) for i in (0
          "mural": [(2048, 0, 1024, 320)], "tank": [(2048, 320, 1024, 448)], "rug": [(2048, 768, 512, 512)], "name": [(2560, 768, 1024, 224)], "away": [(2560, 992, 512, 96)], "buy": [(3072, 992, 512, 128)], "deck": [(3584, 768, 256, 96)], "packs": [(3840, 768, 256, 96)], "box": [(3584, 864, 256, 96)], "rods": [(3840, 864, 256, 96)],
          "trophy": [(3584, 960, 256, 256)], "mat": [(3840, 960, 256, 256)], "card": [(2560, 1120, 256, 512)], "quilt": [(2816, 1120, 256, 256)], "blurry": [(3584, 1216, 256, 192)], "cast": [(3840, 1216, 256, 192)], "fishpic": [(3072, 1376, 256, 192)]}
 # The coffee shop: made by paint_coffee.py and make_coffee_shop.py.
-TILES |= {"cup": [(3072, 0, 512, 512)], "soon": [(3072, 512, 512, 256)], "cafe": [(3584, 0, 512, 288)], "menu": [(3584, 288, 256, 384)], "sack": [(3840, 288, 256, 256)], "bigmug": [(0, 1792, 256, 256)], "pie": [(256, 1792, 256, 256)], "bigsip": [(512, 1792, 768, 176)]}
+TILES |= {"cup": [(3072, 0, 512, 512)], "soon": [(3072, 512, 512, 256)], "cafe": [(3584, 0, 512, 288)], "menu": [(3584, 288, 256, 384)], "sack": [(3840, 288, 256, 256)], "bigmug": [(0, 1792, 256, 256)], "pie": [(256, 1792, 256, 256)], "bigsip": [(512, 1792, 768, 176)],
+          "braids": [(1280, 1792, 512, 256)], "woods": [(1792, 1792, 256, 256)], "river": [(2048, 1792, 256, 192)], "pastry": [(2304, 1792, 384, 256)], "enamel": [(2688, 1792, 128, 128)], "stovefire": [(2688, 1920, 128, 128)], "gingham": [(2816, 1792, 256, 256)], "fresh": [(3072, 1792, 384, 256)]}
 for i in range(8): TILES["label%d" % i] = [(3072 + i % 4 * 128, 1120 + i // 4 * 128, 128, 128)]
-PICTURES = {"mural", "tank", "rug", "name", "away", "buy", "deck", "packs", "box", "rods", "trophy", "mat", "card", "quilt", "blurry", "cast", "fishpic", "cup", "soon", "cafe", "menu", "sack", "bigmug", "pie", "bigsip"} | {"label%d" % i for i in range(8)}
+PICTURES = {"mural", "tank", "rug", "name", "away", "buy", "deck", "packs", "box", "rods", "trophy", "mat", "card", "quilt", "blurry", "cast", "fishpic", "cup", "soon", "cafe", "menu", "sack", "bigmug", "pie", "bigsip", "braids", "woods", "river", "pastry", "enamel", "stovefire", "fresh"} | {"label%d" % i for i in range(8)}
 AS_PAINTED = (0.5, 0.5, 0.5, 1.0)
 KIND = {LOG: "log", LOG_DARK: "log", LOG_END: "end", WOOD: "plank", WOOD_DARK: "plank", WOOD_CUT: "plank", "#c08a55": "plank", BARK: "log", BARN_RED: "plank", "#7a2723": "plank", "#3f7a5c": "shingle", "#34684e": "shingle", "#4a8566": "shingle", MOSS: "leaves"}
 

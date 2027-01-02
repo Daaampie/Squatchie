@@ -100,4 +100,87 @@ put(256, 1792, oil(repaint(done(im), (9, 5, 2.6), 0.04), 1))
 # The name sign, 768 x 176. The name is only written here.
 s = board(768, 176, TEAL, 2); s = over(s, letters("THE BIG SIP", 84, 768, 176, CREAM, "#17362f", 4, 3), 0.04); lay, d = layer(768, 176)
 d.rounded_rectangle([18, 18, 1518, 334], 34, outline=rgb8(GOLD) + (255,), width=10); put(512, 1792, oil(over(s, lay, 0.06), 1))
+# ---- The inside ----
+# The braided rug, 512 x 256. Every ring is one braid.
+RINGS = ["#1f4a3a", "#234f3f", "#7c9a52", "#efe0ba", "#a8332b", "#7c9a52", "#1f4a3a", "#234f3f"]; s = np.ones((256, 512, 3), np.float32) * hexa("#1f4a3a")
+for k, c in enumerate(RINGS):
+    r = 120 - k * 16; flat = 128; n = int((2 * flat * 2 + math.tau * max(r, 4)) / 11); edge = []
+    for i in range(n + 1):  # Along the two straight sides and the two round ends.
+        q = i / n * (4 * flat + math.tau * r)
+        if q < 2 * flat: edge.append((256 - flat + q, 128 - r, 0))
+        elif q < 2 * flat + math.pi * r: a = (q - 2 * flat) / r; edge.append((256 + flat + r * math.sin(a), 128 - r * math.cos(a), a))
+        elif q < 4 * flat + math.pi * r: edge.append((256 + flat - (q - 2 * flat - math.pi * r), 128 + r, math.pi))
+        else: a = (q - 4 * flat - math.pi * r) / r; edge.append((256 - flat - r * math.sin(a), 128 + r * math.cos(a), math.pi + a))
+    cv2.polylines(s, [np.array([(x, y) for x, y, _ in edge], np.int32)], False, tuple(float(v) for v in hexa(c) * 0.5), 16, cv2.LINE_AA)
+    for i, (x, y, a) in enumerate(edge[:-1]):
+        for side in (-1, 1):
+            b = a + side * 0.55; m = (x - math.sin(a) * side * 3.6 + (i % 2) * 0.1, y + math.cos(a) * side * 3.6)
+            cv2.ellipse(s, (int(m[0] * 16), int(m[1] * 16)), (7 * 16, 3 * 16 + 10), math.degrees(b), 0, 360, tuple(float(v) for v in hexa(c) * R.uniform(0.86, 1.2)), -1, cv2.LINE_AA, 4)
+put(1280, 1792, oil(s, 1))
+
+
+def woods(w, h, sky, low, far, river=False):
+    """Trees behind trees, lighter far away."""
+    im, _ = canvas(w, h); fade(im, (0, 0, w, h), sky, low); d = ImageDraw.Draw(im)
+    if river: d.polygon([(2 * a * w, 2 * b * h) for a, b in ((0.2, 0.55), (0.38, 0.3), (0.5, 0.42), (0.62, 0.26), (0.85, 0.55))], fill=rgb8("#a9bfc0"))
+    for row, (c, c2) in enumerate(far):
+        y = h * (0.68 + row * 0.13); t = h * (0.38 + row * 0.2); x = -10.0
+        while x < w + 10:
+            if not (river and row > 0 and 0.28 < x / w < 0.72): pine(d, x, y, t * R.uniform(0.8, 1.15), c, c2)
+            x += t * R.uniform(0.26, 0.5)
+    return im, d
+
+
+# What you see outside, 256 x 256.
+im, d = woods(256, 256, "#dfe9cf", "#b9d3a8", (("#8fb29a", "#a3c2a6"), ("#5f8f6b", "#75a279"), ("#356a4c", "#4b8159")))
+for x, t in ((38, 30), (214, 38)): d.rectangle([2 * (x - t / 2), 0, 2 * (x + t / 2), 512], fill=rgb8("#6f4a31")); d.rectangle([2 * (x - t / 2), 0, 2 * (x - t / 4), 512], fill=rgb8("#94683f"))
+d.rectangle([0, 2 * 226, 512, 512], fill=rgb8("#6f9450")); put(1792, 1792, oil(repaint(done(im), (20, 10, 5, 2.6), 0.05), 2))
+
+# The painting: a river in the mist, and somebody who walks away behind a tree. 256 x 192.
+im, d = woods(256, 192, "#f0dfb0", "#a8c0b4", (("#8fb0a6", "#9dbcb0"), ("#4f8068", "#639478"), ("#2f5f4b", "#3f7558")), True)
+d.polygon([(2 * a, 2 * b) for a, b in ((112, 128), (146, 128), (158, 148), (214, 192), (40, 192), (100, 148))], fill=rgb8("#7fb0b4"))
+for a, b, l in ((118, 138, 24), (100, 156, 40), (126, 166, 44), (76, 180, 50), (140, 182, 46)): d.line([(2 * a, 2 * b), (2 * (a + l), 2 * b)], fill=rgb8("#dcebe2"), width=5)
+B = lambda q, c: d.ellipse([2 * q[0], 2 * q[1], 2 * q[2], 2 * q[3]], fill=rgb8(c))
+for q in ((166, 98, 186, 142), (169, 84, 183, 102), (163, 104, 171, 134), (168, 134, 175, 158), (177, 132, 185, 156)): B(q, "#4a3024")
+d.rectangle([2 * 186, 0, 2 * 214, 2 * 168], fill=rgb8("#5f3f2b")); d.rectangle([2 * 186, 0, 2 * 194, 2 * 168], fill=rgb8("#8a5f3c"))
+for q, c in (((150, 150, 256, 210), "#4f7a45"), ((-30, 150, 66, 214), "#47724a"), ((170, 156, 200, 172), "#7f8a86")): B(q, c)
+put(2048, 1792, oil(repaint(done(im), (12, 6, 3, 2), 0.05), 1))
+
+# The glass case, 384 x 256: pie on top, and rolls and cookies below.
+im, _ = canvas(384, 256); fade(im, (0, 0, 384, 256), "#fff0bf", "#eeb766"); d = ImageDraw.Draw(im); B = lambda x0, y0, x1, y1, c: d.ellipse([2 * x0, 2 * y0, 2 * x1, 2 * y1], fill=rgb8(c)); Q = lambda x0, y0, x1, y1, c: d.rectangle([2 * x0, 2 * y0, 2 * x1, 2 * y1], fill=rgb8(c))
+for y in (116, 236): Q(0, y, 384, y + 10, "#fff6dc"); Q(0, y + 10, 384, y + 20, "#c48a48")
+for x in (20, 206):  # Two pies, seen from the side.
+    d.polygon([(2 * a, 2 * b) for a, b in ((x + 4, 78), (x + 154, 78), (x + 136, 116), (x + 22, 116))], fill=rgb8("#4f7f9a")); B(x, 44, x + 158, 92, "#a5233c"); B(x - 2, 62, x + 160, 90, "#d8954a")
+    B(x + 8, 40, x + 150, 78, "#b0283f" if x < 99 else "#5b3a7a")
+    for i in range(6): d.line([(2 * (x + 14 + i * 25), 2 * 74), (2 * (x + 30 + i * 21), 2 * 42)], fill=rgb8("#efb765"), width=15)
+    for i in range(3): d.line([(2 * (x + 10 + i * 8), 2 * (66 - i * 10)), (2 * (x + 148 - i * 8), 2 * (66 - i * 10))], fill=rgb8("#e0a050"), width=10)
+    for i in range(11): B(x - 4 + i * 15, 68 + 9 * math.sin(i / 10 * math.pi), x + 14 + i * 15, 84 + 9 * math.sin(i / 10 * math.pi), "#f2c27a" if i % 2 else "#dc9b50")
+for i in range(3): x = 12 + i * 62; B(x, 184, x + 58, 238, "#c07a3c"); B(x + 2, 172, x + 56, 214, "#fff4dc"); d.arc([2 * (x + 12), 2 * 176, 2 * (x + 46), 2 * 206], 20, 320, fill=rgb8("#b9722f"), width=9); d.arc([2 * (x + 21), 2 * 183, 2 * (x + 37), 2 * 199], 0, 300, fill=rgb8("#b9722f"), width=8)
+for x, y in ((206, 216), (262, 216), (318, 216), (232, 198), (290, 198), (262, 180)):
+    B(x, y, x + 56, y + 22, "#a8642f"); B(x, y - 3, x + 56, y + 17, "#dca05a")
+    for k in range(5): a, b = x + 10 + k * 9, y + 2 + (k * 7) % 9; B(a, b, a + 7, b + 5, "#4a2617")
+s = oil(repaint(done(im), (12, 6, 3, 2), 0.04), 1)
+for x in (70, 92, 300): cv2.line(s, (x, 0), (x - 60, 256), (1.0, 1.0, 0.96), 9 if x != 92 else 3, cv2.LINE_AA)
+put(2304, 1792, s * 0.72 + oil(repaint(done(im), (12, 6, 3, 2), 0.04), 1) * 0.28)
+
+# Enamel with white dots, and the fire behind the little window of the stove. Both 128 x 128.
+s = np.ones((128, 128, 3), np.float32) * hexa("#2c7068")
+for _ in range(46): a, b, r = R.uniform(0, 128), R.uniform(0, 128), R.uniform(1.2, 4.2); cv2.circle(s, (int(a * 16), int(b * 16)), int(r * 16), tuple(float(v) for v in hexa("#e6efd8")), -1, cv2.LINE_AA, 4)
+s[:7] = hexa(CREAM); s[121:] = hexa("#1d4f49"); put(2688, 1792, oil(s, 1))
+im, _ = canvas(128, 128); fade(im, (0, 0, 128, 128), "#7a2410", "#ffb83c"); d = ImageDraw.Draw(im)
+for c, k in (("#f0641c", 1.0), ("#ff9a2a", 0.72), ("#ffe07a", 0.42)):
+    for x, h, w in ((26, 74, 34), (64, 108, 44), (102, 82, 34)): d.polygon([(2 * (x + a * w * k ** 0.5), 2 * (124 - b * h * k)) for a, b in ((-0.5, 0), (-0.55, 0.28), (-0.22, 0.6), (0.06, 1), (0.16, 0.66), (0.46, 0.4), (0.5, 0))], fill=rgb8(c))
+d.rectangle([0, 2 * 112, 256, 256], fill=rgb8("#5a2412")); put(2688, 1920, oil(repaint(done(im), (10, 5, 2.6), 0.05), 1))
+
+# Red and cream squares for the bench, 256 x 256.
+s = np.ones((256, 256, 3), np.float32) * hexa("#f0dfb8"); yy, xx = np.mgrid[0:256, 0:256]; a, b = (xx // 32) % 2 == 0, (yy // 32) % 2 == 0
+s[a ^ b] = hexa("#c4524a"); s[a & b] = hexa("#a3261f"); s *= (1 + 0.05 * np.sin(xx * 1.6) + 0.05 * np.sin(yy * 1.6))[..., None] * (1 + 0.05 * noise(256, 256, 24, 24))[..., None]
+put(2816, 1792, oil(s, 1))
+
+# The prices on a chalkboard, 384 x 256.
+s = np.ones((256, 384, 3), np.float32) * hexa("#2c3a36")
+for _ in range(260): a, b, l = R.uniform(0, 384), R.uniform(0, 256), R.uniform(20, 70); stroke(s, [(a, b), (a + l / 2, b + 3), (a + l, b - 2)], 10, hexa("#2c3a36") * R.uniform(0.85, 1.3), 0.05)
+s[18:98] = over(s[18:98], letters("FRESH", 60, 384, 80, GOLD, "#1c2623", 3)); lay, d = layer(384, 256); cup(d, 96, 140, 92, CREAM, "#b9b49c", RED); steam(d, 96, 130, 56, CREAM, 2)
+d.polygon(P([(206, 196), (326, 176), (342, 190), (342, 216), (222, 232), (206, 220)]), fill=full("#a3243c")); d.polygon(P([(202, 190), (322, 158), (348, 182), (218, 202)]), fill=full("#e2a04e")); d.polygon(P([(214, 226), (346, 208), (346, 220), (216, 238)]), fill=full("#d08a3e"))
+put(3072, 1792, oil(over(s, lay, 0.08), 1))
 Image.fromarray((np.clip(atlas, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT)

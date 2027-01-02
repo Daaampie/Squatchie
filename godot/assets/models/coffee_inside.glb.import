@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b4ycd63xhwm15"
-path="res://.godot/imported/soon_sign.glb-17da2450854aab440a37a3a0e0fc1bc2.scn"
+uid="uid://b6rmcp76wxmpr"
+path="res://.godot/imported/coffee_inside.glb-2cd3a913891e03a3bd6607896eddf424.scn"
 
 [deps]
 
-source_file="res://assets/models/soon_sign.glb"
-dest_files=["res://.godot/imported/soon_sign.glb-17da2450854aab440a37a3a0e0fc1bc2.scn"]
+source_file="res://assets/models/coffee_inside.glb"
+dest_files=["res://.godot/imported/coffee_inside.glb-2cd3a913891e03a3bd6607896eddf424.scn"]
 
 [params]
 
@@ -42,10 +42,20 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"Glow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/coffee_room_lit.tres",
+"use_external/path": "res://assets/materials/coffee_room_lit.tres"
+},
 "Paint": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/sign_board.tres",
-"use_external/path": "res://assets/materials/sign_board.tres"
+"use_external/fallback_path": "res://assets/materials/coffee_room.tres",
+"use_external/path": "res://assets/materials/coffee_room.tres"
+},
+"Window": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/coffee_room_window.tres",
+"use_external/path": "res://assets/materials/coffee_room_window.tres"
 }
 }
 }
