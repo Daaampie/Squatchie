@@ -43,8 +43,7 @@ const NIGHT_LOOK := {
 @export var sun: DirectionalLight3D
 @export var moon: DirectionalLight3D
 @export var world: WorldEnvironment
-## The two layers of mist.
-@export var mist: Array[MeshInstance3D]
+@export var mist: MeshInstance3D
 @export var fade: Fade
 ## 1 is normal. Higher makes the days shorter, to try things out.
 @export var speed := 1.0
@@ -181,10 +180,9 @@ func _show(look: Dictionary) -> void:
 	env.fog_light_color = look.sky
 	env.fog_depth_begin = look.fog_from
 	env.fog_depth_end = look.fog_to
-	for layer in mist:
-		var paint := (layer.mesh as PlaneMesh).material as ShaderMaterial
-		paint.set_shader_parameter(&"color", look.mist)
-		paint.set_shader_parameter(&"haze", look.haze)
+	var paint := (mist.mesh as PlaneMesh).material as ShaderMaterial
+	paint.set_shader_parameter(&"color", look.mist)
+	paint.set_shader_parameter(&"haze", look.haze)
 	Firelight.night = look.night
 	RenderingServer.global_shader_parameter_set(&"night", look.night)
 	RenderingServer.global_shader_parameter_set(&"dew", look.dew)

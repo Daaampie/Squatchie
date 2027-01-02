@@ -96,7 +96,9 @@ void fragment() {
 	vec3 color = painted_ground(inside, strokes, wide);
 	float road = inside.b + (strokes.b - 0.45) * 0.25;
 	color = mix(color, mix(earth_dark, earth_light, strokes.b * 0.7), smoothstep(-0.34, -0.26, road));
-	color = mix(color, painted_road(inside, strokes, wide), smoothstep(-0.03, 0.03, road));
+	if (road > -0.03) {
+		color = mix(color, painted_road(inside, strokes, wide), smoothstep(-0.03, 0.03, road));
+	}
 	if (height < -0.02) {
 		float down = height / water_level;
 		// The path goes on until it is almost at the water.

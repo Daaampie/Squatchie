@@ -42,6 +42,8 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/pine_a.glb" id="Extra10"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/fading_tree.tscn" id="Extra11"]
+
 [ext_resource type="Script" path="res://scripts/camera_view.gd" id="CameraView"]
 
 [ext_resource type="Script" path="res://scripts/photo_card.gd" id="PhotoCard"]
@@ -96,7 +98,8 @@ light_color = Color(1, 0.83, 0.6, 1)
 light_energy = 1.85
 shadow_enabled = true
 directional_shadow_mode = 0
-directional_shadow_max_distance = 32.0
+directional_shadow_fade_start = 0.98
+directional_shadow_max_distance = 24.5
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
 visible = false
@@ -105,7 +108,8 @@ light_color = Color(0.55, 0.7, 1, 1)
 light_energy = 0.0
 shadow_enabled = true
 directional_shadow_mode = 0
-directional_shadow_max_distance = 32.0
+directional_shadow_fade_start = 0.98
+directional_shadow_max_distance = 24.5
 
 [node name="RiverBend" parent="." instance=ExtResource("RiverBend")]
 
@@ -118,7 +122,7 @@ script = ExtResource("Daylight")
 sun = NodePath("../Sun")
 moon = NodePath("../Moon")
 world = NodePath("../WorldEnvironment")
-mist = [NodePath("../RiverBend/Mist1"), NodePath("../RiverBend/Mist2")]
+mist = NodePath("../RiverBend/Mist")
 fade = NodePath("../UI/Fade")
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
@@ -335,4 +339,4 @@ guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
 store = NodePath("../StoreInside")
 places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent"), NodePath("../RiverBend/Camp/BearBox")]
-extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9"), ExtResource("Extra10")])
+extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9"), ExtResource("Extra10"), ExtResource("Extra11")])

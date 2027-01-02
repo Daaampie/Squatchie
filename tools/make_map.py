@@ -309,6 +309,10 @@ EXTRA = {"bush_berry": "berries"}
 HANDMADE = ["bear_box", "bridge_rail", "tent", "store", "rock_pile", "picnic_shelter", "sock_line", "rockslide"]
 
 
+# Too small to miss their shadow, and there are a lot of them.
+NO_SHADOW = ["flowers", "mushrooms", "mushrooms_tan", "reeds"]
+
+
 def write_props():
     for name, shape in PROPS.items():
         if name in HANDMADE:
@@ -329,10 +333,14 @@ def write_props():
         title = "".join(p.capitalize() for p in name.split("_"))
         lines.append(f'[node name="{title}" type="{root}"]\n')
         lines.append('[node name="Model" parent="." instance=ExtResource("Model")]\n')
+        if name in NO_SHADOW:
+            lines.append(f'[node name="{name}" parent="Model" index="0"]\ncast_shadow = 0\n')
         if name in EXTRA:
             lines.append(f'[node name="{EXTRA[name].capitalize()}" parent="." instance=ExtResource("Extra")]\n')
         if shape:
             lines.append(f'[node name="Collision" type="CollisionShape3D" parent="."]\nposition = Vector3(0, {shape[2]}, 0)\nshape = SubResource("Shape")\n')
+        if name in NO_SHADOW:
+            lines.append('[editable path="Model"]\n')
         if name in SPOTS:
             lines.append(f'[node name="Spot" type="Node3D" parent="."]\nscript = ExtResource("Spot")\nreach = {SPOTS[name][1]}\n')
         with open(os.path.join(GODOT, "scenes/props", name + ".tscn"), "w") as f:
@@ -643,6 +651,8 @@ def write_scene():
             '[ext_resource type="PackedScene" path="res://scenes/glimpse.tscn" id="glimpse"]',
             '[ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]',
             '[ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]',
+            '[ext_resource type="Script" path="res://scripts/mist.gd" id="mist_script"]',
+            '[ext_resource type="Script" path="res://scripts/forest.gd" id="forest_script"]',
             '[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="ground"]',
             '[ext_resource type="Shader" path="res://assets/materials/mist.gdshader" id="mist"]',
             '[ext_resource type="Texture2D" path="res://assets/textures/ground_mask.png" id="mask"]',
@@ -654,14 +664,13 @@ def write_scene():
             '[ext_resource type="Texture2D" path="res://assets/textures/ground_paint.png" id="ground_paint"]\n']
     area = f"shader_parameter/mask = ExtResource(\"mask\")\nshader_parameter/mask_from = Vector2{FROM}\nshader_parameter/mask_size = Vector2{SIZE}\n"
     middle = (FROM[0] + SIZE[0] / 2, FROM[1] + SIZE[1] / 2)
-    out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nshader = ExtResource("ground")\nshader_parameter/dew_drops = ExtResource("dew_drops")\nshader_parameter/paint = ExtResource("ground_paint")\n{area}')
-    out.append(f'[sub_resource type="ShaderMaterial" id="WaterMat"]\nshader = ExtResource("water")\n{area}')
+    out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nrender_priority = 10\nshader = ExtResource("ground")\nshader_parameter/dew_drops = ExtResource("dew_drops")\nshader_parameter/paint = ExtResource("ground_paint")\n{area}')
+    out.append(f'[sub_resource type="ShaderMaterial" id="WaterMat"]\nrender_priority = 11\nshader = ExtResource("water")\n{area}')
     out.append(f'[sub_resource type="PlaneMesh" id="WaterMesh"]\nmaterial = SubResource("WaterMat")\nsize = Vector2{SIZE}\n')
     out.append('[sub_resource type="WorldBoundaryShape3D" id="Bottom"]\nplane = Plane(0, 1, 0, -4)\n')
-    for i, strength in ((1, 0.4), (2, 0.16)):
-        out.append(f'[sub_resource type="ShaderMaterial" id="Mist{i}"]\nshader = ExtResource("mist")\nshader_parameter/noise = ExtResource("noise")\n'
-                   f'shader_parameter/strength = {strength}\nshader_parameter/drift = Vector2({0.012 if i == 1 else -0.02}, {0.004 if i == 1 else -0.007})\nshader_parameter/cloud_size = Vector2{(34, 21) if i == 1 else (19, 13)}\nshader_parameter/map_edge = Vector4({WEST}, {NORTH}, {EAST}, {SOUTH})\n{area}')
-        out.append(f'[sub_resource type="PlaneMesh" id="MistMesh{i}"]\nmaterial = SubResource("Mist{i}")\nsize = Vector2{SIZE}\nsubdivide_width = {SIZE[0] // 2 - 1}\nsubdivide_depth = {SIZE[1] // 2 - 1}\n')
+    out.append(f'[sub_resource type="ShaderMaterial" id="MistMat"]\nshader = ExtResource("mist")\nshader_parameter/noise = ExtResource("noise")\nshader_parameter/map_edge = Vector4({WEST}, {NORTH}, {EAST}, {SOUTH})\n{area}')
+    # As big as what the camera sees. It moves along with the camera.
+    out.append('[sub_resource type="PlaneMesh" id="MistMesh"]\nmaterial = SubResource("MistMat")\nsize = Vector2(56, 36)\nsubdivide_width = 27\nsubdivide_depth = 17\n')
     out.append('[sub_resource type="BoxMesh" id="Dash"]\nmaterial = SubResource("DashMat")\nsize = Vector3(1.3, 0.02, 0.13)\n')
     out.insert(-1, '[sub_resource type="StandardMaterial3D" id="DashMat"]\nalbedo_color = Color(0.72, 0.56, 0.2, 1)\nroughness = 1.0\nspecular_mode = 2\n')
     out.append(f'[sub_resource type="BoxShape3D" id="WallLong"]\nsize = Vector3({EAST - WEST + 2}, 6, 1)\n')
@@ -684,8 +693,7 @@ def write_scene():
     out.append(f'[node name="Mesh" type="MeshInstance3D" parent="Ground"]\nmaterial_override = SubResource("GroundMat")\ncast_shadow = 0\nmesh = ExtResource("ground_mesh")\n')
     out.append(f'[node name="WaterSurface" type="MeshInstance3D" parent="."]\nposition = Vector3({middle[0]}, {WATER}, {middle[1]})\ncast_shadow = 0\nmesh = SubResource("WaterMesh")\n')
     out.append('[node name="Collision" type="CollisionShape3D" parent="Ground"]\nshape = SubResource("Bottom")\n')
-    for i, h in ((1, 0.12), (2, 1.7)):
-        out.append(f'[node name="Mist{i}" type="MeshInstance3D" parent="."]\nposition = Vector3({middle[0]}, {h}, {middle[1]})\ncast_shadow = 0\nmesh = SubResource("MistMesh{i}")\n')
+    out.append(f'[node name="Mist" type="MeshInstance3D" parent="."]\nphysics_interpolation_mode = 2\nposition = Vector3({middle[0]}, 0.3, {middle[1]})\ncast_shadow = 0\nmesh = SubResource("MistMesh")\nscript = ExtResource("mist_script")\n')
     out.append('[node name="Grass" type="Node3D" parent="."]\n')
     for i in range(len(tiles)):
         out.append(f'[node name="Square{i + 1}" type="MultiMeshInstance3D" parent="Grass"]\ncast_shadow = 0\nmultimesh = SubResource("Grass{i}")\n')
@@ -724,7 +732,7 @@ def write_scene():
     at_rail = lambda p: 5.2 < abs(on_bridge(p[1:3])[0]) < 7.5 and 2.2 < abs(on_bridge(p[1:3])[1]) < 3.7
     small[:] = [p for p in small if (p[0].startswith("rock") or not at_rail(p)) and not on_prints(*p[1:3])]
     for title, group in (("Camp", camp), ("Places", places), ("Forest", forest), ("Small", small)):
-        out.append(f'[node name="{title}" type="Node3D" parent="."]\n')
+        out.append(f'[node name="{title}" type="Node3D" parent="."]\n' + ('script = ExtResource("forest_script")\n' if title == "Forest" else ""))
         count = {}
         for prop, x, z, turn, size, lean, y in group:
             count[prop] = count.get(prop, 0) + 1

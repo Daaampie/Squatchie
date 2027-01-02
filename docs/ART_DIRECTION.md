@@ -118,7 +118,7 @@ Reference pictures and other games are for mood and colors only. Never copy thei
 
 The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an empty battery. Only the phone itself can show the real speed.
 
-The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. With the painted forest it shows 70 to 80 fps on the Pixel 10a, and "60 fps" sometimes dips, so there is little room left.
+The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. With the painted forest it shows 70 to 80 fps on the Pixel 10a, and "60 fps" sometimes dips, so there is little room left. After the speed round it feels smoother, but the fps is about the same, although there is 40% less to draw. So something else holds it back: the number of pixels, the code of the game, or the phone saving power. Find out which one before the next speed round.
 
 **What slowed the game down before:**
 
@@ -135,6 +135,10 @@ The player can also pick "No limit" in the settings. Android 15 and newer keep e
 - Light calculated in Blender and saved as a picture, for places that don't change
 - Grass drawn in groups (MultiMesh), and movement in the shader
 - New effects in the WarmUp list in `godot/scenes/main.tscn`
+- Shadows that reach only as far as the camera sees (24.5 meters). They were more than half of everything that is drawn
+- No shadow under small things that stand everywhere, such as flowers and mushrooms: the `NO_SHADOW` list in `tools/make_map.py`
+- Fading (`discard` in a shader) only on the few trees in front of him. `godot/scripts/forest.gd` takes care of it
+- One sheet of mist, only as big as the view
 
 **App size:** the test app grew from about 29 to 48 MB with the painted store, and is now about 50 MB. New painted textures add the most, so let things share them.
 
@@ -159,6 +163,8 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 | Triangles in view at the camp, by day | 105,000 | 144,000 | 153,000 |
 | Triangles in view at the giant tree and the meadow | | 124,000 and 156,000 | 183,000 and 206,000 |
 | Things drawn per frame at the giant tree and the meadow | | 478 and 586 | 480 and 590 |
+| The same three places after the speed round | | | 111,000, 110,000 and 122,000 |
+| Things drawn after the speed round, at the tree and the meadow | | | 304 and 362 |
 | On the Pixel 10a | 60 fps | no number, but "works beautifully" | no number, but "works and runs perfect" |
 
 ## How a graphics step goes

@@ -5,3 +5,8 @@
 [node name="Reeds" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="reeds" parent="Model" index="0"]
+cast_shadow = 0
+
+[editable path="Model"]
