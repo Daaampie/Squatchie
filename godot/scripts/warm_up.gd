@@ -4,7 +4,7 @@ extends Node3D
 ## is normally hidden: the axe, the fire, the tent, flying wood chips and so on.
 
 @export var guy: Player
-@export var fade: ColorRect
+@export var fade: Fade
 ## Everything in here that is hidden gets its turn, one thing after the other.
 @export var places: Array[Node3D]
 ## Things that only appear during the game. Add new effects here.
@@ -16,12 +16,19 @@ extends Node3D
 const LONGEST := 180
 
 
+func _enter_tree() -> void:
+	add_to_group(&"warm_up")
+
+
 func _ready() -> void:
 	# Nothing is drawn during the automatic checks.
 	if DisplayServer.get_name() == "headless":
 		queue_free()
 		return
 	guy.resting = true
+	# The time waits too, so that no new day begins in the middle of this.
+	var speed := store.daylight.speed
+	store.daylight.speed = 0.0
 	fade.modulate.a = 1.0
 	fade.show()
 	# The camera looks at him when the game starts.
@@ -42,18 +49,19 @@ func _ready() -> void:
 	await _show(hidden, end)
 	store.set_inside(true)
 	var home := guy.global_position
+	var facing := guy.facing
 	guy.place_at(store.inside_at)
 	await _show([], end)
 	guy.global_position = home
+	guy.facing = facing
 	guy.reset_physics_interpolation()
 	store.set_inside(false)
+	store.daylight.speed = speed
 	guy.resting = false
-	var open := create_tween()
-	open.tween_property(fade, ^"modulate:a", 0.0, 0.8)
-	open.tween_callback(fade.hide)
-	open.tween_callback(queue_free)
-	for thing in get_children():
-		thing.queue_free()
+	# From now on the game can be saved.
+	remove_from_group(&"warm_up")
+	fade.to_light(0.8)
+	queue_free()
 
 
 func _show(things: Array[Node3D], end: int) -> void:

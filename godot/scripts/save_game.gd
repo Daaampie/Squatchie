@@ -49,7 +49,8 @@ func save_soon() -> void:
 func save() -> void:
 	_wait = 0.0
 	_soon = false
-	if _over or not file:
+	# During WarmUp he is in the store for a moment, and that is not where he belongs.
+	if _over or not file or get_tree().get_first_node_in_group(&"warm_up"):
 		return
 	var things := {}
 	for node in get_tree().get_nodes_in_group(&"saved"):
@@ -69,6 +70,7 @@ func save() -> void:
 func start_over() -> void:
 	if file:
 		DirAccess.remove_absolute(file)
+		(get_tree().get_first_node_in_group(&"album") as Album).clear()
 	# Nothing of the old game may be saved any more.
 	_over = true
 	get_tree().reload_current_scene()

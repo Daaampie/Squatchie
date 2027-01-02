@@ -2,6 +2,25 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/picnic_shelter.glb" id="Model"]
 
-[node name="PicnicShelter" type="Node3D"]
+[sub_resource type="BoxShape3D" id="Post"]
+size = Vector3(0.22, 2.4, 0.22)
+
+[node name="PicnicShelter" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Post1" type="CollisionShape3D" parent="."]
+position = Vector3(-2.1, 1.2, -1.4)
+shape = SubResource("Post")
+
+[node name="Post2" type="CollisionShape3D" parent="."]
+position = Vector3(2.1, 1.2, -1.4)
+shape = SubResource("Post")
+
+[node name="Post3" type="CollisionShape3D" parent="."]
+position = Vector3(-2.1, 1.2, 1.4)
+shape = SubResource("Post")
+
+[node name="Post4" type="CollisionShape3D" parent="."]
+position = Vector3(2.1, 1.2, 1.4)
+shape = SubResource("Post")

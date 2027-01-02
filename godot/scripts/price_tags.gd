@@ -15,6 +15,8 @@ var _open: Dictionary[ForSale, float] = {}
 # Where the cards and tags are in this picture.
 var _taken: Array[Rect2] = []
 var _news: Dictionary[Upgrade, float] = {}
+# What is drawn now.
+var _drawn := []
 
 
 func _ready() -> void:
@@ -31,7 +33,11 @@ func _process(delta: float) -> void:
 	for spot: ForSale in get_tree().get_nodes_in_group(&"for_sale"):
 		var near: bool = button.spot == spot or _news.get(spot.upgrade, 0.0) > 0.0
 		_open[spot] = move_toward(_open.get(spot, 0.0), 1.0 if near else 0.0, delta * 6.0)
-	queue_redraw()
+	# Only when he moves or something changes, because drawing costs time on a phone.
+	var now := [get_viewport().get_camera_3d().global_position.snappedf(0.002), _open.values(), _news.keys().filter(func(upgrade: Upgrade) -> bool: return _news[upgrade] > 0.0), guy.wallet.owned.size()]
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
 
 
 func _draw() -> void:

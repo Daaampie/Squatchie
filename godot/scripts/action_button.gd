@@ -22,23 +22,36 @@ var _icon := Icons.Kind.WOOD
 # he never falls asleep right after he put up his tent.
 var _held: Spot
 var _held_word := ""
+# A quick tap can be over before the next frame. It counts anyway.
+var _tapped := false
 # From 0, hidden, to 1.
 var _size := 0.0
+# What is drawn now.
+var _drawn := []
 
 
 func _process(delta: float) -> void:
-	if not guy.is_busy():
+	# Not while the screen is still dark, or he sleeps another day that nobody sees.
+	var fade: Fade = get_tree().get_first_node_in_group(&"fade")
+	if fade.is_dark():
+		_held = null
+	elif not guy.is_busy():
 		spot = _nearest()
 		if spot:
 			_word = spot.label(guy)
 			_icon = spot.icon()
 			_can = spot.can_use(guy)
-			if _finger != -1 and _can and spot == _held and _word == _held_word:
+			if (_finger != -1 or _tapped) and _can and spot == _held and _word == _held_word:
 				spot.use(guy)
 		elif _finger != -1:
 			_held = null
+	_tapped = false
 	_size = move_toward(_size, 1.0 if spot else 0.0, delta * 7.0)
-	queue_redraw()
+	# Only when something changed, because drawing costs time on a phone.
+	var now := [spot != null, _word, _icon, _can, _finger != -1, _size]
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
 
 
 # Before the joystick, which only gets what is left over.
@@ -48,11 +61,12 @@ func _input(event: InputEvent) -> void:
 	if event.pressed and not event.canceled:
 		if _finger == -1 and spot and event.position.distance_to(_middle()) < radius * 1.3:
 			_finger = event.index
+			_tapped = true
 			_held = spot
 			_held_word = _word
 			get_viewport().set_input_as_handled()
 	elif event.index == _finger:
-		_let_go()
+		_finger = -1
 		get_viewport().set_input_as_handled()
 
 
@@ -63,6 +77,7 @@ func _notification(what: int) -> void:
 
 func _let_go() -> void:
 	_finger = -1
+	_tapped = false
 	_held = null
 
 

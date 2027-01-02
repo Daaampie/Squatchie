@@ -7,7 +7,7 @@ extends Node3D
 @export var camera: FollowCamera
 @export var outdoors: Node3D
 @export var daylight: Daylight
-@export var fade: ColorRect
+@export var fade: Fade
 ## The colors and the light of the room. The camera carries them while he is inside.
 @export var colors: Environment
 ## Where in the room the camera follows him. Closer to a wall it stays behind.
@@ -56,10 +56,7 @@ func set_inside(inside: bool) -> void:
 
 func _walk_through(who: Player, inside: bool, to: Marker3D) -> void:
 	who.resting = true
-	fade.show()
-	var close := create_tween()
-	close.tween_property(fade, ^"modulate:a", 1.0, DARK)
-	await close.finished
+	await fade.to_dark(DARK)
 	who.place_at(to)
 	set_inside(inside)
 	# A moment in the dark for the phone to catch up, and then the camera jumps along.
@@ -68,6 +65,4 @@ func _walk_through(who: Player, inside: bool, to: Marker3D) -> void:
 	await get_tree().process_frame
 	set_inside(inside)
 	who.resting = false
-	var open := create_tween()
-	open.tween_property(fade, ^"modulate:a", 0.0, DARK)
-	open.tween_callback(fade.hide)
+	fade.to_light(DARK)

@@ -101,7 +101,9 @@ func _draw() -> void:
 	if not is_open:
 		return
 	_draw_menu("Sell")
-	var purse := Vector2(_cross().x - 130, _cross().y)
+	# Many cones need more room, or the last number hides behind the cross.
+	var wide := get_theme_default_font().get_string_size(str(_guy.wallet.cones), HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
+	var purse := Vector2(_cross().x - maxf(130.0, wide + 72.0), _cross().y)
 	Icons.draw(self, Icons.Kind.CONE, purse, 0.5 * (1.0 + 0.35 * _pop))
 	_write(str(_guy.wallet.cones), purse + Vector2(28, 13), 36, YELLOW)
 	for i in Items.ALL.size():

@@ -7236,7 +7236,7 @@ transform = Transform3D(0.7858, 0, -0.4178, 0, 0.89, 0, 0.4178, 0, 0.7858, 28.58
 transform = Transform3D(0.962, 0, 0.187, 0, 0.98, 0, -0.187, 0, 0.962, 5.96, 0, 63.77)
 
 [node name="Stump6" parent="Small" instance=ExtResource("stump")]
-transform = Transform3D(-0.5047, 0, -0.7209, 0, 0.88, 0, 0.7209, 0, -0.5047, 4.93, 0, 61.6)
+transform = Transform3D(-0.5047, 0, -0.7209, 0, 0.88, 0, 0.7209, 0, -0.5047, 2.1, 0, 59.8)
 
 [node name="BushA1" parent="Small" instance=ExtResource("bush_a")]
 transform = Transform3D(-0.8344, 0, 0.8344, 0, 1.18, 0, -0.8344, 0, -0.8344, 4.7, 0, 46.6)
@@ -7734,7 +7734,7 @@ transform = Transform3D(-1.128, 0, -0.3719, 0, 1.188, 0, 0.3719, 0, -1.128, 86.5
 transform = Transform3D(-0.5817, 0, -0.4966, 0, 0.7648, 0, 0.4966, 0, -0.5817, 77.044, -0.2356, 5.434)
 
 [node name="RockA16" parent="Small" instance=ExtResource("rock_a")]
-transform = Transform3D(0.3672, 0, -0.9819, 0, 1.048, 0, 0.9819, 0, 0.3672, 83.036, -1.313, -17.596)
+transform = Transform3D(0.3672, 0, -0.9819, 0, 1.048, 0, 0.9819, 0, 0.3672, 84.8, -1.52, -16.6)
 
 [node name="RockPile4" parent="Small" instance=ExtResource("rock_pile")]
 transform = Transform3D(-0.8814, 0, -0.614, 0, 1.074, 0, 0.614, 0, -0.8814, 88.953, -0.6727, -13.591)
@@ -7794,7 +7794,7 @@ transform = Transform3D(-0.6493, 0, -0.919, 0, 1.125, 0, 0.919, 0, -0.6493, 58.5
 transform = Transform3D(-0.3416, 0, 0.769, 0, 0.8415, 0, -0.769, 0, -0.3416, 75.548, -0.245, 8.567)
 
 [node name="RockPile11" parent="Small" instance=ExtResource("rock_pile")]
-transform = Transform3D(-1.141, 0, -0.5568, 0, 1.27, 0, 0.5568, 0, -1.141, 73.471, -1.431, 49.949)
+transform = Transform3D(-1.141, 0, -0.5568, 0, 1.27, 0, 0.5568, 0, -1.141, 72.9, -1.52, 48.8)
 
 [node name="RockA24" parent="Small" instance=ExtResource("rock_a")]
 transform = Transform3D(-0.9413, 0, 0.2901, 0, 0.985, 0, -0.2901, 0, -0.9413, 85.383, -1.184, 60.815)
@@ -7830,7 +7830,7 @@ transform = Transform3D(-0.429, 0, 0.9687, 0, 1.059, 0, -0.9687, 0, -0.429, 68.3
 transform = Transform3D(1.145, 0, 0.1109, 0, 1.15, 0, -0.1109, 0, 1.145, 90.223, -0.9641, -15.148)
 
 [node name="RockA28" parent="Small" instance=ExtResource("rock_a")]
-transform = Transform3D(0.7337, 0, 0.05575, 0, 0.7358, 0, -0.05575, 0, 0.7337, 81.513, -1.406, -4.72)
+transform = Transform3D(0.7337, 0, 0.05575, 0, 0.7358, 0, -0.05575, 0, 0.7337, 79.9, -1.52, -5.3)
 
 [node name="RockPile13" parent="Small" instance=ExtResource("rock_pile")]
 transform = Transform3D(-0.3038, 0, -1.19, 0, 1.228, 0, 1.19, 0, -0.3038, 81.735, -0.8244, -2.575)
@@ -7944,7 +7944,7 @@ transform = Transform3D(-0.8402, 0, -0.005634, 0, 0.8402, 0, 0.005634, 0, -0.840
 transform = Transform3D(0.7956, 0, -0.8985, 0, 1.2, 0, 0.8985, 0, 0.7956, 110.773, 0, 61.982)
 
 [node name="RockA33" parent="Small" instance=ExtResource("rock_a")]
-transform = Transform3D(0.7267, 0, 0.5416, 0, 0.9063, 0, -0.5416, 0, 0.7267, 119.772, 0, 49.707)
+transform = Transform3D(0.7267, 0, 0.5416, 0, 0.9063, 0, -0.5416, 0, 0.7267, 120, 0, 49)
 
 [node name="RockA34" parent="Small" instance=ExtResource("rock_a")]
 transform = Transform3D(0.04889, 0, -0.862, 0, 0.8634, 0, 0.862, 0, 0.04889, 101.199, 0, 40.455)

@@ -37,6 +37,7 @@ var _finger := -1
 var _words := ""
 var _words_left := 0.0
 var _time := 0.0
+var _was_drawn := false
 
 @onready var _copy: BackBufferCopy = $Copy
 @onready var _blurry: ColorRect = $Copy/Blurry
@@ -100,7 +101,11 @@ func _process(delta: float) -> void:
 		_blurry.size = FRAME
 		var zoom := get_viewport().get_screen_transform().get_scale().x
 		(_blurry.material as ShaderMaterial).set_shader_parameter(&"blur", MOST_BLUR * (1.0 - sharp) * zoom)
-	queue_redraw()
+	# Most of the time there is nothing to draw here.
+	var draws := is_up or guy.hiding or _words_left > 0.0
+	if draws or _was_drawn:
+		queue_redraw()
+	_was_drawn = draws
 
 
 ## True when his face and his chest are in the frame.

@@ -32,6 +32,13 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## False while the screen is dark, because he sleeps or walks through a door. A menu
+## would pause the game then, and nobody could see why.
+func can_open() -> bool:
+	var fade: Fade = get_tree().get_first_node_in_group(&"fade")
+	return not fade.is_dark() and not (get_tree().get_first_node_in_group(&"player") as Player).resting
+
+
 func open() -> void:
 	current = self
 	get_tree().paused = true

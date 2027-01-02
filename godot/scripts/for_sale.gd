@@ -15,7 +15,8 @@ func _enter_tree() -> void:
 func label(guy: Player) -> String:
 	if guy.wallet.has(upgrade):
 		return ""
-	return "Buy" if can_use(guy) else "%d more %s" % [upgrade.price - guy.wallet.cones, Wallet.MONEY]
+	var short := upgrade.price - guy.wallet.cones
+	return "Buy" if short <= 0 else "%d more %s" % [short, "cone" if short == 1 else Wallet.MONEY]
 
 
 func icon() -> Icons.Kind:
