@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the car (started).
+**Next task:** Daampie tries the painted car on the phone. After that the river and living nature.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -100,7 +100,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
     - [x] The inside of The Big Sip, which you walk into like Bass Squatch: a counter with somebody behind it, a wood stove, a plaid corner bench, a braided rug, and coffee and pie to buy. The "Opening soon" board is gone. Daampie: "looks amazing!"
     - [x] He holds his coffee by the ear of the mug and takes two sips, with a movement of its own. Daampie: "that animation looks AMAZING"
     - [x] The picnic shelter and its table: a higher mossy roof so you can see the table, flat stones, little lamps that glow at night, a set table, and a sign that says "Guard your sandwich"
-    - [ ] The car
+    - [ ] The car: the same crappy car, now painted, with a green door from another car, a taped bumper, one broken lamp, a missing hubcap, tied luggage, and his coffee on the hood. Made, waiting for Daampie's test
   - [ ] 3. The river and living nature: moving water, bending grass, fireflies, and his footprints
   - [ ] 4. The guy
   - [ ] 5. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already

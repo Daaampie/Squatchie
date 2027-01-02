@@ -205,4 +205,26 @@ for x, y, c in ((26, 222, "#d8a24a"), (222, 50, "#a8332b")):  # His tent, and th
     d.polygon([(2 * a, 2 * b) for a, b in ((x - 16, y + 10), (x, y - 16), (x + 16, y + 10))], fill=rgb8(c))
 for a in (85, 170): L([(a, 0), (a, 256)], "#cdb98a", 4); L([(0, a), (256, a)], "#cdb98a", 4)
 put(3840, 1792, oil(repaint(done(im), (8, 4, 2.4), 0.04), 1))
+
+# ---- The car ----
+# Car paint, 512 x 256, over the "Opening soon" sign, which is gone from the game. It is grey, so it takes every color.
+s = np.ones((256, 512, 3), np.float32) * 0.53 * (1 + 0.04 * noise(512, 256, 90, 40))[..., None]
+for _ in range(420): a, b, l = R.uniform(-60, 512), R.uniform(0, 256), R.uniform(50, 190); stroke(s, [(a, b), (a + l / 2, b - l * 0.12), (a + l, b - l * 0.3)], R.uniform(5, 16), np.ones(3, np.float32) * 0.53 * R.uniform(0.94, 1.07), 0.03)
+for a, b, n in ((70, 150, 9), (300, 110, 12), (420, 200, 8), (190, 60, 7)):  # Broken light strokes.
+    for i in range(n): x, y, l = a + R.uniform(-60, 60), b + R.uniform(-34, 34), R.uniform(24, 80); stroke(s, [(x, y), (x + l / 2, y - l * 0.3), (x + l, y - l * 0.62)], R.uniform(2, 6), np.array([0.64, 0.63, 0.6], np.float32), 0.04)
+put(3072, 512, oil(s, 2))
+
+# A window, 256 x 128: deep blue, with one broad soft reflection.
+s = np.ones((128, 256, 3), np.float32) * hexa("#3c6680"); s *= np.linspace(1.12, 0.78, 128)[:, None, None]
+for _ in range(130): a, b, l = R.uniform(-20, 256), R.uniform(0, 128), R.uniform(20, 70); stroke(s, [(a, b), (a + l / 2, b - 5), (a + l, b - 12)], 8, hexa("#3c6680") * R.uniform(0.8, 1.16), 0.05)
+for x, w in ((58, 30), (98, 8), (176, 16)):
+    for i in range(int(w * 1.3)): q = x + R.uniform(-w / 2, w / 2); a, b = R.uniform(0, 0.25), R.uniform(0.7, 1); stroke(s, [(q + 84 * a, 128 - 128 * a), (q + 84 * b, 128 - 128 * b)], 3.5, hexa("#8fb5ae") * R.uniform(0.9, 1.1), 0.04)
+put(3840, 544, oil(s, 1))
+
+# The end of the rolled mat, 96 x 96, the plate, 160 x 80, and the sticker, 256 x 64.
+im, _ = canvas(96, 96); d = ImageDraw.Draw(im); d.rectangle([0, 0, 192, 192], fill=rgb8("#e5aa2c"))
+d.line([(96 + (8 + t * 4.3) * math.cos(t), 96 + (8 + t * 4.3) * math.sin(t)) for t in np.linspace(0, 19, 240)], fill=rgb8("#9a6413"), width=7, joint="curve")
+put(3840, 672, oil(done(im), 1))
+s = board(160, 80, "#f0e6c8", 1); s[8:72] = over(s[8:72], letters("SNACKS", 29, 160, 64, TEAL, "#c9b080", 2)); s[:5] = s[75:] = hexa(TEAL); s[:, :5] = s[:, 155:] = hexa(TEAL); put(3936, 672, oil(s, 1))
+s = board(256, 64, "#f2d06a", 1); s[2:62] = over(s[2:62], letters("HONK IF HAIRY", 25, 256, 60, "#3c2a20", "#d9a83c", 2)); put(2048, 1984, oil(s, 1))
 Image.fromarray((np.clip(atlas, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT)
