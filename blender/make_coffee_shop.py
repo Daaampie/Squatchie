@@ -281,7 +281,7 @@ def coffee_inside(name):
 
 def cup(name):
     """The mug that he drinks his coffee from. The middle of it is at 0."""
-    m = P(name, 34); striped_mug(m, 0, -0.1, 0, 0.1); m.save()
+    m = P(name, 34); striped_mug(m, 0, -0.1, 0, 0.1); m.pole((0, -0.106, 0), (0, -0.099, 0), 0.09, 0.09, FOAM, n=10, end=FOAM, kind="skin"); m.save()
 
 
 if __name__ == "__main__":

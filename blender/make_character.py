@@ -500,6 +500,32 @@ def eat(t):
     return pose
 
 
+def drink(t):
+    """He holds his mug by the ear, straight up in front of him, and takes two sips.
+    The mug itself is in player.gd, next to his right fist."""
+    up = key(t, (0, 0), (0.14, 1), (0.9, 1), (1, 0))
+    sip = max(key(t, (0.2, 0), (0.31, 1), (0.39, 1), (0.48, 0)), key(t, (0.52, 0), (0.62, 1), (0.72, 1), (0.8, 0)))
+    happy = key(t, (0.76, 0), (0.83, 1), (0.9, 1), (1, 0))
+    pose = {"move": Vector((0, -0.02 - 0.01 * happy, 0)), "Hips": turned(1)}
+    pose["Chest"] = turned(1.5 * up - 3 * sip - 3 * happy)
+    pose["Head"] = turned(4 * up - 9 * sip - 8 * happy, 0, 5 * happy * math.sin(math.tau * 4 * t))
+    pose["Beard"] = turned(-3 * up + 3 * sip)
+    pose["Pack"] = turned(1.5 * sip + 2 * happy)
+    arm(pose, "L", 4, 3, 16, 6)
+    # The mug stands straight, and only leans to his mouth when he sips.
+    straight, leaning = Vector((0, 1, 0.05)), Vector((0.06, 0.74, -0.68))
+    axis = straight.lerp(leaning, sip).normalized()
+    ahead = Vector((0, 0, 1))
+    ahead = (ahead - axis * ahead.dot(axis)).normalized()
+    turn = Matrix((axis.cross(ahead), axis, ahead)).transposed().to_quaternion()
+    fist = Vector((-0.19, 1.10, 0.43)).lerp(Vector((-0.15, 1.36, 0.395)), sip)
+    wrist = fist + turn @ (mirror(WRIST, -1) - GRIP)
+    second = limb(pose, "R", ("Arm", "Forearm"), [mirror(p, -1) for p in (SHOULDER, ELBOW, WRIST)], Vector((-0.40, 0.70, 0.10)).lerp(wrist, up), Vector((-1, -0.7, -0.2)))
+    pose["Hand.R"] = Quaternion().slerp(second.inverted() @ turn, up)
+    legs(pose, {"L": (Vector((0.175, 0.14, 0.04)), 0), "R": (Vector((-0.175, 0.14, -0.02)), 0)})
+    return pose
+
+
 def spy(t):
     """He squats behind something and holds his camera ready in front of his face."""
     breath = wave(t, 2)
@@ -520,7 +546,7 @@ def spy(t):
 # lasts one second here. Godot plays them faster, to match his speed.
 MOVES = [("idle", 6.0, idle), ("walk", 1.0, walk), ("run", 1.0, run), ("spy", 6.0, spy)]
 # These play once.
-ACTIONS = [("chop", 0.9, chop), ("tend", 1.8, tend), ("eat", 3.0, eat)]
+ACTIONS = [("chop", 0.9, chop), ("tend", 1.8, tend), ("eat", 3.0, eat), ("drink", 3.0, drink)]
 FPS = 30
 
 
