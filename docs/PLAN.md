@@ -98,7 +98,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [ ] Living nature: moving water, bending grass, fireflies and sunbeams, and his footprints
   - [ ] Light, together with the final colors below
   - [ ] Nicer buttons and icons
-- [ ] The fps choice in the settings, under "Graphics": 60 fps or no limit. Made. Daampie still has to try it. More graphics choices can go in the same place
+- [x] The fps choice in the settings, under "Graphics": 60 fps or no limit. Daampie: "works a lot better". More graphics choices can go in the same place
 - [ ] Final colors, light, mist and long shadows
 - [ ] Sound and music
 - [ ] Title screen, pause, and a short how-to-play
