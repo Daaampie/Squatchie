@@ -123,6 +123,8 @@ The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an e
 
 The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. On the Pixel 10a, "60 fps" stays steady since the speed round.
 
+`delta_smoothing` in the project settings is off, and has to stay off. With it on, Godot guesses the speed of the screen, and when the fps suddenly went up, the whole game ran up to 1.5 times too fast for a moment. Daampie saw the guy rush near Bass Squatch. `max_physics_steps_per_frame` is 3, so after a hitch he goes on from where he was instead of jumping ahead.
+
 Test apps have a speed meter in the settings (`godot/scripts/speed_meter.gd`). On the Pixel 10a with no limit, after the speed round: 82 to 95 fps in the fog and 101 fps at the camp by day. The code of the game takes 1.7 ms per picture, preparing the drawing 2.2 ms, and the graphics chip 7.4 to 8.0 ms. At 120 Hz a picture has to be ready in 8.3 ms, so the chip is often just too late and waits for the next turn: that is why the fps lies between 60 and 120. At 60 fps there are 16.7 ms, so about half is still free. With the camp details: 80 fps in the fog (chip 7.9 ms) and 81 fps with the fire lit (chip 8.6 ms). With the first, brighter sunbeams: 83 fps in the morning (chip 8.1 ms). Keep the graphics chip under 12 ms in every next step.
 
 **What slowed the game down before:**
