@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the first graphics step of Phase 2, a small test area with a piece of the camp and the forest next to it.
+**Next task:** paint the trees and ground on the rest of the map, with plants and rocks: the second graphics step of Phase 2.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -90,7 +90,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 ### Phase 2: Polish
 
 - [ ] **Graphics.** The first step, right after the glimpse chapter: paint the rest of the game like Bass Squatch. Read [the art direction](ART_DIRECTION.md) first. Every step gets before and after pictures and a speed check on the Pixel 10a, we track fps, memory use and app size, and we can stop when it is pretty enough:
-  - [ ] A small test area: a piece of the camp and the forest next to it
+  - [x] A small test area: the camp corner. Daampie: "Yes everything works beautifully!!" How it works and the measurements: [the art direction](ART_DIRECTION.md#the-painted-camp-corner)
   - [ ] Trees and ground, with plants and rocks
   - [ ] The camp
   - [ ] Buildings and vehicles: the coffee shop, the picnic shelter and the car
@@ -224,6 +224,8 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | Squatchie is a low-poly giant after two pictures of Daampie: red-brown fur in jagged layers, a broad nose, big bare hands and feet, and small dark eyes |
 | 2027-01-01 | Photos have three qualities: a blurry blob, "that could be him", and really him. The longer he is in the frame, the sharper it gets *(suggestion, as are the prices: 10, 25 and 50 cones)* |
 | 2027-01-01 | Squatchie comes at most once a night. A missed photo costs nothing but a new bowl of stew *(suggestion)* |
+| 2027-01-02 | Daampie approved the painted look of the camp corner on the Pixel 10a. The rest of the map gets the same look |
+| 2027-01-02 | The 30 example pictures of trees, stones, plants, camp things and materials that Daampie had made with ChatGPT are examples for painting only. We make everything ourselves, and the camp things keep their own shapes |
 
 ## Later (not in the MVP)
 

@@ -7,7 +7,8 @@ Add names, such as "-- tent car", to save only those as .glb.
 
 Every model is built in Godot's directions: x is right, y is up and z points
 towards the camera, in meters. Colors are painted on the faces, so there are no
-textures. Materials: Paint (normal), Leaves (sways and fades), House (fades when
+textures. The camp things, and the trees and plants near the camp, are painted by
+make_nature.py now: don't save those from here. Materials: Paint (normal), Leaves (sways and fades), House (fades when
 you are behind it), Glow (always bright) and Flame (flickers).
 """
 import math

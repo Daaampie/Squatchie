@@ -7,6 +7,21 @@ render_mode specular_disabled;
 uniform sampler2D mask : filter_linear, repeat_disable;
 // Drops on the grass: where they are (r), and when each one twinkles (g).
 uniform sampler2D dew_drops : filter_linear, repeat_enable;
+// Painted strokes of grass (r), needles (g), earth (b) and moss (a). Only for the
+// corner of the map west and south of `painted_corner`, until the rest is painted too.
+uniform sampler2D paint : filter_linear_mipmap, repeat_enable;
+uniform vec2 painted_corner = vec2(-1000.0, 1000.0);
+// The colors of the paint, from dark to light. Change these for another season.
+uniform vec3 grass_dark : source_color = vec3(0.14, 0.28, 0.2);
+uniform vec3 grass_light : source_color = vec3(0.42, 0.59, 0.34);
+uniform vec3 floor_dark : source_color = vec3(0.09, 0.17, 0.14);
+uniform vec3 floor_light : source_color = vec3(0.33, 0.42, 0.28);
+uniform vec3 twigs : source_color = vec3(0.56, 0.34, 0.19);
+uniform vec3 moss_dark : source_color = vec3(0.14, 0.25, 0.15);
+uniform vec3 moss_light : source_color = vec3(0.41, 0.52, 0.26);
+uniform vec3 earth_dark : source_color = vec3(0.3, 0.2, 0.14);
+uniform vec3 earth_light : source_color = vec3(0.68, 0.52, 0.35);
+uniform vec3 pebbles : source_color = vec3(0.68, 0.66, 0.58);
 uniform vec2 mask_from = vec2(0.0);
 uniform vec2 mask_size = vec2(1.0);
 uniform vec3 moss : source_color = vec3(0.2, 0.32, 0.27);
@@ -45,6 +60,24 @@ float facet(vec2 p, float size) {
 	return hash(cell + (inside.x + inside.y > 1.0 ? vec2(57.0, 13.0) : vec2(0.0)));
 }
 
+// The ground in brush strokes. `inside` is how far this spot is inside the path, the
+// camp and so on, in meters. The strokes of the paint also make the edges uneven.
+vec3 painted_ground(vec4 inside, vec4 strokes, vec4 wide) {
+	vec3 grass = mix(grass_dark, grass_light, strokes.r * 0.8 + wide.r * 0.5 - 0.15);
+	vec3 under = mix(floor_dark, floor_light, strokes.g * 1.1 + wide.r * 0.4 - 0.1);
+	under = mix(under, twigs, smoothstep(0.66, 0.8, strokes.g));
+	float cushions = smoothstep(0.18, 0.3, strokes.a) * smoothstep(0.4, 0.5, wide.b + 0.25 * strokes.a);
+	under = mix(under, mix(moss_dark, moss_light, strokes.a), cushions);
+	vec3 color = mix(under, grass, smoothstep(-0.25, 0.25, inside.g + (strokes.r - 0.45) * 2.4));
+	float path = inside.r + (strokes.b - strokes.r) * 0.55;
+	color *= mix(1.0, 0.62, smoothstep(-0.42, -0.08, path));
+	vec3 earth = mix(earth_dark, earth_light, min(strokes.b, 0.72) * 1.05 + wide.b * 0.5 - 0.2);
+	earth = mix(earth, pebbles * (0.3 + 0.75 * strokes.b), smoothstep(0.78, 0.84, strokes.b));
+	// Darker at the sides, where nobody walks.
+	earth *= mix(0.68, 1.0, smoothstep(0.0, 0.5, path));
+	return mix(color, earth, smoothstep(-0.05, 0.05, path));
+}
+
 void vertex() {
 	ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	height = VERTEX.y;
@@ -54,6 +87,7 @@ void vertex() {
 void fragment() {
 	// Turns the 0 to 1 values into meters: above 0 is inside.
 	vec4 inside = (texture(mask, (ground - mask_from) / mask_size) - 0.5) * 6.0;
+	vec4 inside_mask = inside;
 	float small = facet(ground, 0.9);
 	float big = facet(ground + 40.0, 3.4);
 	inside.rgb += (small - 0.5) * vec3(0.22, 0.7, 0.08);
@@ -74,6 +108,14 @@ void fragment() {
 		wet -= 0.4 * smoothstep(-2.6, -1.4, inside.a); // and not at the bridge.
 		color = mix(color, asphalt * 0.72, step(0.86, wet));
 		color = mix(color, puddle, step(0.92, wet) * step(0.35, inside.b));
+	}
+	float painted = smoothstep(0.0, 3.0, min(painted_corner.x - ground.x, ground.y - painted_corner.y));
+	vec4 strokes = texture(paint, ground / 6.4);
+	// The same picture, very big and turned, so you don't see that it repeats.
+	vec4 wide = texture(paint, vec2(ground.y, -ground.x) / 37.0 + 0.3, 3.0);
+	if (painted > 0.0 && inside.b <= -0.3) {
+		color = mix(color * shade, painted_ground(inside_mask, strokes, wide), painted);
+		shade = 1.0;
 	}
 	if (height < -0.02) {
 		// The slope to the river: grass, then sand near the water. Steep spots are
