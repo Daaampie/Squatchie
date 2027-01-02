@@ -21,4 +21,4 @@ func use(guy: Player) -> void:
 	Input.vibrate_handheld(40)
 	guy.feed(guy.fed_left + treat.lasts)
 	# He stays where he is, and turns to us.
-	await guy.work(&"Eat", guy.global_position + Vector3(0.3, 0, 1), Vector2(0.3, 1).length(), treat.drink)
+	await guy.work(&"Drink" if treat.drink else &"Eat", guy.global_position + Vector3(0.3, 0, 1), Vector2(0.3, 1).length())

@@ -25,6 +25,7 @@ const WORK := {
 	&"Chop": {"time": 0.85, "moment": 0.48, "from": 1.08},
 	&"Tend": {"time": 1.7, "moment": 1.2, "from": 1.35},
 	&"Eat": {"time": 2.9, "moment": 2.5, "from": 1.5},
+	&"Drink": {"time": 2.9, "moment": 2.5, "from": 1.5},
 }
 
 ## The bigger backpack from the store.
@@ -36,8 +37,9 @@ const FED_BOOST := 1.15
 const FULL := 900.0
 
 const CUP := preload("res://assets/models/cup.glb")
-## The place of the cup in his right hand, when he stands with his arms down.
-const CUP_AT := Transform3D(Basis.IDENTITY, Vector3(-0.5, 0.68, 0.082))
+## The place of the cup next to his right fist, when he stands with his arms down. The
+## ear of the cup is in his fist.
+const CUP_AT := Transform3D(Basis.FLIP_X * Basis.FLIP_Z, Vector3(-0.35, 0.63, 0.082))
 
 var bag := Stash.new(Stash.Kind.BAG)
 var wallet := Wallet.new()
@@ -134,14 +136,14 @@ func _ready() -> void:
 ## Turns to a spot and plays a movement there. Returns at the moment it does its
 ## work, such as when the axe hits the tree. `from` is how far he stands from the
 ## spot, if that is different from the normal distance.
-func work(what: StringName, at: Vector3, from := 0.0, from_a_cup := false) -> void:
+func work(what: StringName, at: Vector3, from := 0.0) -> void:
 	_work = WORK[what]
 	_work_at = at
 	_work_left = _work.time
 	_work_from = from if from > 0.0 else float(_work.from)
 	_axe.visible = what == &"Chop"
-	_meal.visible = what == &"Eat" and not from_a_cup
-	_cup.visible = what == &"Eat" and from_a_cup
+	_meal.visible = what == &"Eat"
+	_cup.visible = what == &"Drink"
 	_animations.set("parameters/%s/request" % what, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	await get_tree().create_timer(_work.moment, false, true).timeout
 

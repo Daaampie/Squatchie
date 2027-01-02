@@ -38,6 +38,9 @@ animation = &"tend"
 [sub_resource type="AnimationNodeAnimation" id="EatPose"]
 animation = &"eat"
 
+[sub_resource type="AnimationNodeAnimation" id="DrinkPose"]
+animation = &"drink"
+
 [sub_resource type="AnimationNodeOneShot" id="Chop"]
 fadein_time = 0.1
 fadeout_time = 0.15
@@ -47,6 +50,10 @@ fadein_time = 0.15
 fadeout_time = 0.2
 
 [sub_resource type="AnimationNodeOneShot" id="Eat"]
+fadein_time = 0.15
+fadeout_time = 0.2
+
+[sub_resource type="AnimationNodeOneShot" id="Drink"]
 fadein_time = 0.15
 fadeout_time = 0.2
 
@@ -76,12 +83,16 @@ nodes/EatPose/node = SubResource("EatPose")
 nodes/EatPose/position = Vector2(920, 260)
 nodes/Eat/node = SubResource("Eat")
 nodes/Eat/position = Vector2(1160, 100)
+nodes/DrinkPose/node = SubResource("DrinkPose")
+nodes/DrinkPose/position = Vector2(1160, 260)
+nodes/Drink/node = SubResource("Drink")
+nodes/Drink/position = Vector2(1400, 100)
 nodes/SpyPose/node = SubResource("SpyPose")
 nodes/SpyPose/position = Vector2(1160, 260)
 nodes/Spy/node = SubResource("Spy")
 nodes/Spy/position = Vector2(1400, 100)
 nodes/output/position = Vector2(1640, 100)
-node_connections = [&"output", 0, &"Spy", &"Spy", 0, &"Eat", &"Spy", 1, &"SpyPose", &"Eat", 0, &"Tend", &"Eat", 1, &"EatPose", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
+node_connections = [&"output", 0, &"Spy", &"Spy", 0, &"Drink", &"Drink", 0, &"Eat", &"Drink", 1, &"DrinkPose", &"Spy", 1, &"SpyPose", &"Eat", 0, &"Tend", &"Eat", 1, &"EatPose", &"Tend", 0, &"Chop", &"Tend", 1, &"TendPose", &"Chop", 0, &"Moving", &"Chop", 1, &"ChopPose", &"Moving", 0, &"Idle", &"Moving", 1, &"Strides", &"Strides", 0, &"Pace"]
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("Script")
