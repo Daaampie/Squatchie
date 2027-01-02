@@ -23,8 +23,10 @@ T = lambda i, y: (i * 256, y, 256, 256)
 TILES = {"stone": [T(i, 512) for i in range(8)], "clean": [T(i, 512) for i in (0, 1, 2, 3, 4, 6)], "end": [T(0, 768)], "plaid": [T(1, 768)], "cloth": [T(2, 768)], "leather": [T(3, 768)], "painted": [T(4, 768)], "fur": [T(5, 768)], "skin": [T(6, 768)], "leaves": [T(7, 768)],
          "mural": [(2048, 0, 1024, 320)], "tank": [(2048, 320, 1024, 448)], "rug": [(2048, 768, 512, 512)], "name": [(2560, 768, 1024, 224)], "away": [(2560, 992, 512, 96)], "buy": [(3072, 992, 512, 128)], "deck": [(3584, 768, 256, 96)], "packs": [(3840, 768, 256, 96)], "box": [(3584, 864, 256, 96)], "rods": [(3840, 864, 256, 96)],
          "trophy": [(3584, 960, 256, 256)], "mat": [(3840, 960, 256, 256)], "card": [(2560, 1120, 256, 512)], "quilt": [(2816, 1120, 256, 256)], "blurry": [(3584, 1216, 256, 192)], "cast": [(3840, 1216, 256, 192)], "fishpic": [(3072, 1376, 256, 192)]}
+# The coffee shop: made by paint_coffee.py and make_coffee_shop.py.
+TILES |= {"cup": [(3072, 0, 512, 512)], "soon": [(3072, 512, 512, 256)], "cafe": [(3584, 0, 512, 288)], "menu": [(3584, 288, 256, 384)], "sack": [(3840, 288, 256, 256)]}
 for i in range(8): TILES["label%d" % i] = [(3072 + i % 4 * 128, 1120 + i // 4 * 128, 128, 128)]
-PICTURES = {"mural", "tank", "rug", "name", "away", "buy", "deck", "packs", "box", "rods", "trophy", "mat", "card", "quilt", "blurry", "cast", "fishpic"} | {"label%d" % i for i in range(8)}
+PICTURES = {"mural", "tank", "rug", "name", "away", "buy", "deck", "packs", "box", "rods", "trophy", "mat", "card", "quilt", "blurry", "cast", "fishpic", "cup", "soon", "cafe", "menu", "sack"} | {"label%d" % i for i in range(8)}
 AS_PAINTED = (0.5, 0.5, 0.5, 1.0)
 KIND = {LOG: "log", LOG_DARK: "log", LOG_END: "end", WOOD: "plank", WOOD_DARK: "plank", WOOD_CUT: "plank", "#c08a55": "plank", BARK: "log", BARN_RED: "plank", "#7a2723": "plank", "#3f7a5c": "shingle", "#34684e": "shingle", "#4a8566": "shingle", MOSS: "leaves"}
 
@@ -157,13 +159,13 @@ class P(Model):
     def leaf(self, a, b, width, color, bend=0.0, **kw): kw.pop("mat", 0); super().leaf(a, b, width, color, bend, kind="leaves", **kw)
     def text(self, *a, **k): pass
 
-    def pic(self, at, size, name, tilt=0.0, face="z", mat="Paint"):
+    def pic(self, at, size, name, tilt=0.0, face="z", mat="Paint", bright=0.5):
         """A painted picture that faces us (z), lies on the floor (y) or faces left or right (x, -x)."""
         c, s = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)); pts = []
         for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
             a, b = x * size[0] / 2, y * size[1] / 2; a, b = a * c - b * s, a * s + b * c
             pts.append(Vector(at) + Vector({"z": (a, b, 0), "y": (a, 0, -b), "x": (0, b, -a), "-x": (0, b, a)}[face]))
-        x, y, w, h = TILES[name][0]; self.add(pts, [range(4)], [[(x + 2, y + h - 2), (x + w - 2, y + h - 2), (x + w - 2, y + 2), (x + 2, y + 2)]], "#888888", mat, 0, tint=AS_PAINTED)
+        x, y, w, h = TILES[name][0]; self.add(pts, [range(4)], [[(x + 2, y + h - 2), (x + w - 2, y + h - 2), (x + w - 2, y + 2), (x + 2, y + 2)]], "#888888", mat, 0, tint=(bright,) * 3 + (1,))
 
     def finish(self, lit):
         mesh = bpy.data.meshes.new(self.name); loose = [v for v in self.bm.verts if not v.link_faces]; bmesh.ops.delete(self.bm, geom=loose, context="VERTS"); self.bm.to_mesh(mesh); self.bm.free()
@@ -177,7 +179,7 @@ class P(Model):
         obj = bpy.data.objects.new(self.name, mesh); S = bpy.context.scene; S.collection.objects.link(obj); bpy.context.view_layer.objects.active = obj; obj.select_set(True)
         uv2 = mesh.uv_layers.new(name="Light"); mesh.uv_layers.active = uv2
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0012, area_weight=0.0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT")
-        SIZE = 2048; light = bpy.data.images.new("light", SIZE, SIZE, float_buffer=True, alpha=True); light.colorspace_settings.name = "Non-Color"
+        SIZE = lit.get("size", 2048); light = bpy.data.images.new("light", SIZE, SIZE, float_buffer=True, alpha=True); light.colorspace_settings.name = "Non-Color"
         for mat in mesh.materials: n = mat.node_tree.nodes.new("ShaderNodeTexImage"); n.image = light; mat.node_tree.nodes.active = n
         S.render.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = SAMPLES; S.cycles.max_bounces = 3; S.cycles.diffuse_bounces = 3; S.render.bake.margin = 4; S.cycles.sample_clamp_indirect = 3; S.render.threads_mode = "AUTO"
         w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value, bg.inputs[1].default_value = lit["sky"]; w.light_settings.distance = 1.6
@@ -205,6 +207,18 @@ def stones(m, x0, x1, y0, y1, z, size=0.42, deep=0.12, skip=None, kind="clean"):
                 m.box((x + w / 2, y + h / 2, z + m.rnd.uniform(-0.01, 0.06)), (w - 0.03, h - 0.03, deep * 2), m.rnd.choice(STONES), turn=(m.rnd.uniform(-3, 3), m.rnd.uniform(-3, 3), m.rnd.uniform(-2, 2)), vary=0.08, kind="stone" if kind == "stone" else "clean", round=0.045, rough=0.016)
             x += w
         y += h
+
+def shingle_roof(m, x0, x1, at, colors, edge, back=False, rows=9):
+    """Rows of shingles. `at` gives the height and depth from the edge (0) to the ridge (1)."""
+    U = m.rnd.uniform
+    for i in range(rows):
+        (ya, za), (yb, zb) = at(i / rows), at((i + 1) / rows + .02); pts = []
+        for y, zz, e in ((ya, za, .07), (yb, zb, .02)): pts += [(x0 + U(-.04, .04), y + e, zz), (x1 + U(-.04, .04), y + e, zz)]
+        q = [pts[0], pts[1], pts[3], pts[2]]; L = x1 - x0; cuts = max(1, math.ceil(L / 5.5))
+        for c in range(cuts):
+            lerp = lambda a, b, t: tuple(p + (r - p) * t for p, r in zip(a, b)); t0, t1 = c / cuts, (c + 1) / cuts; face = [lerp(q[0], q[1], t0), lerp(q[0], q[1], t1), lerp(q[3], q[2], t1), lerp(q[3], q[2], t0)]; face = face if not back else face[::-1]
+            X = m.rnd.choice(STRIPS["shingle"]); ln = L / cuts / 6 * 1020; sx = X[0] + 2 + U(0, 1020 - ln); uv = [(sx, X[1] + 126), (sx + ln, X[1] + 126), (sx + ln, X[1] + 3), (sx, X[1] + 3)]; uv = uv if not back else uv[::-1]
+            m.add(face, [range(4)], [uv], m.rnd.choice(colors), vary=.05); lip = [tuple(v) for v in (face[0], face[1])] if not back else [face[3], face[2]]; m.add([(lip[0][0], lip[0][1] - .07, lip[0][2]), (lip[1][0], lip[1][1] - .07, lip[1][2]), lip[1], lip[0]], [range(4)], [m.place([lip[0], lip[1], (lip[1][0], lip[1][1] - .07, lip[1][2]), (lip[0][0], lip[0][1] - .07, lip[0][2])], "plank")], edge)
 
 def sign(m, at, size, name, tilt=0.0, frame=LOG_DARK):
     x, y, z = at; m.box((x, y, z - 0.03), (size[0] + 0.1, size[1] + 0.1, 0.08), frame, turn=(0, 0, tilt)); m.pic((x, y, z + 0.014), size, name, tilt)
@@ -420,17 +434,7 @@ def store_outside(name):
         for i in range(7): m.box((s * (w / 2 - .02), h / 2 + .2, -d / 2 + .2 + i * .5), (.07, h, .485), m.rnd.choice([BARN_RED, "#9a3a30", "#82302a"]), kind="plank")
     stones(m, -w / 2, w / 2, 0.28, 0.95, f - 0.06, 0.34, 0.09, lambda x, y: abs(x) < 1.1, kind="stone")
     green = ["#4a7560", "#436c58", "#54806a", "#3d6451"]
-    def roof(x0, x1, at, back=False):
-        """Rows of shingles. `at` gives the height and depth from the edge (0) to the ridge (1)."""
-        rows = 9
-        for i in range(rows):
-            (ya, za), (yb, zb) = at(i / rows), at((i + 1) / rows + .02); pts = []
-            for y, zz, e in ((ya, za, .07), (yb, zb, .02)): pts += [(x0 + U(-.04, .04), y + e, zz), (x1 + U(-.04, .04), y + e, zz)]
-            q = [pts[0], pts[1], pts[3], pts[2]]; L = x1 - x0; cuts = max(1, math.ceil(L / 5.5))
-            for c in range(cuts):
-                lerp = lambda a, b, t: tuple(p + (r - p) * t for p, r in zip(a, b)); t0, t1 = c / cuts, (c + 1) / cuts; face = [lerp(q[0], q[1], t0), lerp(q[0], q[1], t1), lerp(q[3], q[2], t1), lerp(q[3], q[2], t0)]; face = face if not back else face[::-1]
-                X = m.rnd.choice(STRIPS["shingle"]); ln = L / cuts / 6 * 1020; sx = X[0] + 2 + U(0, 1020 - ln); uv = [(sx, X[1] + 126), (sx + ln, X[1] + 126), (sx + ln, X[1] + 3), (sx, X[1] + 3)]; uv = uv if not back else uv[::-1]
-                m.add(face, [range(4)], [uv], m.rnd.choice(green), vary=.05); lip = [tuple(v) for v in (face[0], face[1])] if not back else [face[3], face[2]]; m.add([(lip[0][0], lip[0][1] - .07, lip[0][2]), (lip[1][0], lip[1][1] - .07, lip[1][2]), lip[1], lip[0]], [range(4)], [m.place([lip[0], lip[1], (lip[1][0], lip[1][1] - .07, lip[1][2]), (lip[0][0], lip[0][1] - .07, lip[0][2])], "plank")], "#2c5a45")
+    roof = lambda x0, x1, at, back=False: shingle_roof(m, x0, x1, at, green, "#2c5a45", back)
     y0, y1, ov = h + 0.1, 4.2, 0.45
     roof(-w / 2 - ov, w / 2 + ov, lambda t: (y0 + (y1 - y0) * t, (d / 2 + ov) * (1 - t))); roof(-w / 2 - ov, w / 2 + ov, lambda t: (y0 + (y1 - y0) * t, -(d / 2 + ov) * (1 - t)), True); m.pole((-w / 2 - ov - .1, y1 + .03, 0), (w / 2 + ov + .1, y1 + .03, 0), .11, .11, LOG_DARK, rough=.05)
     for s in (-1, 1):

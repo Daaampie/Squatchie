@@ -303,7 +303,7 @@ PROPS = {
     "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "wood_rack": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
     "bear_box": ("box", (1.34, 1.2, 0.76), 0.6), "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
     "sock_line": None, "fire_pit": ("cylinder", (0.9, 1), 0.5),
-    "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": ("box", (5.8, 4, 4.0), 2), "soon_sign": ("box", (1.8, 1.6, 0.3), 0.8),
+    "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": None, "soon_sign": ("box", (1.8, 1.6, 0.3), 0.8),
     "forest_sign": ("box", (4.6, 2.6, 0.6), 1.3), "picnic_shelter": None, "picnic_table": ("box", (2.1, 0.9, 1.9), 0.45),
     "bridge": ("box", (11.0, 0.5, 5.0), -0.22), "bridge_rail": ("box", (11.4, 2, 0.4), 1), "pine_giant": ("cylinder", (1.75, 5), 2.5), "standing_stone": ("cylinder", (0.55, 2), 1), "canoe": ("box", (4.4, 1, 0.9), 0.4), "step_stone": None,
     "rockslide": ("box", (8.0, 4, 2.6), 2), "fallen_tree": ("box", (9.0, 3, 1.6), 1.5), "brambles": ("box", (7.4, 3, 1.8), 1.5),
@@ -314,7 +314,7 @@ SPOTS = {"pine_small": ("chop_tree", 1.7), "wood_rack": ("wood_rack", 2.1), "bus
 # Models that are apart from the rest, because they can disappear.
 EXTRA = {"bush_berry": "berries"}
 # These have their own scene, made by hand.
-HANDMADE = ["bear_box", "bridge_rail", "tent", "store", "rock_pile", "picnic_shelter", "sock_line", "rockslide"]
+HANDMADE = ["bear_box", "bridge_rail", "tent", "store", "coffee_shop", "rock_pile", "picnic_shelter", "sock_line", "rockslide"]
 
 
 # Too small to miss their shadow, and there are a lot of them.

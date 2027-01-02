@@ -157,7 +157,7 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 
 - `blender/paint_nature.py` paints two pictures: `nature_paint.png` for things, and `ground_paint.png` for the ground. They have their own strokes for bark, needles, leaves, moss, stone, canvas and wood.
 - `blender/make_nature.py` paints and saves all trees, plants, rocks, logs and camp things. The trees, bushes, ferns, grass and rocks get their shape there. The others keep the shape that `make_models.py` gives them.
-- Still flat, and made by `make_models.py`: the car, the coffee shop and its sign, the picnic shelter and its table, the forest sign, the bridge, the canoe and the road blocks. The water and the guy are flat too.
+- Still flat, and made by `make_models.py`: the car, the picnic shelter and its table, the forest sign, the bridge, the canoe and the road blocks. The water and the guy are flat too.
 - Colors for another season: the uniforms at the top of `ground.gdshader`, and the greens at the bottom of `make_nature.py`.
 - Tufts of grass come from `grass.res`. After changing the tuft, save the mesh of `grass.glb` there again.
 
@@ -177,6 +177,12 @@ The third step gave the camp things their details, in `make_models.py`:
 - Small marks are flat shapes on top of the model, so they need no new picture: `chips` for worn paint, `claws` for scratches, and the stitches around the patches of the tent.
 - `stand` makes a thing darker near the ground, and `shade` paints any other soft shadow, such as the soot on the fire stones.
 - The glow around the campfire lies over everything near it and makes dark things pale. It is softer in the middle now, so you can see the soot, the charcoal and the coals.
+
+## The coffee shop
+
+It has the same picture and shader as Bass Squatch, so it adds only one small shadow picture (about 1 MB). `blender/paint_coffee.py` paints its signs, the chalkboard and the view through the window in the empty part of `store_paint.png`. Run it after `paint_store.py`. `blender/make_coffee_shop.py` makes the shop and the "Opening soon" board.
+
+Signs that lean back about 20 degrees are easy to read from the high camera.
 
 ## How a graphics step goes
 

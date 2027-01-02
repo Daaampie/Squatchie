@@ -2,13 +2,34 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/coffee_shop.glb" id="Model"]
 
-[sub_resource type="BoxShape3D" id="Shape"]
-size = Vector3(5.8, 4, 4.0)
+[sub_resource type="BoxShape3D" id="Building"]
+size = Vector3(5.8, 4, 3.9)
+
+[sub_resource type="BoxShape3D" id="Sacks"]
+size = Vector3(1, 1.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Barrel"]
+size = Vector3(0.6, 1.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Menu"]
+size = Vector3(0.74, 1.5, 0.5)
 
 [node name="CoffeeShop" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("Model")]
 
-[node name="Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0, 2, 0)
-shape = SubResource("Shape")
+[node name="Building" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, -0.05)
+shape = SubResource("Building")
+
+[node name="Sacks" type="CollisionShape3D" parent="."]
+position = Vector3(-1.86, 0.75, 2.15)
+shape = SubResource("Sacks")
+
+[node name="Barrel" type="CollisionShape3D" parent="."]
+position = Vector3(-2.72, 0.75, 2.1)
+shape = SubResource("Barrel")
+
+[node name="Menu" type="CollisionShape3D" parent="."]
+position = Vector3(0.36, 0.75, 2.05)
+shape = SubResource("Menu")
