@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the coffee shop is painted, and Daampie tries it on the phone. After that the picnic shelter, and then the car, one at a time.
+**Next task:** paint the picnic shelter and its table. After that the car. Daampie may send example pictures for the coffee shop: those get their own small round.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -95,7 +95,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [x] The details of the camp: patches and seams on the tent, glowing logs and sooty stones, bare wood, scratches on the bear box, a chipped mug, berries in the stew, and a deck and string lights to match. Daampie: "merge it and continue!" The details are small from the high camera, so the next steps go for bigger changes first
   - [x] 1. Light and colors: golden sun, sunbeams, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Daampie: "Its looking faboulus"
   - [ ] 2. Buildings and vehicles, one at a time, each with its own test app:
-    - [ ] The coffee shop and its "Opening soon" board. Made, waiting for Daampie's test. The round cup sign hangs lower, so you can see it from the path
+    - [x] The coffee shop and its "Opening soon" board. Daampie: "looks good!" The round cup sign hangs lower, so you can see it from the path
     - [ ] The picnic shelter and its table
     - [ ] The car
   - [ ] 3. The river and living nature: moving water, bending grass, fireflies, and his footprints
