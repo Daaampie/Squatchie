@@ -13,10 +13,13 @@ const GEAR_SIZE := 34.0
 ## In the menu, a whole day goes by in this many seconds.
 const DAY_IN_MENU := 16.0
 
+const SPEEDS: Array[String] = ["60 fps", "No limit"]
+
 # He taps "Start over" twice, so it never goes by accident.
 var _sure := false
 
 var _clocks: Array[DayClock] = []
+var _frames := FrameLimit.new()
 
 
 func _ready() -> void:
@@ -24,6 +27,8 @@ func _ready() -> void:
 	var saved := ConfigFile.new()
 	saved.load(FILE)
 	clock.kind = clampi(saved.get_value("screen", "clock", 0), 0, ClockFace.NAMES.size() - 1) as ClockFace.Kind
+	_frames.no_limit = saved.get_value("screen", "no_fps_limit", false) == true
+	add_child(_frames)
 	for kind: ClockFace.Kind in ClockFace.Kind.values():
 		var example := DayClock.new()
 		example.kind = kind
@@ -94,10 +99,22 @@ func _press(at: Vector2) -> void:
 	for i in _clocks.size():
 		if _card(i).has_point(at):
 			clock.kind = i as ClockFace.Kind
-			var saved := ConfigFile.new()
-			saved.load(FILE)
-			saved.set_value("screen", "clock", i)
-			saved.save(FILE)
+			_remember("clock", i)
+	for i in SPEEDS.size():
+		if _speed(i).has_point(at):
+			_frames.no_limit = i == 1
+			_remember("no_fps_limit", _frames.no_limit)
+
+
+func _remember(what: String, choice: Variant) -> void:
+	var saved := ConfigFile.new()
+	saved.load(FILE)
+	saved.set_value("screen", what, choice)
+	saved.save(FILE)
+
+
+func _board_size() -> Vector2:
+	return Vector2(1040, 510)
 
 
 func _over() -> Rect2:
@@ -111,6 +128,10 @@ func _window(i: int) -> Control:
 func _card(i: int) -> Rect2:
 	var gap := (_board_size().x - 48.0 - CARD.x * 4.0) / 3.0
 	return Rect2(_board().position + Vector2(24 + i * (CARD.x + gap), 146), CARD)
+
+
+func _speed(i: int) -> Rect2:
+	return Rect2(_board().position + Vector2(24 + i * 262, 416), Vector2(244, 64))
 
 
 func _draw() -> void:
@@ -127,6 +148,14 @@ func _draw() -> void:
 		var picked := clock.kind == i
 		_draw_box(card, picked)
 		_write_middle(ClockFace.NAMES[i], Vector2(card.get_center().x, card.end.y - 24), 27, YELLOW if picked else ClockFace.CREAM)
+	_write("Graphics", _board().position + Vector2(36, 396), 32, YELLOW)
+	for i in SPEEDS.size():
+		var box := _speed(i)
+		var picked := _frames.no_limit == (i == 1)
+		_draw_box(box, picked)
+		_write_middle(SPEEDS[i], box.get_center() + Vector2(0, 9), 27, YELLOW if picked else ClockFace.CREAM)
+	_write("60 is smooth and saves battery." if not _frames.no_limit else "As smooth as your screen can go.", _speed(1).position + Vector2(268, 28), 23, ClockFace.CREAM)
+	_write("No limit uses more battery." if not _frames.no_limit else "Your phone uses more battery and gets warmer.", _speed(1).position + Vector2(268, 56), 23, ClockFace.CREAM)
 
 
 func _draw_gear() -> void:

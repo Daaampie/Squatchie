@@ -118,6 +118,8 @@ Reference pictures and other games are for mood and colors only. Never copy thei
 
 The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an empty battery. Only the phone itself can show the real speed.
 
+The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. With the painted forest it shows 70 to 80 fps on the Pixel 10a, and "60 fps" sometimes dips, so there is little room left.
+
 **What slowed the game down before:**
 
 - **See-through layers over the whole screen.** The first morning fog dropped it to 35 to 40 fps.
