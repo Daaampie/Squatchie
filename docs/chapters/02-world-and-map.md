@@ -55,8 +55,8 @@
 | Sun, sky color and fog | `scenes/main.tscn`: Sun and WorldEnvironment |
 | Ground colors | `assets/materials/ground.gdshader` |
 | Water and foam | `assets/materials/water.gdshader` |
-| Mist between the trees | `assets/materials/mist.gdshader`, and Mist1 and Mist2 in the map scene |
-| How trees fade and sway | `assets/materials/leaves.gdshader` |
+| Mist between the trees | `assets/materials/mist.gdshader`, and Mist in the map scene |
+| How trees fade and sway | `assets/materials/leaves.gdshaderinc` and `scripts/forest.gd` |
 | How buildings fade | `assets/materials/house.gdshader` |
 
 ## Not in this step

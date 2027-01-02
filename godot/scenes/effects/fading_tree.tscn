@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pine_a.glb" id="Model"]
+
+[ext_resource type="Shader" path="res://assets/materials/leaves_fading.gdshader" id="Shader"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/nature_paint.png" id="Paint"]
+
+[sub_resource type="ShaderMaterial" id="Fading"]
+shader = ExtResource("Shader")
+shader_parameter/paint = ExtResource("Paint")
+shader_parameter/crown_height = 6.0
+
+[node name="FadingTree" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="pine_a" parent="Model" index="0"]
+material_override = SubResource("Fading")
+
+[editable path="Model"]

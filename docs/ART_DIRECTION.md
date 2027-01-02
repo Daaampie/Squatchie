@@ -135,6 +135,10 @@ The player can also pick "No limit" in the settings. Android 15 and newer keep e
 - Light calculated in Blender and saved as a picture, for places that don't change
 - Grass drawn in groups (MultiMesh), and movement in the shader
 - New effects in the WarmUp list in `godot/scenes/main.tscn`
+- Shadows that reach only as far as the camera sees (24.5 meters). They were more than half of everything that is drawn
+- No shadow under small things that stand everywhere, such as flowers and mushrooms: the `NO_SHADOW` list in `tools/make_map.py`
+- Fading (`discard` in a shader) only on the few trees in front of him. `godot/scripts/forest.gd` takes care of it
+- One sheet of mist, only as big as the view
 
 **App size:** the test app grew from about 29 to 48 MB with the painted store, and is now about 50 MB. New painted textures add the most, so let things share them.
 
@@ -159,6 +163,8 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 | Triangles in view at the camp, by day | 105,000 | 144,000 | 153,000 |
 | Triangles in view at the giant tree and the meadow | | 124,000 and 156,000 | 183,000 and 206,000 |
 | Things drawn per frame at the giant tree and the meadow | | 478 and 586 | 480 and 590 |
+| The same three places after the speed round | | | 111,000, 110,000 and 122,000 |
+| Things drawn after the speed round, at the tree and the meadow | | | 304 and 362 |
 | On the Pixel 10a | 60 fps | no number, but "works beautifully" | no number, but "works and runs perfect" |
 
 ## How a graphics step goes

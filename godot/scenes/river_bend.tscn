@@ -50,6 +50,8 @@
 [ext_resource type="PackedScene" path="res://scenes/glimpse.tscn" id="glimpse"]
 [ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]
 [ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]
+[ext_resource type="Script" path="res://scripts/mist.gd" id="mist_script"]
+[ext_resource type="Script" path="res://scripts/forest.gd" id="forest_script"]
 [ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="ground"]
 [ext_resource type="Shader" path="res://assets/materials/mist.gdshader" id="mist"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_mask.png" id="mask"]
@@ -61,6 +63,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/ground_paint.png" id="ground_paint"]
 
 [sub_resource type="ShaderMaterial" id="GroundMat"]
+render_priority = 10
 shader = ExtResource("ground")
 shader_parameter/dew_drops = ExtResource("dew_drops")
 shader_parameter/paint = ExtResource("ground_paint")
@@ -69,6 +72,7 @@ shader_parameter/mask_from = Vector2(-24, -50)
 shader_parameter/mask_size = Vector2(196, 128)
 
 [sub_resource type="ShaderMaterial" id="WaterMat"]
+render_priority = 11
 shader = ExtResource("water")
 shader_parameter/mask = ExtResource("mask")
 shader_parameter/mask_from = Vector2(-24, -50)
@@ -81,39 +85,19 @@ size = Vector2(196, 128)
 [sub_resource type="WorldBoundaryShape3D" id="Bottom"]
 plane = Plane(0, 1, 0, -4)
 
-[sub_resource type="ShaderMaterial" id="Mist1"]
+[sub_resource type="ShaderMaterial" id="MistMat"]
 shader = ExtResource("mist")
 shader_parameter/noise = ExtResource("noise")
-shader_parameter/strength = 0.4
-shader_parameter/drift = Vector2(0.012, 0.004)
-shader_parameter/cloud_size = Vector2(34, 21)
 shader_parameter/map_edge = Vector4(1.0, -24.0, 146.0, 63.0)
 shader_parameter/mask = ExtResource("mask")
 shader_parameter/mask_from = Vector2(-24, -50)
 shader_parameter/mask_size = Vector2(196, 128)
 
-[sub_resource type="PlaneMesh" id="MistMesh1"]
-material = SubResource("Mist1")
-size = Vector2(196, 128)
-subdivide_width = 97
-subdivide_depth = 63
-
-[sub_resource type="ShaderMaterial" id="Mist2"]
-shader = ExtResource("mist")
-shader_parameter/noise = ExtResource("noise")
-shader_parameter/strength = 0.16
-shader_parameter/drift = Vector2(-0.02, -0.007)
-shader_parameter/cloud_size = Vector2(19, 13)
-shader_parameter/map_edge = Vector4(1.0, -24.0, 146.0, 63.0)
-shader_parameter/mask = ExtResource("mask")
-shader_parameter/mask_from = Vector2(-24, -50)
-shader_parameter/mask_size = Vector2(196, 128)
-
-[sub_resource type="PlaneMesh" id="MistMesh2"]
-material = SubResource("Mist2")
-size = Vector2(196, 128)
-subdivide_width = 97
-subdivide_depth = 63
+[sub_resource type="PlaneMesh" id="MistMesh"]
+material = SubResource("MistMat")
+size = Vector2(56, 36)
+subdivide_width = 27
+subdivide_depth = 17
 
 [sub_resource type="StandardMaterial3D" id="DashMat"]
 albedo_color = Color(0.72, 0.56, 0.2, 1)
@@ -1066,15 +1050,12 @@ mesh = SubResource("WaterMesh")
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("Bottom")
 
-[node name="Mist1" type="MeshInstance3D" parent="."]
-position = Vector3(74.0, 0.12, 14.0)
+[node name="Mist" type="MeshInstance3D" parent="."]
+physics_interpolation_mode = 2
+position = Vector3(74.0, 0.3, 14.0)
 cast_shadow = 0
-mesh = SubResource("MistMesh1")
-
-[node name="Mist2" type="MeshInstance3D" parent="."]
-position = Vector3(74.0, 1.7, 14.0)
-cast_shadow = 0
-mesh = SubResource("MistMesh2")
+mesh = SubResource("MistMesh")
+script = ExtResource("mist_script")
 
 [node name="Grass" type="Node3D" parent="."]
 
@@ -2266,6 +2247,7 @@ transform = Transform3D(0.6008, 0.07324, 0.858, -0.04201, 1.047, -0.06, -0.8601,
 transform = Transform3D(-0.6367, -0.07495, 0.5733, -0.0557, 0.8567, 0.05015, -0.5755, 0, -0.6391, 111.074, 0, -14.01)
 
 [node name="Forest" type="Node3D" parent="."]
+script = ExtResource("forest_script")
 
 [node name="PineC1" parent="Forest" instance=ExtResource("pine_c")]
 transform = Transform3D(-0.5673, 0.03054, 1.113, 0.01386, 1.25, -0.02721, -1.114, 0, -0.5675, 5.6, 0, 49.4)
