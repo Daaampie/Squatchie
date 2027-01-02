@@ -98,6 +98,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [ ] Living nature: moving water, bending grass, fireflies and sunbeams, and his footprints
   - [ ] Light, together with the final colors below
   - [ ] Nicer buttons and icons
+- [ ] The fps choice in the settings, under "Graphics": 60 fps or no limit. Made. Daampie still has to try it. More graphics choices can go in the same place
 - [ ] Final colors, light, mist and long shadows
 - [ ] Sound and music
 - [ ] Title screen, pause, and a short how-to-play
@@ -226,6 +227,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-01 | Squatchie comes at most once a night. A missed photo costs nothing but a new bowl of stew *(suggestion)* |
 | 2027-01-02 | Daampie approved the painted look of the camp corner on the Pixel 10a. The rest of the map gets the same look |
 | 2027-01-02 | The 30 example pictures of trees, stones, plants, camp things and materials that Daampie had made with ChatGPT are examples for painting only. We make everything ourselves, and the camp things keep their own shapes |
+| 2027-01-02 | The player picks 60 fps or no limit in the settings, a wish of Daampie. 60 is the first choice, because it saves battery, and it stays the goal for every step |
 
 ## Later (not in the MVP)
 
