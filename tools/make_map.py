@@ -73,6 +73,12 @@ GLADES = [(27.5, 50.5, 2.4), (5, 45.5, 1.9), (20.5, 44.2, 1.8), (-6, 50, 2.5), (
           (69, -9, 2.2), (98, -2, 1.8), (121, -9, 2.4), (92, 27, 2.6), (84, 37, 1.8), (96, 42, 2.2), (124, 17, 2.4), (137, 12, 2.2),
           (126, 42, 2.6), (117, 38, 1.8), (140, -4, 2), (99, 60, 2.6), (124, 61, 2.2), (62, 60, 2), (78, 24, 2.2)]
 
+# No grass stands here, because of the camp things: x, z, how far.
+TRAMPLED = [(TENT[0], TENT[1], 1.9), (TENT[0] + 1.2, TENT[1] + 1.4, 1.0), (TENT[0] - 0.9, TENT[1] + 1.9, 0.7), (15.4, 49.6, 1.0), (14.9, 49.9, 0.7), (16.1, 50.0, 0.7), (7.2, 56.5, 0.9), (6.4, 56.9, 0.7), (8.0, 56.1, 0.7),
+            (9.6, 57.6, 1.0), (18.6, 56.4, 0.65), (12.75, 51.2, 0.6), (13.15, 53.8, 0.6), (15, 56.9, 0.8), (14.3, 56.9, 0.5), (15.8, 56.9, 0.5), (17.7, 53.9, 0.7), (17.6, 54.6, 0.5), (17.9, 53.2, 0.5)]
+# Worn earth where he often stands: in front of the wood rack, the chopping block and the box.
+WORN = [(9.5, 57.7, 0.8), (7.5, 57.2, 0.45), (15.1, 50.35, 0.85)]
+
 # --- Ground ---------------------------------------------------------------
 
 def to_line(xs, zs, line):
@@ -145,6 +151,8 @@ def paint_mask():
     # Trampled earth around the fire, in front of the tent and under the car.
     for x, z, r in ((*FIRE, 2.3), (TENT[0] + 0.8, TENT[1] + 2.9, 1.3), (12.4, 54.8, 1.2), (COFFEE[0] + 0.8, COFFEE[1] + 3.4, 1.7), (SHELTER[0], SHELTER[1] + 0.6, 1.6), (STORE[0] - 6.8, 51.4, 1.4)):
         path = np.maximum(path, r + wobble - np.hypot(xs - x, (zs - z) * 1.15))
+    for x, z, r in WORN:
+        path = np.maximum(path, r + 0.9 * wobble - np.hypot(xs - x, (zs - z) * 1.3))
     path = np.maximum(path, 2.5 + 1.2 * wobble - np.hypot((xs - CAR[0]) * 0.8, (zs - CAR[1]) * 1.25))
     cx, cz, rx, rz = CLEARING
     a = np.arctan2((zs - cz) / rz, (xs - cx) / rx)
@@ -589,7 +597,8 @@ def grass_spots():
         edge = in_glade(x, z, 1.2) or slope > -1.4 or look("path", x, z) < 1.8
         if rnd.random() < (0.9 if edge else 0.25):
             spots.append((x, look("height", x, z), z, rnd.uniform(0, 360), rnd.uniform(0.75, 1.5)))
-    return spots
+    # None of it grows through the camp things.
+    return [s for s in spots if all(math.dist((s[0], s[2]), (x, z)) > r for x, z, r in TRAMPLED)]
 
 
 def river_blocks():
