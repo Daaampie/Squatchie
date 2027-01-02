@@ -23,7 +23,7 @@ WIDE, HIGH = 2048, 1024
 # What a color is made of. Everything else is smooth paint.
 KIND = {BARK: "bark", BARK_DARK: "bark", WOOD: "plank", WOOD_DARK: "plank", WOOD_CUT: "plank", MOSS: "moss", "#5c7a40": "moss", ROCK: "rock",
         "#1f1a19": "soot", "#2b2523": "soot", "#5d5852": "soot", "#8a4a28": "end", CANVAS: "canvas", "#cdb27a": "canvas", "#cfb67e": "canvas", "#e9d4a0": "canvas", "#f0dcab": "canvas", "#c2a66e": "canvas",
-        "#6b4a38": "bark", "#7a4a33": "bark", "#6a4030": "bark", "#5c382a": "bark", "#5a4030": "bark", "#87918c": "rock", "#939d98": "rock", "#75827f": "rock",
+        "#6b4a38": "bark", "#7a4a33": "bark", "#6a4030": "bark", "#5c382a": "bark", "#5a4030": "bark", "#87918c": "rock", "#7d8894": "rock", "#939d98": "rock", "#75827f": "rock",
         "#34503c": "leaves", "#3e5a3f": "leaves", "#4a4a38": "leaves", "#3c6b4b": "bough",
         "#c08a55": "plank", "#b27f4e": "plank", "#cb9862": "plank", "#b98650": "plank"}
 # These pieces of the picture have their own colors already.
@@ -31,6 +31,7 @@ IN_COLOR = {"bark", "moss_log", "moss_rock", "rock", "soot", "moss"}
 
 # These are lighter than the picture, so they are easy to see.
 LIGHTER = {"#939d98": "#e4e2d8", "#87918c": "#d2d2ca"}
+FIRE_STONE = {"#7d8894": "#aebfd2"}  # A bit blue, because the light of the fire is orange.
 
 
 class Painted(Model):
@@ -145,7 +146,7 @@ class Painted(Model):
             faces.append(f)
             uvs.append(uv)
         tmp.free()
-        self.add(pts, faces, uvs, AS_PAINTED, mat, vary, fix=True)
+        self.add(pts, faces, uvs, FIRE_STONE.get(c, AS_PAINTED), mat, vary, fix=True)
 
     def pole(self, a, b, r0, r1, color, n=7, end=None, wobble=0.0, mat="Paint", vary=0.05, kind=None, **kw):
         a, b = Vector(a), Vector(b)

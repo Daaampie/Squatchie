@@ -118,7 +118,7 @@ Reference pictures and other games are for mood and colors only. Never copy thei
 
 The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an empty battery. Only the phone itself can show the real speed.
 
-The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. With the painted forest it shows 70 to 80 fps on the Pixel 10a, and "60 fps" sometimes dips, and that was fixed in the speed round. After the speed round "60 fps" stays steady.
+The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. On the Pixel 10a, "60 fps" stays steady since the speed round.
 
 Test apps have a speed meter in the settings (`godot/scripts/speed_meter.gd`). On the Pixel 10a with no limit, after the speed round: 82 to 95 fps in the fog and 101 fps at the camp by day. The code of the game takes 1.7 ms per picture, preparing the drawing 2.2 ms, and the graphics chip 7.4 to 8.0 ms. At 120 Hz a picture has to be ready in 8.3 ms, so the chip is often just too late and waits for the next turn: that is why the fps lies between 60 and 120. At 60 fps there are 16.7 ms, so about half is still free. Keep the graphics chip under 12 ms in every next step.
 
@@ -168,6 +168,12 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 | The same three places after the speed round | | | 111,000, 110,000 and 122,000 |
 | Things drawn after the speed round, at the tree and the meadow | | | 304 and 362 |
 | On the Pixel 10a | 60 fps | no number, but "works beautifully" | no number, but "works and runs perfect" |
+
+The third step gave the camp things their details, in `make_models.py`:
+
+- Small marks are flat shapes on top of the model, so they need no new picture: `chips` for worn paint, `claws` for scratches, and the stitches around the patches of the tent.
+- `stand` makes a thing darker near the ground, and `shade` paints any other soft shadow, such as the soot on the fire stones.
+- The glow around the campfire lies over everything near it and makes dark things pale. It is softer in the middle now, so you can see the soot, the charcoal and the coals.
 
 ## How a graphics step goes
 
