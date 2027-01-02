@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the details of the camp, the third graphics step of Phase 2. It is made, and Daampie tries it on the phone. After that: the coffee shop, the picnic shelter and the car.
+**Next task:** paint the coffee shop, the picnic shelter and the car, the next graphics step of Phase 2.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -92,16 +92,16 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [ ] **Graphics.** The first step, right after the glimpse chapter: paint the rest of the game like Bass Squatch. Read [the art direction](ART_DIRECTION.md) first. Every step gets before and after pictures and a speed check on the Pixel 10a, we track fps, memory use and app size, and we can stop when it is pretty enough:
   - [x] A small test area: the camp corner. Daampie: "Yes everything works beautifully!!" How it works and the measurements: [the art direction](ART_DIRECTION.md#the-painted-camp-corner)
   - [x] Trees and ground, with plants and rocks, on the whole map, with the road and the river banks. Daampie: "Works and runs perfect!"
-  - [ ] 1. The details of the camp: patches and seams on the tent, glowing logs and sooty stones, bare wood, scratches on the bear box, a chipped mug, berries in the stew, and a deck and string lights to match. Made, waiting for Daampie's test
+  - [x] The details of the camp: patches and seams on the tent, glowing logs and sooty stones, bare wood, scratches on the bear box, a chipped mug, berries in the stew, and a deck and string lights to match. Daampie: "merge it and continue!" The details are small from the high camera, so the next steps go for bigger changes first
+  - [x] 1. Light and colors: golden sun, sunbeams, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Daampie: "Its looking faboulus"
   - [ ] 2. Buildings and vehicles: the coffee shop, the picnic shelter and the car
-  - [ ] 3. The guy
-  - [ ] 4. The river and living nature: moving water, bending grass, fireflies and sunbeams, and his footprints
-  - [ ] 5. Light, together with the final colors below
-  - [ ] 6. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already
-  - [ ] 7. The main menu: the tent and the campfire at dusk, built from the real camp. Trees that move a little hint at Squatchie
+  - [ ] 3. The river and living nature: moving water, bending grass, fireflies, and his footprints
+  - [ ] 4. The guy
+  - [ ] 5. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already
+  - [ ] 6. The main menu: the tent and the campfire at dusk, built from the real camp. Trees that move a little hint at Squatchie
 - [x] The fps choice in the settings, under "Graphics": 60 fps or no limit. Daampie: "works a lot better". More graphics choices can go in the same place
 - [x] A speed round, so there is room for a bigger game: lighter shadows, mist, see-through trees and ground, with the same look. Daampie: "plays perfectly fine", and smoother, but about the same fps (85 at best on the road)
-- [ ] Final colors, light, mist and long shadows
+- [ ] One more look at the light and colors, when everything is painted
 - [ ] Sound and music
 - [ ] Pause, and a short how-to-play (the title screen is the main menu above)
 - [ ] Runs smoothly on the Pixel 10a
@@ -113,6 +113,7 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
 - [ ] Check that the name Squatchie is free to use
 - [ ] Check the name Bass Squatch, the store in the game. It is a wink at a real shop, so its sign, logo, letters and colors stay our own, and the name must be easy to change
 - [ ] App icon, screenshots, store text and privacy policy
+- [ ] Take the time choice for testing out of the settings (`TIMES` in `settings_menu.gd`, `hold` in `daylight.gd`), and the speed meter. They only show in test apps, but nobody needs them any more
 - [ ] Signed release build (`.aab`) that meets Google's current target Android version
 - [ ] Closed test. New personal accounts need [at least 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), so find testers early.
 - [ ] Release
@@ -231,6 +232,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-02 | The 30 example pictures of trees, stones, plants, camp things and materials that Daampie had made with ChatGPT are examples for painting only. We make everything ourselves, and the camp things keep their own shapes |
 | 2027-01-02 | The player picks 60 fps or no limit in the settings, a wish of Daampie. 60 is the first choice, because it saves battery, and it stays the goal for every step |
 | 2027-01-02 | The second set of example pictures shows how to paint the camp things. Our own shapes, places and the red lamp stay. We don't use its clue pictures, because they don't match our clues |
+| 2027-01-02 | The light comes before the buildings, because it changes the whole screen at once. Daampie let Claude pick the order |
 
 ## Later (not in the MVP)
 

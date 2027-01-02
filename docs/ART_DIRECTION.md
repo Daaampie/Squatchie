@@ -96,6 +96,9 @@ Daampie approved these. Make them prettier, but keep their shape, proportions, p
 ### Light and air
 
 - Warm sun, cool forest shadows, and ridges that get paler with distance.
+- The light of each part of the day is a list of numbers at the top of `godot/scripts/daylight.gd`: morning, golden afternoon, sunset and night. The day itself is set in `main.tscn`. The sun is warm and bright and the light in the shadows is blue, so the two stay apart. `Grade` in `main.tscn` makes the dark parts a bit blue and the light parts a bit warm. At night `Moonlight` in `player.tscn` shines on him alone, so you see him away from the lamps while the forest stays dark.
+- `godot/scripts/sunbeams.gd` puts beams of sunlight around the camera, all in one drawing, next to the trees. Each has its own width and brightness, slowly comes and goes, and stands somewhere else every morning. One that would lie over him is hardly there. Daampie likes them, but not too much of them. They are strongest in the morning and around sunset, faint at noon, and gone at night. `beams` in `daylight.gd` says how bright they are. If they cost too much on the phone, make them fewer or thinner first.
+- `godot/scripts/halos.gd` draws a soft glow around lamps at night. It doesn't light up anything, so it costs almost nothing.
 - Keep the day, sunset, night, fog and dew that we have. The white haze in the morning is fog, and it is meant to be there. Rain and snow don't exist yet, and are not part of this.
 
 ### Living nature
@@ -120,7 +123,7 @@ The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an e
 
 The player can also pick "No limit" in the settings. Android 15 and newer keep every game at 60 until it asks for more, so `godot/scripts/frame_limit.gd` asks for a faster screen. `swappy_mode` in the project settings is 0, because the automatic mode drops to 40 or 60 fps and stays there when a few frames are late. Measure the speed of a graphics step with "60 fps" first. "No limit" then shows how much room is left. On the Pixel 10a, "60 fps" stays steady since the speed round.
 
-Test apps have a speed meter in the settings (`godot/scripts/speed_meter.gd`). On the Pixel 10a with no limit, after the speed round: 82 to 95 fps in the fog and 101 fps at the camp by day. The code of the game takes 1.7 ms per picture, preparing the drawing 2.2 ms, and the graphics chip 7.4 to 8.0 ms. At 120 Hz a picture has to be ready in 8.3 ms, so the chip is often just too late and waits for the next turn: that is why the fps lies between 60 and 120. At 60 fps there are 16.7 ms, so about half is still free. Keep the graphics chip under 12 ms in every next step.
+Test apps have a speed meter in the settings (`godot/scripts/speed_meter.gd`). On the Pixel 10a with no limit, after the speed round: 82 to 95 fps in the fog and 101 fps at the camp by day. The code of the game takes 1.7 ms per picture, preparing the drawing 2.2 ms, and the graphics chip 7.4 to 8.0 ms. At 120 Hz a picture has to be ready in 8.3 ms, so the chip is often just too late and waits for the next turn: that is why the fps lies between 60 and 120. At 60 fps there are 16.7 ms, so about half is still free. With the camp details: 80 fps in the fog (chip 7.9 ms) and 81 fps with the fire lit (chip 8.6 ms). With the first, brighter sunbeams: 83 fps in the morning (chip 8.1 ms). Keep the graphics chip under 12 ms in every next step.
 
 **What slowed the game down before:**
 

@@ -48,6 +48,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://scenes/clues.tscn" id="clues"]
 [ext_resource type="PackedScene" path="res://scenes/glimpse.tscn" id="glimpse"]
+[ext_resource type="Script" path="res://scripts/halos.gd" id="halos"]
 [ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]
 [ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]
 [ext_resource type="Script" path="res://scripts/mist.gd" id="mist_script"]
@@ -12616,6 +12617,11 @@ script = ExtResource("firelight")
 flicker = 0.08
 speed = 3.0
 
+[node name="Glow" type="MultiMeshInstance3D" parent="Camp/LanternLight"]
+script = ExtResource("halos")
+places = PackedVector3Array(0, -0.45, -0.2)
+size = 2.4
+
 [node name="Clues" parent="." instance=ExtResource("clues")]
 
 [node name="Glimpse" parent="." instance=ExtResource("glimpse")]
@@ -12625,9 +12631,29 @@ position = Vector3(113.0, 1.7, 51.6)
 light_color = Color(1, 0.74, 0.4, 1)
 light_energy = 2.2
 omni_range = 6.5
+script = ExtResource("firelight")
+flicker = 0.0
+night_reach = 1.5
+night_energy = 2.0
+
+[node name="Glow" type="MultiMeshInstance3D" parent="Places/StoreLight"]
+script = ExtResource("halos")
+places = PackedVector3Array(0, 0.4, 0)
+size = 10.0
+strength = 0.2
 
 [node name="CoffeeLight" type="OmniLight3D" parent="Places"]
 position = Vector3(97.2, 1.7, 10.2)
 light_color = Color(1, 0.74, 0.4, 1)
 light_energy = 1.5
 omni_range = 6.5
+script = ExtResource("firelight")
+flicker = 0.0
+night_reach = 1.5
+night_energy = 2.0
+
+[node name="Glow" type="MultiMeshInstance3D" parent="Places/CoffeeLight"]
+script = ExtResource("halos")
+places = PackedVector3Array(0, 0.4, 0)
+size = 10.0
+strength = 0.2

@@ -14,6 +14,8 @@ enum Part { MORNING, DAY, EVENING, NIGHT }
 ## How long everything lasts, in seconds since dawn. In between, it changes smoothly.
 const FOG_CLEARS := 45.0
 const DAY := 150.0
+## From here on the light slowly turns golden.
+const AFTERNOON := 300.0
 const EVENING := 480.0
 const SUNSET_FULL := 545.0
 const SUNSET_ENDS := 600.0
@@ -22,28 +24,38 @@ const NIGHT_ENDS := 870.0
 const WHOLE_DAY := 900.0
 
 const MORNING_LOOK := {
-	"sun_angle": -34.0, "sun_color": Color(1.0, 0.84, 0.68), "sun": 1.25, "moon": 0.0,
-	"ambient_color": Color(0.6, 0.69, 0.76), "ambient": 1.0,
-	"sky": Color(0.74, 0.8, 0.8), "mist": Color(0.86, 0.9, 0.89), "night": 0.0,
-	"fog_from": 8.0, "fog_to": 26.0, "haze": 1.0, "dew": 1.0,
+	"sun_angle": -27.0, "sun_color": Color(1.0, 0.78, 0.48), "sun": 2.1, "moon": 0.0,
+	"ambient_color": Color(0.5, 0.64, 0.8), "ambient": 0.8,
+	"sky": Color(0.79, 0.84, 0.79), "mist": Color(0.93, 0.92, 0.82), "night": 0.0,
+	"fog_from": 11.0, "fog_to": 40.0, "haze": 0.62, "dew": 1.0, "contrast": 1.1, "saturation": 1.2, "beams": 0.8,
+}
+## Late in the afternoon the light is golden and the shadows are long.
+const GOLDEN_LOOK := {
+	"sun_angle": -29.0, "sun_color": Color(1.0, 0.72, 0.36), "sun": 2.9, "moon": 0.0,
+	"ambient_color": Color(0.44, 0.52, 0.74), "ambient": 0.84,
+	"sky": Color(0.76, 0.72, 0.6), "mist": Color(0.95, 0.85, 0.66), "night": 0.0,
+	"fog_from": 13.0, "fog_to": 38.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.16, "beams": 0.9,
 }
 const SUNSET_LOOK := {
-	"sun_angle": -27.0, "sun_color": Color(1.0, 0.56, 0.27), "sun": 2.5, "moon": 0.0,
-	"ambient_color": Color(0.64, 0.53, 0.62), "ambient": 0.92,
-	"sky": Color(0.88, 0.55, 0.38), "mist": Color(1.0, 0.7, 0.5), "night": 0.35,
-	"fog_from": 12.0, "fog_to": 34.0, "haze": 0.0, "dew": 0.0,
+	"sun_angle": -23.0, "sun_color": Color(1.0, 0.7, 0.4), "sun": 5.4, "moon": 0.0,
+	"ambient_color": Color(0.44, 0.52, 0.84), "ambient": 1.05,
+	"sky": Color(0.96, 0.7, 0.55), "mist": Color(0.96, 0.76, 0.64), "night": 0.4,
+	"fog_from": 13.0, "fog_to": 36.0, "haze": 0.0, "dew": 0.0, "contrast": 1.12, "saturation": 1.14, "beams": 0.75,
 }
 const NIGHT_LOOK := {
-	"sun_angle": -12.0, "sun_color": Color(1.0, 0.4, 0.2), "sun": 0.0, "moon": 0.55,
-	"ambient_color": Color(0.29, 0.41, 0.64), "ambient": 0.75,
-	"sky": Color(0.055, 0.1, 0.17), "mist": Color(0.16, 0.26, 0.38), "night": 1.0,
-	"fog_from": 12.0, "fog_to": 34.0, "haze": 0.0, "dew": 0.0,
+	"sun_angle": -12.0, "sun_color": Color(1.0, 0.4, 0.2), "sun": 0.0, "moon": 0.5,
+	"ambient_color": Color(0.2, 0.34, 0.74), "ambient": 0.74,
+	"sky": Color(0.045, 0.09, 0.19), "mist": Color(0.15, 0.25, 0.42), "night": 1.0,
+	"fog_from": 12.0, "fog_to": 34.0, "haze": 0.0, "dew": 0.0, "contrast": 1.04, "saturation": 1.16, "beams": 0.0,
 }
 
 @export var sun: DirectionalLight3D
 @export var moon: DirectionalLight3D
+## Moonlight for him alone, so you still see him when the forest is dark.
+@export var moon_on_him: OmniLight3D
 @export var world: WorldEnvironment
 @export var mist: MeshInstance3D
+@export var beams: Sunbeams
 @export var fade: Fade
 ## 1 is normal. Higher makes the days shorter, to try things out.
 @export var speed := 1.0
@@ -58,6 +70,11 @@ var outdoors := true:
 var time := 0.0
 ## The first morning is day 1.
 var day := 1
+
+## Only for test apps: the time stands still, to look at one part of the day.
+var held := false
+# The real time of the game, while another one is held.
+var _real := 0.0
 
 var part: Part:
 	get:
@@ -78,7 +95,7 @@ func _enter_tree() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"time": time, "day": day}
+	return {"time": _real if held else time, "day": day}
 
 
 func load_state(state: Dictionary) -> void:
@@ -94,18 +111,38 @@ func _ready() -> void:
 		"ambient_color": env.ambient_light_color, "ambient": env.ambient_light_energy,
 		"sky": env.background_color, "mist": Color(0.75, 0.84, 0.83), "night": 0.0,
 		"fog_from": env.fog_depth_begin, "fog_to": env.fog_depth_end, "haze": 0.0, "dew": 0.0,
+		"contrast": env.adjustment_contrast, "saturation": env.adjustment_saturation, "beams": 0.5,
 	}
-	_looks = [[0.0, MORNING_LOOK], [FOG_CLEARS, MORNING_LOOK], [DAY, day], [EVENING, day], [SUNSET_FULL, SUNSET_LOOK],
+	_looks = [[0.0, MORNING_LOOK], [FOG_CLEARS, MORNING_LOOK], [DAY, day], [AFTERNOON, day], [EVENING, GOLDEN_LOOK], [SUNSET_FULL, SUNSET_LOOK],
 			[SUNSET_ENDS, SUNSET_LOOK], [NIGHT, NIGHT_LOOK], [NIGHT_ENDS, NIGHT_LOOK], [WHOLE_DAY, MORNING_LOOK]]
 	_show(look_at_time(time))
 
 
 func _process(delta: float) -> void:
+	if held:
+		return
 	time += delta * speed
 	if time >= WHOLE_DAY:
 		time -= WHOLE_DAY
 		_start_day()
 	_show(look_at_time(time))
+
+
+## Shows another time of this day, which stands still. The saved game keeps the real time.
+func hold(at: float) -> void:
+	if not held:
+		_real = time
+	held = true
+	time = at
+	_show(look_at_time(time))
+
+
+## Back to the real time.
+func let_go() -> void:
+	if held:
+		held = false
+		time = _real
+		_show(look_at_time(time))
 
 
 func is_night() -> bool:
@@ -119,7 +156,9 @@ func skip_to_morning(guy: Player) -> void:
 	await fade.to_dark(0.9)
 	# It may just have become morning by itself.
 	if day == today:
+		held = false
 		time = 0.0
+		beams.move()
 		_start_day()
 	woke.emit()
 	await get_tree().create_timer(1.9).timeout
@@ -131,6 +170,7 @@ func skip_to_morning(guy: Player) -> void:
 func skip_to_night(guy: Player) -> void:
 	guy.resting = true
 	await fade.to_dark(0.9)
+	let_go()
 	time = maxf(time, NIGHT + 20.0)
 	await get_tree().create_timer(1.0).timeout
 	guy.resting = false
@@ -173,6 +213,8 @@ func _show(look: Dictionary) -> void:
 	sun.visible = outdoors and look.sun > 0.0
 	moon.light_energy = look.moon
 	moon.visible = outdoors and look.moon > 0.0
+	moon_on_him.light_energy = look.moon * 2.8
+	moon_on_him.visible = moon.visible
 	var env := world.environment
 	env.ambient_light_color = look.ambient_color
 	env.ambient_light_energy = look.ambient
@@ -180,9 +222,12 @@ func _show(look: Dictionary) -> void:
 	env.fog_light_color = look.sky
 	env.fog_depth_begin = look.fog_from
 	env.fog_depth_end = look.fog_to
+	env.adjustment_contrast = look.contrast
+	env.adjustment_saturation = look.saturation
 	var paint := (mist.mesh as PlaneMesh).material as ShaderMaterial
 	paint.set_shader_parameter(&"color", look.mist)
 	paint.set_shader_parameter(&"haze", look.haze)
+	beams.shine(sun.global_basis.z * Vector3(1.0, 0.0, 1.0) * 0.72 + Vector3.UP, look.sun_color * look.beams if outdoors else Color.BLACK)
 	Firelight.night = look.night
 	RenderingServer.global_shader_parameter_set(&"night", look.night)
 	RenderingServer.global_shader_parameter_set(&"dew", look.dew)

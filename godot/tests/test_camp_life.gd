@@ -30,7 +30,7 @@ func _run() -> void:
 	_check("the game starts in a foggy morning", _daylight.part == Daylight.Part.MORNING and _dew() > 0.9)
 	_daylight.time = Daylight.DAY + 1.0
 	await _put(Vector3(12.5, 0, 61))
-	_check("the day looks like in the main scene", is_equal_approx(main.get_node("Sun").light_energy, 1.85) and _dew() == 0.0)
+	_check("the day looks like in the main scene", is_equal_approx(main.get_node("Sun").light_energy, 3.3) and _dew() == 0.0)
 	_check("no button away from everything", _button.spot == null)
 	await _put(Vector3(15.2, 0, 56.0))
 	_check("the fire asks for wood", _button.spot == fire and not fire.can_use(_guy))

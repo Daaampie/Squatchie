@@ -64,28 +64,50 @@
 
 [ext_resource type="Script" path="res://scripts/fade.gd" id="Fade"]
 
+[ext_resource type="Script" path="res://scripts/sunbeams.gd" id="Sunbeams"]
+
+[ext_resource type="Shader" path="res://assets/materials/sunbeam.gdshader" id="Sunbeam"]
+
 [ext_resource type="Script" path="res://scripts/notebook.gd" id="Notebook"]
 
 [sub_resource type="ShaderMaterial" id="BlurryPaint"]
 shader = ExtResource("BlurryFrame")
 
+[sub_resource type="Gradient" id="Grade"]
+offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
+colors = PackedColorArray(0, 0.012, 0.04, 1, 0.25, 0.265, 0.285, 1, 0.61, 0.6, 0.575, 1, 1, 0.985, 0.93, 1)
+
+[sub_resource type="GradientTexture1D" id="GradeTexture"]
+gradient = SubResource("Grade")
+
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.56, 0.68, 0.68, 1)
+background_color = Color(0.6, 0.73, 0.72, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.64, 0.7, 1)
-ambient_light_energy = 0.95
+ambient_light_color = Color(0.4, 0.54, 0.76, 1)
+ambient_light_energy = 0.94
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.56, 0.68, 0.68, 1)
+fog_light_color = Color(0.6, 0.73, 0.72, 1)
 fog_density = 0.8
-fog_depth_begin = 12.0
-fog_depth_end = 34.0
+fog_depth_begin = 13.0
+fog_depth_end = 40.0
 fog_depth_curve = 1.0
 adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.12
+adjustment_contrast = 1.08
+adjustment_saturation = 1.16
+adjustment_color_correction = SubResource("GradeTexture")
+
+[sub_resource type="ShaderMaterial" id="BeamPaint"]
+shader = ExtResource("Sunbeam")
+
+[sub_resource type="QuadMesh" id="BeamQuad"]
+material = SubResource("BeamPaint")
+
+[sub_resource type="MultiMesh" id="Beams"]
+transform_format = 1
+mesh = SubResource("BeamQuad")
 
 [node name="Main" type="Node3D"]
 
@@ -93,9 +115,9 @@ adjustment_saturation = 1.12
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-46, -66, 0)
-light_color = Color(1, 0.83, 0.6, 1)
-light_energy = 1.85
+rotation_degrees = Vector3(-43, -66, 0)
+light_color = Color(1, 0.82, 0.54, 1)
+light_energy = 3.3
 shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_fade_start = 0.98
@@ -113,16 +135,25 @@ directional_shadow_max_distance = 24.5
 
 [node name="RiverBend" parent="." instance=ExtResource("RiverBend")]
 
+[node name="Sunbeams" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("forest")]
+physics_interpolation_mode = 2
+cast_shadow = 0
+multimesh = SubResource("Beams")
+script = ExtResource("Sunbeams")
+forest = NodePath("../RiverBend/Forest")
+
 [node name="Player" parent="." node_paths=PackedStringArray("joystick") instance=ExtResource("Player")]
 position = Vector3(14.2, 0, 58.4)
 joystick = NodePath("../UI/Joystick")
 
-[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "world", "mist", "fade")]
+[node name="Daylight" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "moon_on_him", "world", "mist", "beams", "fade")]
 script = ExtResource("Daylight")
 sun = NodePath("../Sun")
 moon = NodePath("../Moon")
+moon_on_him = NodePath("../Player/Moonlight")
 world = NodePath("../WorldEnvironment")
 mist = NodePath("../RiverBend/Mist")
+beams = NodePath("../Sunbeams")
 fade = NodePath("../UI/Fade")
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
@@ -235,7 +266,7 @@ mouse_filter = 2
 script = ExtResource("DayClock")
 daylight = NodePath("../../Daylight")
 
-[node name="Settings" type="Control" parent="UI" node_paths=PackedStringArray("clock")]
+[node name="Settings" type="Control" parent="UI" node_paths=PackedStringArray("clock", "daylight")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -246,6 +277,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("SettingsMenu")
 clock = NodePath("../DayClock")
+daylight = NodePath("../../Daylight")
 
 [node name="BoxMenu" type="Control" parent="UI"]
 process_mode = 3

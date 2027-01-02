@@ -658,6 +658,7 @@ def write_scene():
     out += ['[ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="campfire"]',
             '[ext_resource type="PackedScene" path="res://scenes/clues.tscn" id="clues"]',
             '[ext_resource type="PackedScene" path="res://scenes/glimpse.tscn" id="glimpse"]',
+            '[ext_resource type="Script" path="res://scripts/halos.gd" id="halos"]',
             '[ext_resource type="Script" path="res://scripts/firelight.gd" id="firelight"]',
             '[ext_resource type="Script" path="res://scripts/ground.gd" id="ground_script"]',
             '[ext_resource type="Script" path="res://scripts/mist.gd" id="mist_script"]',
@@ -751,12 +752,15 @@ def write_scene():
     out.append(f'[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]\nposition = Vector3({FIRE[0]}, 0, {FIRE[1]})\n')
     out.append('[node name="LanternLight" type="OmniLight3D" parent="Camp"]\nposition = Vector3(12.75, 1.1, 51.4)\n'
                'light_color = Color(1, 0.8, 0.45, 1)\nlight_energy = 1.0\nomni_range = 3.2\nscript = ExtResource("firelight")\nflicker = 0.08\nspeed = 3.0\n')
+    out.append('[node name="Glow" type="MultiMeshInstance3D" parent="Camp/LanternLight"]\nscript = ExtResource("halos")\nplaces = PackedVector3Array(0, -0.45, -0.2)\nsize = 2.4\n')
     # What Squatchie left behind. This scene is made by hand, and stands where the map stands.
     out.append('[node name="Clues" parent="." instance=ExtResource("clues")]\n')
     out.append('[node name="Glimpse" parent="." instance=ExtResource("glimpse")]\n')
     for name, (x, z), front, energy in (("StoreLight", STORE, 3.6, 2.2), ("CoffeeLight", COFFEE, 2.9, 1.5)):
         out.append(f'[node name="{name}" type="OmniLight3D" parent="Places"]\nposition = Vector3({x}, 1.7, {z + front})\n'
-                   f'light_color = Color(1, 0.74, 0.4, 1)\nlight_energy = {energy}\nomni_range = 6.5\n')
+                   f'light_color = Color(1, 0.74, 0.4, 1)\nlight_energy = {energy}\nomni_range = 6.5\n'
+                   f'script = ExtResource("firelight")\nflicker = 0.0\nnight_reach = 1.5\nnight_energy = 2.0\n')
+        out.append(f'[node name="Glow" type="MultiMeshInstance3D" parent="Places/{name}"]\nscript = ExtResource("halos")\nplaces = PackedVector3Array(0, 0.4, 0)\nsize = 10.0\nstrength = 0.2\n')
     with open(os.path.join(GODOT, "scenes/river_bend.tscn"), "w") as f:
         f.write("\n".join(out))
     print(len(forest), "trees,", len(small), "small things,", len(spots), "tufts of grass")

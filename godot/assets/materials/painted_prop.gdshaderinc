@@ -10,6 +10,10 @@ uniform float most_faded : hint_range(0.0, 1.0) = 0.86;
 uniform float lit : hint_range(0.0, 1.0) = 0.0;
 
 global uniform vec3 player_position;
+// 1 on a foggy morning.
+global uniform float dew;
+
+varying vec3 spot;
 
 #ifdef FADES
 varying flat float hidden;
@@ -18,8 +22,12 @@ float dither(vec2 pixel) {
 	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
 }
 
-// The same as in leaves.gdshaderinc.
+#endif
+
 void vertex() {
+	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef FADES
+	// The same as in leaves.gdshaderinc.
 	hidden = 0.0;
 	if (crown_height > 0.0) {
 		vec2 away = MODEL_MATRIX[3].xz - player_position.xz;
@@ -29,8 +37,8 @@ void vertex() {
 		covers *= smoothstep(0.0, 0.8, away.y) * smoothstep(crown_height + 0.6, crown_height - 0.6, line);
 		hidden = max(covers * most_faded, smoothstep(2.8, 4.8, away.y));
 	}
-}
 #endif
+}
 
 void fragment() {
 #ifdef FADES
@@ -39,7 +47,11 @@ void fragment() {
 	}
 #endif
 	vec3 color = texture(paint, UV).rgb * COLOR.rgb * 2.0;
-	ALBEDO = color * (1.0 - lit);
-	EMISSION = color * 1.15 * lit;
+	// The sheet of morning mist lies at 0.3 meters. Just above it things already get pale,
+	// so it doesn't cut them in two.
+	float mist = 0.16 * dew * (1.0 - smoothstep(0.3, 0.75, spot.y)) * smoothstep(3.0, 9.0, distance(spot.xz, player_position.xz));
+	mist *= step(0.3, spot.y);
+	ALBEDO = color * (1.0 - lit) * (1.0 - mist);
+	EMISSION = color * 1.15 * lit + vec3(0.55, 0.63, 0.62) * mist;
 	ROUGHNESS = 1.0;
 }

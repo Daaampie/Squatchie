@@ -54,6 +54,25 @@ func _run() -> void:
 	await _tap(Vector2(20, 700))
 	_check("a tap next to the board closes it", not _menu.is_open and joystick.push == Vector2.ZERO)
 
+	# The times to look at, for test apps.
+	daylight.time = 200.0
+	var day := daylight.day
+	for i in SettingsMenu.TIMES.size():
+		await _tap(SettingsMenu.GEAR_AT)
+		await _tap(_menu._time(i).get_center())
+		await _wait(30)
+		_check("%s can be looked at, and time stands still" % SettingsMenu.TIMES.keys()[i], daylight.time == SettingsMenu.TIMES.values()[i] and not paused)
+	_check("the fire and the tent know that it is night", daylight.is_night())
+	_check("the saved game keeps the real time and day", absf(daylight.save_state().time - 200.0) < 0.5 and daylight.save_state().day == day)
+	await _tap(SettingsMenu.GEAR_AT)
+	await _tap(_menu._time(3).get_center())
+	_check("a second tap brings the real time back", not daylight.held and absf(daylight.time - 200.0) < 0.5 and daylight.day == day)
+	daylight.hold(750.0)
+	daylight.skip_to_morning(_main.get_node("Player"))
+	await _wait(100)
+	_check("sleeping just starts the next day", not daylight.held and daylight.day == day + 1 and daylight.time < 5.0)
+	await _wait(300)
+
 	var face := ClockFace.new()
 	for at: Array in [[0.0, "06:00"], [0.35, "13:10"], [0.7, "20:50"], [0.99, "05:40"]]:
 		face.part_of_day = at[0]

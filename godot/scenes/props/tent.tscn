@@ -9,6 +9,8 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/tent_deck.glb" id="Deck"]
 
+[ext_resource type="Script" path="res://scripts/halos.gd" id="Halos"]
+
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(3, 2.4, 2.9)
 
@@ -32,6 +34,12 @@ position = Vector3(0, 0, 0.9)
 
 [node name="Things" parent="." instance=ExtResource("Things")]
 
+[node name="Glow" type="MultiMeshInstance3D" parent="Things"]
+script = ExtResource("Halos")
+places = PackedVector3Array(0, 0.9, 1.7)
+size = 5.5
+strength = 0.3
+
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 1, 2.1)
 light_color = Color(1, 0.72, 0.36, 1)
@@ -40,6 +48,8 @@ omni_range = 4.5
 script = ExtResource("Firelight")
 flicker = 0.06
 speed = 2.0
+night_reach = 1.5
+night_energy = 2.2
 
 [node name="Body" type="StaticBody3D" parent="."]
 
@@ -49,6 +59,12 @@ shape = SubResource("Shape")
 
 [node name="Deck" parent="." instance=ExtResource("Deck")]
 position = Vector3(0, -0.22, 0)
+
+[node name="LampGlow" type="MultiMeshInstance3D" parent="Deck"]
+script = ExtResource("Halos")
+places = PackedVector3Array(-2.067, 2.289, -1.91, -1.653, 2.191, -1.91, -1.24, 2.119, -1.91, -0.827, 2.071, -1.91, -0.413, 2.044, -1.91, 0.0, 2.035, -1.91, 0.413, 2.044, -1.91, 0.827, 2.071, -1.91, 1.24, 2.119, -1.91, 1.653, 2.191, -1.91, 2.067, 2.289, -1.91)
+size = 1.1
+strength = 0.55
 
 [node name="DeckBody" type="StaticBody3D" parent="."]
 
