@@ -69,23 +69,31 @@
 [sub_resource type="ShaderMaterial" id="BlurryPaint"]
 shader = ExtResource("BlurryFrame")
 
+[sub_resource type="Gradient" id="Grade"]
+offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
+colors = PackedColorArray(0, 0.012, 0.04, 1, 0.25, 0.265, 0.285, 1, 0.61, 0.6, 0.575, 1, 1, 0.985, 0.93, 1)
+
+[sub_resource type="GradientTexture1D" id="GradeTexture"]
+gradient = SubResource("Grade")
+
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.56, 0.68, 0.68, 1)
+background_color = Color(0.6, 0.73, 0.72, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.64, 0.7, 1)
-ambient_light_energy = 0.95
+ambient_light_color = Color(0.4, 0.54, 0.76, 1)
+ambient_light_energy = 0.94
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.56, 0.68, 0.68, 1)
+fog_light_color = Color(0.6, 0.73, 0.72, 1)
 fog_density = 0.8
-fog_depth_begin = 12.0
-fog_depth_end = 34.0
+fog_depth_begin = 13.0
+fog_depth_end = 40.0
 fog_depth_curve = 1.0
 adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.12
+adjustment_contrast = 1.08
+adjustment_saturation = 1.16
+adjustment_color_correction = SubResource("GradeTexture")
 
 [node name="Main" type="Node3D"]
 
@@ -93,9 +101,9 @@ adjustment_saturation = 1.12
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-46, -66, 0)
-light_color = Color(1, 0.83, 0.6, 1)
-light_energy = 1.85
+rotation_degrees = Vector3(-43, -66, 0)
+light_color = Color(1, 0.82, 0.54, 1)
+light_energy = 2.9
 shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_fade_start = 0.98

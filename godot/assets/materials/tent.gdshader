@@ -21,6 +21,6 @@ void fragment() {
 	float near = 1.0 - smoothstep(0.2, 1.9, distance(place, vec3(0.0, 0.7, 0.0)) - 0.4);
 	vec3 color = texture(paint, UV).rgb * COLOR.rgb * 2.0;
 	ALBEDO = color;
-	EMISSION = color * lamp * canvas * (0.12 + 0.95 * near) * night;
+	EMISSION = color * lamp * canvas * (0.16 + 1.3 * near) * night;
 	ROUGHNESS = 1.0;
 }
