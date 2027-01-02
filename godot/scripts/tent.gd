@@ -4,7 +4,7 @@ extends Spot
 
 enum Step { PACKED, FLAT, HALF, UP }
 
-const CANVAS := preload("res://assets/materials/paint.tres")
+const CANVAS := preload("res://assets/materials/painted_camp.tres")
 const DARK := preload("res://assets/materials/tent_inside.tres")
 ## He stays this far from the middle, in meters, so that it fits in front of him.
 const AWAY := 2.9

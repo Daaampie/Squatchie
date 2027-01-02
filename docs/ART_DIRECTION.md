@@ -140,6 +140,24 @@ The goal is a steady 60 fps on the Google Pixel 10a, without a hot phone or an e
 
 Don't make up limits for triangles or textures. Measure the game first. If something makes the game slower, look for a cheaper way before giving up on it.
 
+## The painted camp corner
+
+The first graphics step. The corner of the camp is painted, and the rest of the map is still flat, so you can compare them by walking up the path.
+
+- `blender/paint_nature.py` paints two pictures: `nature_paint.png` for things, and `ground_paint.png` for the ground. They have their own strokes for bark, needles, leaves, moss, stone, canvas and wood.
+- `blender/make_nature.py` makes the models. Camp things keep the exact shapes of `make_models.py`. Trees and plants have new shapes of the same size, and their names start with `painted_`. **Don't make the camp things with `make_models.py` any more:** that puts the flat paint back.
+- `tools/make_map.py` uses the painted ones inside the camp corner. To paint the whole map, use them everywhere, and remove `painted_corner` from `ground.gdshader`.
+- Colors for another season: the uniforms at the top of `ground.gdshader`, and the greens at the bottom of `make_nature.py`.
+- Tufts of grass come from `painted_grass.res`. After changing the tuft, save the mesh of `painted_grass.glb` there again.
+
+| Measured | Before | After |
+| --- | --- | --- |
+| App size | 52.9 MB | 57.3 MB |
+| Memory for the two new pictures (calculated) | | about 4 MB |
+| Triangles in view at the camp, by day and at night | 105,000 and 131,000 | 144,000 and 173,000 |
+| Things drawn per frame, by day and at night | 425 and 572 | 425 and 569 |
+| Fps on the Pixel 10a | 60 | not measured yet |
+
 ## How a graphics step goes
 
 The steps and their order are in [the plan](PLAN.md#phase-2-polish). Daampie can stop after any step, when it is pretty enough.
