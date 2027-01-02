@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** the river and living nature, when Daampie says yes.
+**Next task:** Paint the guy. Daampie said yes, and he keeps his look.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 
@@ -94,14 +94,14 @@ Only build walking, a small map, one tent, one tree to chop, one meal, a campfir
   - [x] Trees and ground, with plants and rocks, on the whole map, with the road and the river banks. Daampie: "Works and runs perfect!"
   - [x] The details of the camp: patches and seams on the tent, glowing logs and sooty stones, bare wood, scratches on the bear box, a chipped mug, berries in the stew, and a deck and string lights to match. Daampie: "merge it and continue!" The details are small from the high camera, so the next steps go for bigger changes first
   - [x] 1. Light and colors: golden sun, sunbeams, deeper and bluer shadows, a fog that keeps its colors, and a stronger glow at night from the fire, the tent, the lamps and the shops. Daampie: "Its looking faboulus"
-  - [ ] 2. Buildings and vehicles, one at a time, each with its own test app:
+  - [x] 2. Buildings and vehicles, one at a time, each with its own test app:
     - [x] The coffee shop and its "Opening soon" board. Daampie: "looks good!" The round cup sign hangs lower, so you can see it from the path
     - [x] The coffee shop gets its name, The Big Sip, and things from Daampie's pack: a name sign, the big red mug, a pie, bigger lamps and flowers. Daampie: "Looks amazing continue!"
     - [x] The inside of The Big Sip, which you walk into like Bass Squatch: a counter with somebody behind it, a wood stove, a plaid corner bench, a braided rug, and coffee and pie to buy. The "Opening soon" board is gone. Daampie: "looks amazing!"
     - [x] He holds his coffee by the ear of the mug and takes two sips, with a movement of its own. Daampie: "that animation looks AMAZING"
     - [x] The picnic shelter and its table: a higher mossy roof so you can see the table, flat stones, little lamps that glow at night, a set table, and a sign that says "Guard your sandwich"
     - [x] The car: the same crappy car, now painted, with a green door from another car, a taped bumper, one broken lamp, a missing hubcap, tied luggage, and his coffee on the hood. Graphics chip at the camp: 8.3 to 8.7 ms
-  - [ ] 3. The river and living nature: moving water, bending grass, fireflies, and his footprints
+  - [x] 3. The river and living nature: clear moving water with stones on the bed, gusts of wind, grass that bends around his legs, fireflies at night, and footprints that fade away. Daampie: "the water looks amazing and performance is still top notch" (81 fps, graphics chip 8.1 to 8.2 ms at the river). Bushes and grass move less than in the first version, as Daampie asked
   - [ ] 4. The guy
   - [ ] 5. Icons, notebook and settings together. Icons: drawn by us, and a bit simpler than the examples. Notebook: tap a photo to see it bigger, and your own photo of Squatchie gets a place in it. Settings: "Start over" stands apart, with a clear Cancel button. The clock choices are fine already
   - [ ] 6. The main menu: the tent and the campfire at dusk, built from the real camp. Trees that move a little hint at Squatchie
@@ -242,6 +242,7 @@ We checked these so that ours stays its own game. Bigfoot and photo games are a 
 | 2027-01-02 | The coffee shop is called The Big Sip (Daampie: "yes i lov eit"). The game stays Squatchie, and the camp store stays Bass Squatch |
 | 2027-01-02 | You will be able to walk into the coffee shop. The outside comes first, then the inside, then the picnic shelter and the car |
 | 2027-01-02 | The Big Sip sells coffee (2 cones) and berry pie (4 cones). They make you a bit faster for a while, like a meal, and pie lasts longer. It adds up to one whole day at most. The prices and times are Claude's choice |
+| 2027-01-02 | Plants move calmly. Daampie found the first version of the bushes and the grass too lively |
 
 ## Later (not in the MVP)
 

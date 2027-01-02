@@ -103,8 +103,8 @@ Daampie approved these. Make them prettier, but keep their shape, proportions, p
 
 ### Living nature
 
-- **Already in the game, so improve it:** swaying trees and plants, rippling water, and the embers and smoke of the campfire.
-- **New ideas:** fireflies, falling leaves, small animals and sunbeams.
+- **Already in the game, so improve it:** swaying trees and plants, the river, gusts of wind, fireflies, footprints, sunbeams, and the embers and smoke of the campfire.
+- **New ideas:** falling leaves and small animals.
 - Add one at a time, and check the speed each time.
 
 ### Buttons, icons and menus
@@ -195,6 +195,13 @@ The room works like the one of Bass Squatch: `scenes/coffee_inside.tscn`, with `
 ## The car
 
 `blender/make_car.py` makes the car, and the end of `paint_coffee.py` paints its paint, windows, plate and sticker. It is the same shape and size as the first car, so nothing changes for walking. From the high camera you mostly see the roof, the hood and the side with the green door, so those get the brightest colors. Dust sits only at the bottom: see `dusty`. No real car brands.
+
+## The river and the living nature
+
+- **The river** (`water.gdshader`) looks clear, but it is not see-through, because that costs a phone too much. The stones on the bed are drawn on the water and shifted a little, so they seem to lie deeper. `blender/paint_water.py` paints the stones, the strokes and the web of light. `tools/make_map.py` makes `water.obj`, whose UVs follow the stream, and `river_foam.png`, with the foam around the rocks.
+- **Wind and grass:** `wind.gdshaderinc` has one gust for the ground and all plants, so you see it pass. Low plants bend away from `player_position`, and from `player_trail`, which follows him a little later. That is why they need a moment to stand up again. Daampie wants the plants calm, so keep `bends` and `sway` low: grass and flowers use `leaves_low.tres` and bend gently, and bushes, ferns and reeds use `leaves_bush.tres` and hardly move. It all happens in `leaves.gdshaderinc`.
+- **Fireflies** (`fireflies.gd`) are one drawing around the camera, like the sunbeams. The shader makes them wander, blink and avoid him.
+- **Footprints** (`footprints.gd`) come when a foot of the model touches the ground, at most 48 at once. They are clear on earth and in the dew, faint in the grass, and not there on the road, wood or stone.
 
 ## How a graphics step goes
 

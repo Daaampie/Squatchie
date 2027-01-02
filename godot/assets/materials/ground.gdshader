@@ -4,6 +4,8 @@ render_mode specular_disabled;
 // channels: path (r), camp clearing (g), road (b) and river (a). 0.5 is the edge.
 // The river bed is part of the ground mesh. The water is a separate surface.
 
+#include "wind.gdshaderinc"
+
 uniform sampler2D mask : filter_linear, repeat_disable;
 // Drops on the grass: where they are (r), and when each one twinkles (g).
 uniform sampler2D dew_drops : filter_linear, repeat_enable;
@@ -41,8 +43,10 @@ varying float flat_up;
 
 // The ground in brush strokes. `inside` is how far this spot is inside the path, the
 // camp and so on, in meters. The strokes of the paint also make the edges uneven.
-vec3 painted_ground(vec4 inside, vec4 strokes, vec4 wide) {
+vec3 painted_ground(vec4 inside, vec4 strokes, vec4 wide, float windy) {
 	vec3 grass = mix(grass_dark, grass_light, strokes.r * 0.8 + wide.r * 0.5 - 0.15);
+	// A gust turns the light side of the grass up.
+	grass *= 1.0 + 0.3 * windy * strokes.r;
 	vec3 under = mix(floor_dark, floor_light, strokes.g * 1.1 + wide.r * 0.4 - 0.1);
 	under = mix(under, twigs, smoothstep(0.66, 0.8, strokes.g));
 	float cushions = smoothstep(0.18, 0.3, strokes.a) * smoothstep(0.4, 0.5, wide.b + 0.25 * strokes.a);
@@ -93,7 +97,7 @@ void fragment() {
 	vec4 strokes = texture(paint, ground / 6.4);
 	// The same picture, very big and turned, so you don't see that it repeats.
 	vec4 wide = texture(paint, vec2(ground.y, -ground.x) / 37.0 + 0.3, 3.0);
-	vec3 color = painted_ground(inside, strokes, wide);
+	vec3 color = painted_ground(inside, strokes, wide, gust(ground, TIME));
 	float road = inside.b + (strokes.b - 0.45) * 0.25;
 	color = mix(color, mix(earth_dark, earth_light, strokes.b * 0.7), smoothstep(-0.34, -0.26, road));
 	if (road > -0.03) {

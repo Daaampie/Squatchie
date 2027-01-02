@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/firefly.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="Paint"]
+shader = ExtResource("1")
+
+[sub_resource type="QuadMesh" id="Quad"]
+material = SubResource("Paint")
+
+[sub_resource type="MultiMesh" id="One"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("Quad")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0)
+
+[node name="Firefly" type="MultiMeshInstance3D"]
+cast_shadow = 0
+multimesh = SubResource("One")

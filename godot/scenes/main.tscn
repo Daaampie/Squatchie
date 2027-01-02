@@ -44,6 +44,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/effects/fading_tree.tscn" id="Extra11"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/firefly.tscn" id="Extra12"]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/footprint.tscn" id="Extra13"]
+
 [ext_resource type="Script" path="res://scripts/camera_view.gd" id="CameraView"]
 
 [ext_resource type="Script" path="res://scripts/photo_card.gd" id="PhotoCard"]
@@ -71,6 +75,16 @@
 [ext_resource type="Shader" path="res://assets/materials/sunbeam.gdshader" id="Sunbeam"]
 
 [ext_resource type="Script" path="res://scripts/notebook.gd" id="Notebook"]
+
+[ext_resource type="Script" path="res://scripts/fireflies.gd" id="Fireflies"]
+
+[ext_resource type="Shader" path="res://assets/materials/firefly.gdshader" id="Firefly"]
+
+[ext_resource type="Script" path="res://scripts/footprints.gd" id="Footprints"]
+
+[ext_resource type="Shader" path="res://assets/materials/footprint.gdshader" id="Footprint"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ground_mask.png" id="GroundMask"]
 
 [sub_resource type="ShaderMaterial" id="BlurryPaint"]
 shader = ExtResource("BlurryFrame")
@@ -111,6 +125,28 @@ material = SubResource("BeamPaint")
 transform_format = 1
 mesh = SubResource("BeamQuad")
 
+[sub_resource type="ShaderMaterial" id="FlyPaint"]
+shader = ExtResource("Firefly")
+
+[sub_resource type="QuadMesh" id="FlyQuad"]
+material = SubResource("FlyPaint")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="MultiMesh" id="Flies"]
+transform_format = 1
+mesh = SubResource("FlyQuad")
+
+[sub_resource type="ShaderMaterial" id="PrintPaint"]
+shader = ExtResource("Footprint")
+
+[sub_resource type="PlaneMesh" id="PrintQuad"]
+material = SubResource("PrintPaint")
+size = Vector2(0.28, 0.46)
+
+[sub_resource type="MultiMesh" id="Prints"]
+transform_format = 1
+mesh = SubResource("PrintQuad")
+
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -143,6 +179,22 @@ cast_shadow = 0
 multimesh = SubResource("Beams")
 script = ExtResource("Sunbeams")
 forest = NodePath("../RiverBend/Forest")
+
+[node name="Fireflies" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("daylight")]
+physics_interpolation_mode = 2
+cast_shadow = 0
+multimesh = SubResource("Flies")
+script = ExtResource("Fireflies")
+daylight = NodePath("../Daylight")
+
+[node name="Footprints" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("guy", "ground")]
+physics_interpolation_mode = 2
+cast_shadow = 0
+multimesh = SubResource("Prints")
+script = ExtResource("Footprints")
+guy = NodePath("../Player")
+ground = NodePath("../RiverBend/Ground")
+mask = ExtResource("GroundMask")
 
 [node name="Player" parent="." node_paths=PackedStringArray("joystick") instance=ExtResource("Player")]
 position = Vector3(14.2, 0, 58.4)
@@ -381,4 +433,4 @@ guy = NodePath("../Player")
 fade = NodePath("../UI/Fade")
 rooms = [NodePath("../StoreInside"), NodePath("../CoffeeInside")]
 places = [NodePath("../Player"), NodePath("../RiverBend/Camp/Campfire"), NodePath("../RiverBend/Camp/Tent"), NodePath("../RiverBend/Camp/BearBox")]
-extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9"), ExtResource("Extra10"), ExtResource("Extra11")])
+extras = Array[PackedScene]([ExtResource("Extra0"), ExtResource("Extra1"), ExtResource("Extra2"), ExtResource("Extra3"), ExtResource("Extra4"), ExtResource("Extra5"), ExtResource("Extra6"), ExtResource("Extra7"), ExtResource("Extra8"), ExtResource("Extra9"), ExtResource("Extra10"), ExtResource("Extra11"), ExtResource("Extra12"), ExtResource("Extra13")])
