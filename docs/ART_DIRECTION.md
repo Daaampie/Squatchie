@@ -157,7 +157,7 @@ The first graphics step painted only the camp, to try the look. Daampie: "everyt
 | Triangles in view at the camp, by day | 105,000 | 144,000 | 153,000 |
 | Triangles in view at the giant tree and the meadow | | 124,000 and 156,000 | 183,000 and 206,000 |
 | Things drawn per frame at the giant tree and the meadow | | 478 and 586 | 480 and 590 |
-| On the Pixel 10a | 60 fps | no number, but "works beautifully" | not tried yet |
+| On the Pixel 10a | 60 fps | no number, but "works beautifully" | no number, but "works and runs perfect" |
 
 ## How a graphics step goes
 
