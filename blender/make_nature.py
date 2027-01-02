@@ -120,6 +120,9 @@ class Painted(Model):
             looks.append((v.co.x, v.co.z, v.co.y))
         x, y, w, h = self.dice.choice(TILES[kind])
         turn = self.dice.uniform(0, math.tau)
+        # A small stone shows only a part of the picture, or the cracks get too thin.
+        part = 0.4 if kind == "rock" and max(size) < 0.3 else 1
+        left = self.dice.uniform(0, 1 - part)
         faces, uvs = [], []
         for f in tmp.faces:
             f = [v.index for v in f.verts]
@@ -134,7 +137,7 @@ class Painted(Model):
                     a = sum(sides) / len(sides)
                 # There and back again, so there is no seam.
                 wave = abs((a / math.pi) % 2 - 1)
-                uv.append((x + 3 + wave * (w - 6), y + 3 + min(1, down / 0.72) * (h - 6)))
+                uv.append((x + 3 + (left + wave * part) * (w - 6), y + 3 + min(1, down / 0.72) * (h - 6)))
             if kind == "moss_rock" and sum(looks[i][1] for i in f) / 3 > 0.8:
                 # On top, the moss is seen from above.
                 mx, my, mw, mh = TILES["moss"][0]

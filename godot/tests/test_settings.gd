@@ -37,6 +37,10 @@ func _run() -> void:
 	for speed: Array in [[1, 0], [0, FrameLimit.LIMIT], [1, 0]]:
 		await _tap(_menu._speed(speed[0]).get_center())
 		_check("%s can be picked" % SettingsMenu.SPEEDS[speed[0]], Engine.max_fps == speed[1] and _menu.is_open)
+	await _tap(_menu._meter_box().get_center())
+	_check("the speed meter goes on", _menu._meter.visible)
+	await _wait(40)
+	_check("and shows the speed", _menu._meter.text.contains("fps"))
 	_check("and the clock stays the same", clock.kind == ClockFace.Kind.SKY_PATH)
 	_check("time waits while the menu is open", daylight.time == time)
 	_touch(0, Vector2(300, 400), false)

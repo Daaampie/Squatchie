@@ -20,6 +20,7 @@ var _sure := false
 
 var _clocks: Array[DayClock] = []
 var _frames := FrameLimit.new()
+var _meter := SpeedMeter.new()
 
 
 func _ready() -> void:
@@ -29,6 +30,8 @@ func _ready() -> void:
 	clock.kind = clampi(saved.get_value("screen", "clock", 0), 0, ClockFace.NAMES.size() - 1) as ClockFace.Kind
 	_frames.no_limit = saved.get_value("screen", "no_fps_limit", false) == true
 	add_child(_frames)
+	add_child(_meter)
+	_meter.turn(OS.is_debug_build() and saved.get_value("screen", "speed_meter", false) == true)
 	for kind: ClockFace.Kind in ClockFace.Kind.values():
 		var example := DayClock.new()
 		example.kind = kind
@@ -104,6 +107,9 @@ func _press(at: Vector2) -> void:
 		if _speed(i).has_point(at):
 			_frames.no_limit = i == 1
 			_remember("no_fps_limit", _frames.no_limit)
+	if OS.is_debug_build() and _meter_box().has_point(at):
+		_meter.turn(not _meter.visible)
+		_remember("speed_meter", _meter.visible)
 
 
 func _remember(what: String, choice: Variant) -> void:
@@ -134,6 +140,11 @@ func _speed(i: int) -> Rect2:
 	return Rect2(_board().position + Vector2(24 + i * 262, 416), Vector2(244, 64))
 
 
+# Only in test apps.
+func _meter_box() -> Rect2:
+	return Rect2(Vector2(_board().end.x - 424, _board().position.y + 356), Vector2(400, 50))
+
+
 func _draw() -> void:
 	if not is_open:
 		_draw_gear()
@@ -148,6 +159,9 @@ func _draw() -> void:
 		var picked := clock.kind == i
 		_draw_box(card, picked)
 		_write_middle(ClockFace.NAMES[i], Vector2(card.get_center().x, card.end.y - 24), 27, YELLOW if picked else ClockFace.CREAM)
+	if OS.is_debug_build():
+		_draw_box(_meter_box(), _meter.visible)
+		_write_middle("Speed meter (test app)", _meter_box().get_center() + Vector2(0, 9), 26, YELLOW if _meter.visible else ClockFace.CREAM)
 	_write("Graphics", _board().position + Vector2(36, 396), 32, YELLOW)
 	for i in SPEEDS.size():
 		var box := _speed(i)

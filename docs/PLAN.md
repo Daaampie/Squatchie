@@ -6,7 +6,7 @@ You are a guy on vacation in Gifford Pinecone Forest, and you want to find Bigfo
 
 **Tech:** Godot 4.8 stable, Blender, GitHub. **Target:** Android phones, on Google Play.
 
-**Next task:** a second look at the details of the camp, the third graphics step of Phase 2.
+**Next task:** the details of the camp, the third graphics step of Phase 2. A first version is made. Daampie is looking for reference pictures.
 
 Anything marked *(suggestion)* is Claude's idea and is not decided yet.
 

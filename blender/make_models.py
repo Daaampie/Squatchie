@@ -167,6 +167,18 @@ class Model:
         self.part(pts, [tuple(f.vertices) for f in mesh.polygons], color, fix=False, vary=0, **kw)
         bpy.data.objects.remove(obj)
 
+    def shade(self, how):
+        """Paints soft shadow. `how` says how light a spot is: 1 stays the same."""
+        for face in self.bm.faces:
+            for loop in face.loops:
+                p = loop.vert.co
+                k = how(Vector((p.x, p.z, -p.y)))
+                loop[self.paint] = (*(c * k for c in loop[self.paint][:3]), loop[self.paint][3])
+
+    def stand(self, high=0.3, dark=0.6):
+        """Darker near the ground, so it stands in the grass and doesn't float."""
+        self.shade(lambda p: dark + (1 - dark) * min(1, max(0, p.y / high)))
+
     def save(self, export=True):
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
@@ -342,10 +354,36 @@ def tent(name):
 def tent_things(name):
     """A rolled mat and his boots, by the door of the tent."""
     m = Model(name, 11)
-    m.pole((1.25, 0.13, 1.6), (1.8, 0.13, 1.55), 0.13, 0.13, "#4d7466", n=8, end="#7aa08f")
-    for x in (-1.2, -1.45):
-        m.box((x, 0.1, 1.62), (0.15, 0.2, 0.17), "#4a2f20")
-        m.box((x, 0.05, 1.72), (0.15, 0.1, 0.24), "#4a2f20")
+    a, b = Vector((1.22, 0.15, 1.62)), Vector((1.84, 0.15, 1.55))
+    m.pole(a, b, 0.15, 0.15, "#4d7466", n=10, end="#9dbda9")
+    for t in (0.2, 0.34, 0.66, 0.8):  # Two stripes, and the straps around it.
+        strap = t in (0.2, 0.8)
+        half = 0.022 if strap else 0.035
+        m.pole(a.lerp(b, t - half), a.lerp(b, t + half), 0.16 if strap else 0.153, 0.16 if strap else 0.153, "#6b4327" if strap else MUSTARD, n=10)
+    # One boot stands, and the other one has fallen over.
+    def boot(at, turn, tip):
+        r = Euler((0, math.radians(turn), math.radians(tip)), "ZYX")
+        def spot(x, y, z):
+            v = Vector((x, y, z))
+            v.rotate(r)
+            return v + Vector(at)
+        def ring(y, w, back, front):
+            return [spot(x, y, z) for x, z in ((-w, back), (w, back), (w, front * 0.6), (w * 0.55, front), (-w * 0.55, front), (-w, front * 0.6))]
+        def between(low, high, color, top=None):
+            n = len(low)
+            m.part(low + high, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n)), tuple(range(n, 2 * n))], lambda p, up: color, vary=0.04)
+            if top:
+                m.part(high, [tuple(range(n))], top, fix=False)
+        between(ring(0, 0.088, -0.1, 0.235), ring(0.035, 0.088, -0.1, 0.235), "#2c1d16")
+        between(ring(0.035, 0.08, -0.092, 0.222), ring(0.11, 0.068, -0.088, 0.17), "#7a4a2c")
+        between(ring(0.11, 0.07, -0.09, 0.085), ring(0.27, 0.078, -0.095, 0.08), "#6b3f26")
+        between(ring(0.27, 0.084, -0.1, 0.086), ring(0.305, 0.084, -0.1, 0.086), "#c9ad7f")
+        m.part([spot(x, 0.308, z) for x, z in ((-0.055, -0.07), (0.055, -0.07), (0.055, 0.055), (-0.055, 0.055))], [(0, 3, 2, 1)], "#2c1d16", fix=False)
+        for y in (0.13, 0.18, 0.23):  # Laces.
+            m.part([spot(x, h, 0.1 - 0.05 * (y - 0.13)) for x, h in ((-0.045, y), (0.045, y + 0.012), (0.045, y + 0.03), (-0.045, y + 0.018))], [(0, 1, 2, 3)], "#e6d3a5", fix=False)
+    boot((-1.2, 0, 1.6), 8, 0)
+    boot((-1.42, 0.085, 1.66), -28, 88)
+    m.stand(0.16, 0.65)
     return m
 
 
@@ -563,6 +601,8 @@ def fire_pit(name):
     m.lump((0.05, 0.02, 0.02), (0.42, 0.045, 0.38), "#5d5852", 0.2, flat=0.0)
     for a, b in (((-0.4, 0.06, 0.16), (-0.08, 0.09, 0.3)), ((0.2, 0.06, -0.3), (0.46, 0.08, -0.1))):
         m.pole(a, b, 0.045, 0.03, "#1f1a19", n=5)
+    # The stones are black with soot on the side of the fire.
+    m.shade(lambda p: 1 if p.x ** 2 + p.z ** 2 < 0.4 else min(1, max(0.16, (math.hypot(p.x, p.z) - 0.72) * 5)))
     return m
 
 
@@ -629,6 +669,7 @@ def log_bench(name):
     m.box((0, 0.53, 0), (1.75, 0.05, 0.3), WOOD, turn=(0, 0, 0.6))
     for x in (-0.6, 0.6):
         m.pole((x, 0.09, -0.3), (x, 0.09, 0.3), 0.11, 0.11, BARK_DARK, n=6, end=WOOD_CUT)
+    m.stand(0.3, 0.55)
     return m
 
 
@@ -651,6 +692,11 @@ def chopping_block(name):
     m.box((-0.04, 0.6, -0.01), (0.12, 0.12, 0.09), BARN_RED, turn=(-14, 0, 48))
     for x, z, t in ((0.6, 0.45, 20), (-0.55, 0.35, -40), (-0.3, 0.62, 80)):
         m.box((x, 0.07, z), (0.4, 0.13, 0.15), WOOD_CUT, turn=(t, 0, 0), vary=0.1)
+    m.stand(0.25, 0.6)
+    for _ in range(16):  # Wood chips.
+        t, far = m.rnd.uniform(0, math.tau), m.rnd.uniform(0.45, 0.95)
+        x, z, s, a = math.cos(t) * far, math.sin(t) * far, m.rnd.uniform(0.04, 0.08), m.rnd.uniform(0, math.tau)
+        m.part([(x + math.cos(a + k) * s * w, 0.02 + 0.015 * i, z + math.sin(a + k) * s * w) for i, (k, w) in enumerate(((0, 1), (1.3, 0.5), (math.pi, 1), (4.4, 0.5)))], [(3, 2, 1, 0)], WOOD_CUT, fix=False, vary=0.15)
     return m
 
 
@@ -671,11 +717,30 @@ def camp_chair(name):
 
 def cooler(name):
     m = Model(name, 19)
-    m.box((0, 0.2, 0), (0.72, 0.36, 0.44), "#4d7f86", vary=0.02)
-    m.box((0, 0.42, 0), (0.76, 0.1, 0.48), "#ece3cb", vary=0.02)
-    m.box((0, 0.3, 0.23), (0.14, 0.07, 0.03), "#ece3cb")
-    m.box((0.12, 0.55, 0), (0.26, 0.12, 0.2), MUSTARD, turn=(20, 0, 0))
-    m.pole((-0.2, 0.47, 0.05), (-0.2, 0.61, 0.05), 0.065, 0.065, "#c04a35", n=7, end="#3b2116")
+    m.box((0, 0.2, 0), (0.7, 0.36, 0.42), "#4d7f86", turn=(0, 180, 0), taper=0.93, vary=0.02)
+    m.box((0, 0.26, 0), (0.715, 0.07, 0.435), "#ece3cb", vary=0.02)
+    m.box((0, 0.4, 0), (0.77, 0.05, 0.49), "#c9bfa4", vary=0.02)
+    m.box((0, 0.455, 0), (0.77, 0.07, 0.49), "#ece3cb", taper=0.94, vary=0.02)
+    m.box((0, 0.36, 0.25), (0.1, 0.13, 0.025), "#9aa3a0")
+    for s in (-1, 1):  # Something to carry it by.
+        m.box((s * 0.385, 0.3, 0), (0.04, 0.035, 0.22), "#2f3a3c")
+        for z in (-0.1, 0.1):
+            m.box((s * 0.37, 0.3, z), (0.05, 0.06, 0.03), "#9aa3a0")
+    # His lunch tin, with a handle.
+    tin, r = Vector((0.14, 0.545, -0.01)), Euler((0, math.radians(20), 0))
+    m.box(tin, (0.28, 0.11, 0.19), MUSTARD, turn=(20, 0, 0), taper=0.95)
+    m.box(tin + Vector((0, 0.02, 0)), (0.286, 0.018, 0.196), "#a8741f", turn=(20, 0, 0))
+    for at, size in (((-0.06, 0.08, 0), (0.02, 0.05, 0.03)), ((0.06, 0.08, 0), (0.02, 0.05, 0.03)), ((0, 0.108, 0), (0.14, 0.02, 0.035))):
+        v = Vector(at)
+        v.rotate(r)
+        m.box(tin + v, size, "#6b4327", turn=(20, 0, 0))
+    # An enamel mug of coffee.
+    x, z = -0.2, 0.05
+    m.pole((x, 0.49, z), (x, 0.62, z), 0.066, 0.074, "#c04a35", n=9)
+    m.pole((x, 0.62, z), (x, 0.637, z), 0.08, 0.08, "#f3ead2", n=9, end="#3b2116")
+    for at, size in (((-0.095, 0.6, 0), (0.05, 0.018, 0.025)), ((-0.118, 0.565, 0), (0.018, 0.08, 0.025)), ((-0.095, 0.53, 0), (0.05, 0.018, 0.025))):
+        m.box((x + at[0], at[1], z), size, "#c04a35")
+    m.stand(0.2, 0.65)
     return m
 
 
@@ -687,9 +752,19 @@ def lantern(name):
         for x in (-0.27, 0.27):
             m.box((x, y, 0), (0.03, 0.1, 0.48), WOOD_DARK, vary=0.12)
     m.box((0, 0.4, 0), (0.6, 0.04, 0.54), WOOD)
-    m.pole((0, 0.42, 0), (0, 0.5, 0), 0.12, 0.1, DARK, n=8)
-    m.pole((0, 0.5, 0), (0, 0.7, 0), 0.085, 0.085, "#ffd980", n=8, mat="Glow")
-    m.pole((0, 0.7, 0), (0, 0.8, 0), 0.12, 0.04, DARK, n=8)
+    m.stand(0.25, 0.6)
+    # An old oil lamp: a red tank, glass in a wire cage, a cap and a handle.
+    m.pole((0, 0.42, 0), (0, 0.5, 0), 0.135, 0.11, BARN_RED, n=9)
+    m.pole((0, 0.5, 0), (0, 0.525, 0), 0.09, 0.09, DARK, n=8)
+    m.pole((0, 0.525, 0), (0, 0.62, 0), 0.07, 0.1, "#ffd980", n=8, mat="Glow")
+    m.pole((0, 0.62, 0), (0, 0.72, 0), 0.1, 0.06, "#ffe3a0", n=8, mat="Glow")
+    m.pole((0, 0.72, 0), (0, 0.745, 0), 0.115, 0.115, DARK, n=8)
+    m.pole((0, 0.745, 0), (0, 0.82, 0), 0.085, 0.045, BARN_RED, n=8)
+    for s in (-1, 1):
+        m.pole((s * 0.12, 0.47, 0), (s * 0.135, 0.73, 0), 0.014, 0.014, DARK, n=4)
+    ring = [(0.135, 0.73), (0.13, 0.86), (0.06, 0.95), (-0.06, 0.95), (-0.13, 0.86), (-0.135, 0.73)]
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
+        m.pole((x0, y0, 0), (x1, y1, 0), 0.011, 0.011, DARK, n=3)
     return m
 
 
