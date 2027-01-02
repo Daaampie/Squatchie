@@ -107,12 +107,14 @@ void fragment() {
 		// Darker where it is wet.
 		color *= mix(0.6, 1.0, smoothstep(water_level + 0.02, water_level + 0.13, height));
 	}
-	if (dew > 0.0 && inside.r < -0.2 && inside.b < -0.35 && height > -1.0) {
+	// Dew lies on the grass only, and gets less towards the earth and the road.
+	float wet = dew * smoothstep(0.05, -0.75, inside.r + (strokes.b - strokes.r) * 0.55) * smoothstep(-0.3, -0.8, road);
+	if (wet > 0.0 && height > -1.0) {
 		// Silvery grass, with drops that twinkle one by one.
-		color = mix(color, vec3(0.5, 0.64, 0.6), dew * (0.08 + 0.18 * strokes.r));
+		color = mix(color, vec3(0.5, 0.64, 0.6), wet * (0.08 + 0.18 * strokes.r));
 		vec2 drop = texture(dew_drops, ground / 4.8).rg;
 		float twinkle = smoothstep(0.1, 1.0, sin(TIME * (0.8 + drop.g * 1.4) + drop.g * 90.0 + ground.x));
-		EMISSION = vec3(0.8, 0.95, 1.0) * drop.r * (0.2 + 0.8 * twinkle) * dew;
+		EMISSION = vec3(0.8, 0.95, 1.0) * drop.r * (0.2 + 0.8 * twinkle) * wet;
 	}
 	ALBEDO = color;
 	ROUGHNESS = 1.0;
