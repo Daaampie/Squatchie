@@ -156,7 +156,7 @@ The first graphics step. The corner of the camp is painted, and the rest of the 
 | Memory for the two new pictures (calculated) | | about 4 MB |
 | Triangles in view at the camp, by day and at night | 105,000 and 131,000 | 144,000 and 173,000 |
 | Things drawn per frame, by day and at night | 425 and 572 | 425 and 569 |
-| Fps on the Pixel 10a | 60 | not measured yet |
+| Fps on the Pixel 10a | 60 | no number, but "everything works beautifully" |
 
 ## How a graphics step goes
 
