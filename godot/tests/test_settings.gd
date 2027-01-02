@@ -33,8 +33,8 @@ func _run() -> void:
 		await _tap(_menu._card(kind).get_center())
 		await _wait(8)
 		_check("%s can be picked" % ClockFace.NAMES[kind], clock.kind == kind and _menu.is_open)
-	_check("the game draws 60 pictures per second at first", Engine.max_fps == 60)
-	for speed: Array in [[1, 0], [0, 60], [1, 0]]:
+	_check("the game draws 60 pictures per second at first", Engine.max_fps == FrameLimit.LIMIT)
+	for speed: Array in [[1, 0], [0, FrameLimit.LIMIT], [1, 0]]:
 		await _tap(_menu._speed(speed[0]).get_center())
 		_check("%s can be picked" % SettingsMenu.SPEEDS[speed[0]], Engine.max_fps == speed[1] and _menu.is_open)
 	_check("and the clock stays the same", clock.kind == ClockFace.Kind.SKY_PATH)
@@ -58,7 +58,7 @@ func _run() -> void:
 
 	_main.queue_free()
 	await _wait(3)
-	Engine.max_fps = 60
+	Engine.max_fps = FrameLimit.LIMIT
 	await _start()
 	_check("the game remembers the clock", (_main.get_node("UI/DayClock") as DayClock).kind == ClockFace.Kind.SKY_PATH)
 	_check("and the speed", Engine.max_fps == 0)

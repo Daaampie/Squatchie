@@ -5,6 +5,10 @@ extends Node
 ## more, so without a limit it asks for a faster screen.
 
 const CALM := 60
+## Godot waits by itself to stay under its limit, and the screen waits too. With both at
+## 60, every frame seemed a little too slow, and the Pixel stayed at 40. At 62 Godot hardly
+## ever has to wait, and the screen still makes it 60, because it can't show 62.
+const LIMIT := 62
 ## Fast enough for the Pixel 10a. Other phones pick the speed that comes closest.
 const FAST := 120
 ## It takes the screen a moment to change, and it may refuse: then we stop asking.
@@ -39,7 +43,7 @@ func _process(delta: float) -> void:
 		return
 	_wait = PAUSE
 	_tries -= 1
-	Engine.max_fps = 0 if no_limit else CALM
+	Engine.max_fps = 0 if no_limit else LIMIT
 	if no_limit and DisplayServer.screen_get_refresh_rate() > CALM + 1:
 		# Godot measures the screen only when it sets up its pictures, so let it do
 		# that again. Before this it still thinks that 60 is the fastest.
@@ -51,7 +55,7 @@ func _process(delta: float) -> void:
 
 
 func _start() -> void:
-	Engine.max_fps = 0 if no_limit else CALM
+	Engine.max_fps = 0 if no_limit else LIMIT
 	_wait = PAUSE
 	_tries = TRIES
 	set_process(OS.has_feature("android"))
