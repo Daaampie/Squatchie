@@ -73,6 +73,7 @@ var facing: float:
 
 var _cup: Node3D = CUP.instantiate()
 var _spying := 0.0
+var _trail := Vector3.ZERO
 var _work: Dictionary = {}
 var _work_at := Vector3.ZERO
 var _work_left := 0.0
@@ -239,10 +240,13 @@ func _physics_process(delta: float) -> void:
 	_animate()
 
 
-# The trees read this, so they can fade when they stand in front of him.
-func _process(_delta: float) -> void:
+# The trees read this, so they can fade when they stand in front of him. The grass bends
+# away from him, and stands up again when his trail has followed him.
+func _process(delta: float) -> void:
 	var here := get_global_transform_interpolated().origin
 	RenderingServer.global_shader_parameter_set(&"player_position", here)
+	_trail = here if _trail.distance_to(here) > 4.0 else _trail.lerp(here, 1.0 - exp(-3.5 * delta))
+	RenderingServer.global_shader_parameter_set(&"player_trail", _trail)
 
 
 func _speed_for(strength: float) -> float:

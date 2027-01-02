@@ -263,6 +263,65 @@ def make_ground():
     print(len(faces), "triangles of ground")
 
 
+def along_river(x, z):
+    """Where a spot is in the stream: how far to the side of its middle, and how far down the river."""
+    best, walked = (1e9, 0, 0), 0.0
+    for (ax, az), (bx, bz) in zip(RIVER, RIVER[1:]):
+        dx, dz = bx - ax, bz - az
+        long = math.hypot(dx, dz) or 1e-9
+        t = min(1, max(0, ((x - ax) * dx + (z - az) * dz) / long ** 2))
+        away = math.hypot(x - ax - t * dx, z - az - t * dz)
+        if away < best[0]:
+            best = (away, math.copysign(away, (x - ax) * dz - (z - az) * dx), walked + t * long)
+        walked += long
+    return best[1], best[2]
+
+
+def make_water():
+    """The surface of the water, only where the river and the lake are. Its UVs follow the
+    stream in meters, so everything in water.gdshader floats down the river."""
+    step, points, index, faces = 2, [], {}, []
+    for j in range(0, SIZE[1], step):
+        for i in range(0, SIZE[0], step):
+            square = [(FROM[0] + i + a, FROM[1] + j + b) for a, b in ((0, 0), (0, step), (step, step), (step, 0))]
+            if max(look("slope", x + a, z + b) for x, z in square for a in (-1, 0, 1) for b in (-1, 0, 1)) < -0.1:
+                continue
+            for p in square:
+                if p not in index:
+                    index[p] = len(points) + 1
+                    # A bit of everything around it, so the stream has no kinks in its bends.
+                    near_by = [along_river(p[0] + r * math.cos(k * math.tau / 8), p[1] + r * math.sin(k * math.tau / 8)) for r in (1.2, 2.6) for k in range(8)]
+                    points.append((*p, *(sum(q[n] for q in near_by) / len(near_by) for n in (0, 1))))
+            a, b, c, d = (index[p] for p in square)
+            faces += [(a, b, c), (a, c, d)]
+    with open(os.path.join(GODOT, "assets/models/water.obj"), "w") as out:
+        out.write("# Made by tools/make_map.py\nvn 0 1 0\n")
+        out.writelines("v %g 0 %g\n" % p[:2] for p in points)
+        out.writelines("vt %.3f %.3f\n" % p[2:] for p in points)
+        out.writelines("f " + " ".join(f"{k}/{k}/1" for k in f) + "\n" for f in faces)
+    print(len(faces), "triangles of water")
+
+
+def paint_foam():
+    """Where the water breaks: around the rocks and the stepping stones, and a tail behind them. 4 pixels per meter."""
+    n = 4
+    foam = np.zeros((SIZE[1] * n, SIZE[0] * n))
+    rocks = [(x, z, (0.7 if prop == "rock_a" else 0.42) * size) for prop, x, z, _, size, _, y in small if prop.startswith("rock") and y < WATER + 0.1 and look("slope", x, z) > 0]
+    for x, z, r in rocks + [(x, z, 0.5) for x, z in STONES]:
+        k = min(range(len(RIVER) - 1), key=lambda i: math.dist(RIVER[i], (x, z)))
+        (ax, az), (bx, bz) = RIVER[k], RIVER[k + 1]
+        long = math.dist((ax, az), (bx, bz)) or 1
+        dx, dz = (bx - ax) / long, (bz - az) / long
+        i0, j0 = int((x - FROM[0] - 4) * n), int((z - FROM[1] - 4) * n)
+        js, is_ = np.mgrid[max(0, j0):min(foam.shape[0], j0 + 8 * n), max(0, i0):min(foam.shape[1], i0 + 8 * n)]
+        px, pz = FROM[0] + (is_ + 0.5) / n - x, FROM[1] + (js + 0.5) / n - z
+        down, side = px * dx + pz * dz, np.abs(px * dz - pz * dx)
+        ring = 1 - np.abs(np.hypot(down, side) - r + 0.05) / 0.26 - 0.3 * (down > 0)
+        tail = np.where(down > 0, (1 - np.abs(side - r * 0.9 - 0.16 * down) / 0.24) * np.clip(1 - down / 3.4, 0, 1), 0)
+        foam[js, is_] = np.maximum(foam[js, is_], np.clip(np.maximum(ring, tail), 0, 1))
+    Image.fromarray((foam * 255).astype(np.uint8), "L").save(os.path.join(GODOT, "assets/textures/river_foam.png"))
+
+
 def paint_noise():
     """Soft clouds that repeat without a seam, for the mist."""
     n = 256
@@ -671,13 +730,15 @@ def write_scene():
             '[ext_resource type="Texture2D" path="res://assets/textures/dew_drops.png" id="dew_drops"]',
             '[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="water"]',
             '[ext_resource type="ArrayMesh" path="res://assets/models/ground.obj" id="ground_mesh"]',
+            '[ext_resource type="ArrayMesh" path="res://assets/models/water.obj" id="water_mesh"]',
+            '[ext_resource type="Texture2D" path="res://assets/textures/water_paint.png" id="water_paint"]',
+            '[ext_resource type="Texture2D" path="res://assets/textures/river_foam.png" id="river_foam"]',
             '[ext_resource type="ArrayMesh" path="res://assets/models/grass.res" id="grass"]',
             '[ext_resource type="Texture2D" path="res://assets/textures/ground_paint.png" id="ground_paint"]\n']
     area = f"shader_parameter/mask = ExtResource(\"mask\")\nshader_parameter/mask_from = Vector2{FROM}\nshader_parameter/mask_size = Vector2{SIZE}\n"
     middle = (FROM[0] + SIZE[0] / 2, FROM[1] + SIZE[1] / 2)
     out.append(f'[sub_resource type="ShaderMaterial" id="GroundMat"]\nrender_priority = 10\nshader = ExtResource("ground")\nshader_parameter/dew_drops = ExtResource("dew_drops")\nshader_parameter/paint = ExtResource("ground_paint")\n{area}')
-    out.append(f'[sub_resource type="ShaderMaterial" id="WaterMat"]\nrender_priority = 11\nshader = ExtResource("water")\n{area}')
-    out.append(f'[sub_resource type="PlaneMesh" id="WaterMesh"]\nmaterial = SubResource("WaterMat")\nsize = Vector2{SIZE}\n')
+    out.append(f'[sub_resource type="ShaderMaterial" id="WaterMat"]\nrender_priority = 11\nshader = ExtResource("water")\nshader_parameter/paint = ExtResource("water_paint")\nshader_parameter/breaks = ExtResource("river_foam")\n{area}')
     out.append('[sub_resource type="WorldBoundaryShape3D" id="Bottom"]\nplane = Plane(0, 1, 0, -4)\n')
     out.append(f'[sub_resource type="ShaderMaterial" id="MistMat"]\nshader = ExtResource("mist")\nshader_parameter/noise = ExtResource("noise")\nshader_parameter/map_edge = Vector4({WEST}, {NORTH}, {EAST}, {SOUTH})\n{area}')
     # As big as what the camera sees. It moves along with the camera.
@@ -702,7 +763,7 @@ def write_scene():
     out.append('[node name="RiverBend" type="Node3D"]\n')
     out.append('[node name="Ground" type="StaticBody3D" parent="."]\nscript = ExtResource("ground_script")\n')
     out.append(f'[node name="Mesh" type="MeshInstance3D" parent="Ground"]\nmaterial_override = SubResource("GroundMat")\ncast_shadow = 0\nmesh = ExtResource("ground_mesh")\n')
-    out.append(f'[node name="WaterSurface" type="MeshInstance3D" parent="."]\nposition = Vector3({middle[0]}, {WATER}, {middle[1]})\ncast_shadow = 0\nmesh = SubResource("WaterMesh")\n')
+    out.append(f'[node name="WaterSurface" type="MeshInstance3D" parent="."]\nposition = Vector3(0, {WATER}, 0)\nmaterial_override = SubResource("WaterMat")\ncast_shadow = 0\nmesh = ExtResource("water_mesh")\n')
     out.append('[node name="Collision" type="CollisionShape3D" parent="Ground"]\nshape = SubResource("Bottom")\n')
     out.append(f'[node name="Mist" type="MeshInstance3D" parent="."]\nphysics_interpolation_mode = 2\nposition = Vector3({middle[0]}, 0.3, {middle[1]})\ncast_shadow = 0\nmesh = SubResource("MistMesh")\nscript = ExtResource("mist_script")\n')
     out.append('[node name="Grass" type="Node3D" parent="."]\n')
@@ -776,4 +837,6 @@ paint_dew()
 write_props()
 lay_out()
 move_some()
+make_water()
+paint_foam()
 write_scene()

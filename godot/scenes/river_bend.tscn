@@ -59,6 +59,9 @@
 [ext_resource type="Texture2D" path="res://assets/textures/dew_drops.png" id="dew_drops"]
 [ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="water"]
 [ext_resource type="ArrayMesh" path="res://assets/models/ground.obj" id="ground_mesh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/water.obj" id="water_mesh"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_paint.png" id="water_paint"]
+[ext_resource type="Texture2D" path="res://assets/textures/river_foam.png" id="river_foam"]
 [ext_resource type="ArrayMesh" path="res://assets/models/grass.res" id="grass"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_paint.png" id="ground_paint"]
 
@@ -74,13 +77,11 @@ shader_parameter/mask_size = Vector2(196, 128)
 [sub_resource type="ShaderMaterial" id="WaterMat"]
 render_priority = 11
 shader = ExtResource("water")
+shader_parameter/paint = ExtResource("water_paint")
+shader_parameter/breaks = ExtResource("river_foam")
 shader_parameter/mask = ExtResource("mask")
 shader_parameter/mask_from = Vector2(-24, -50)
 shader_parameter/mask_size = Vector2(196, 128)
-
-[sub_resource type="PlaneMesh" id="WaterMesh"]
-material = SubResource("WaterMat")
-size = Vector2(196, 128)
 
 [sub_resource type="WorldBoundaryShape3D" id="Bottom"]
 plane = Plane(0, 1, 0, -4)
@@ -1043,9 +1044,10 @@ cast_shadow = 0
 mesh = ExtResource("ground_mesh")
 
 [node name="WaterSurface" type="MeshInstance3D" parent="."]
-position = Vector3(74.0, -1.4, 14.0)
+position = Vector3(0, -1.4, 0)
+material_override = SubResource("WaterMat")
 cast_shadow = 0
-mesh = SubResource("WaterMesh")
+mesh = ExtResource("water_mesh")
 
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("Bottom")
