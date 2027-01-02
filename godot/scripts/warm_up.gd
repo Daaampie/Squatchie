@@ -9,8 +9,8 @@ extends Node3D
 @export var places: Array[Node3D]
 ## Things that only appear during the game. Add new effects here.
 @export var extras: Array[PackedScene]
-## The room behind a door. He and the camera go there for a moment.
-@export var store: StoreVisit
+## The rooms behind the doors. He and the camera go there for a moment.
+@export var rooms: Array[StoreVisit]
 
 ## The screen never stays dark for longer than this, in frames.
 const LONGEST := 180
@@ -27,8 +27,9 @@ func _ready() -> void:
 		return
 	guy.resting = true
 	# The time waits too, so that no new day begins in the middle of this.
-	var speed := store.daylight.speed
-	store.daylight.speed = 0.0
+	var daylight := rooms[0].daylight
+	var speed := daylight.speed
+	daylight.speed = 0.0
 	fade.modulate.a = 1.0
 	fade.show()
 	# The camera looks at him when the game starts.
@@ -47,16 +48,17 @@ func _ready() -> void:
 	for place in places:
 		hidden.append_array(_hidden_in(place))
 	await _show(hidden, end)
-	store.set_inside(true)
 	var home := guy.global_position
 	var facing := guy.facing
-	guy.place_at(store.inside_at)
-	await _show([], end)
+	for room in rooms:
+		room.set_inside(true)
+		guy.place_at(room.inside_at)
+		await _show([], end)
+		room.set_inside(false)
 	guy.global_position = home
 	guy.facing = facing
 	guy.reset_physics_interpolation()
-	store.set_inside(false)
-	store.daylight.speed = speed
+	daylight.speed = speed
 	guy.resting = false
 	# From now on the game can be saved.
 	remove_from_group(&"warm_up")

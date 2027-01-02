@@ -32,6 +32,12 @@ const BIG_PACK := preload("res://data/upgrades/backpack.tres")
 
 ## How much faster he is when he is well fed.
 const FED_BOOST := 1.15
+## Nobody can be well fed for longer than this, in seconds. It is a whole day.
+const FULL := 900.0
+
+const CUP := preload("res://assets/models/cup.glb")
+## The place of the cup in his right hand, when he stands with his arms down.
+const CUP_AT := Transform3D(Basis.IDENTITY, Vector3(-0.5, 0.68, 0.082))
 
 var bag := Stash.new(Stash.Kind.BAG)
 var wallet := Wallet.new()
@@ -63,6 +69,7 @@ var facing: float:
 	set(value):
 		_body.rotation.y = value
 
+var _cup: Node3D = CUP.instantiate()
 var _spying := 0.0
 var _work: Dictionary = {}
 var _work_at := Vector3.ZERO
@@ -85,9 +92,9 @@ func _enter_tree() -> void:
 
 
 func save_state() -> Dictionary:
-	# In the store he comes back at the door.
-	var store: StoreVisit = get_tree().get_first_node_in_group(&"store_visit")
-	var at := store.outside_at.global_position if store.is_inside else global_position
+	# In a building he comes back at the door.
+	var room := StoreVisit.current(get_tree())
+	var at := room.outside_at.global_position if room else global_position
 	return {"at": [at.x, at.y, at.z], "facing": facing, "wallet": wallet.save_state(), "bag": bag.save_state(), "fed_left": fed_left, "fed_for": fed_for, "stew": has_stew}
 
 
@@ -105,8 +112,15 @@ func load_state(state: Dictionary) -> void:
 
 
 func _ready() -> void:
+	var bones: Skeleton3D = $Body/Guy.find_child("Skeleton3D", true, false)
+	var hand := BoneAttachment3D.new()
+	hand.bone_name = &"Hand.R"
+	bones.add_child(hand)
+	hand.add_child(_cup)
+	_cup.transform = bones.get_bone_global_rest(bones.find_bone(hand.bone_name)).affine_inverse() * CUP_AT
 	_axe.hide()
 	_meal.hide()
+	_cup.hide()
 	_big_pack.hide()
 	_camera.hide()
 	# The second layer is for the moonlight that shines on him alone.
@@ -120,13 +134,14 @@ func _ready() -> void:
 ## Turns to a spot and plays a movement there. Returns at the moment it does its
 ## work, such as when the axe hits the tree. `from` is how far he stands from the
 ## spot, if that is different from the normal distance.
-func work(what: StringName, at: Vector3, from := 0.0) -> void:
+func work(what: StringName, at: Vector3, from := 0.0, from_a_cup := false) -> void:
 	_work = WORK[what]
 	_work_at = at
 	_work_left = _work.time
 	_work_from = from if from > 0.0 else float(_work.from)
 	_axe.visible = what == &"Chop"
-	_meal.visible = what == &"Eat"
+	_meal.visible = what == &"Eat" and not from_a_cup
+	_cup.visible = what == &"Eat" and from_a_cup
 	_animations.set("parameters/%s/request" % what, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	await get_tree().create_timer(_work.moment, false, true).timeout
 
@@ -142,6 +157,10 @@ func feed(seconds: float) -> void:
 
 func is_fed() -> bool:
 	return fed_left > 0.0
+
+
+func has_room_for(seconds: float) -> bool:
+	return fed_left + seconds <= FULL
 
 
 ## Steps to a place and looks at something, and then does nothing else until he is there.
@@ -196,6 +215,7 @@ func _physics_process(delta: float) -> void:
 		if _work_left <= 0.0:
 			_axe.hide()
 			_meal.hide()
+			_cup.hide()
 		# He looks at his work, and steps to the right distance from it.
 		direction = global_position.direction_to(_work_at)
 		direction.y = 0.0

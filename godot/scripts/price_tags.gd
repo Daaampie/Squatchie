@@ -4,7 +4,6 @@ extends Control
 
 @export var guy: Player
 @export var button: ActionButton
-@export var store: StoreVisit
 
 const CARD_HIGH := 124.0
 ## How long the news stays after he bought something, in seconds.
@@ -24,13 +23,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	visible = store.is_inside
+	var room := StoreVisit.current(get_tree())
+	visible = room != null
 	if not visible:
 		_news.clear()
+		_open.clear()
 		return
 	for upgrade in _news:
 		_news[upgrade] = maxf(_news[upgrade] - delta, 0.0)
 	for spot: ForSale in get_tree().get_nodes_in_group(&"for_sale"):
+		if not room.is_ancestor_of(spot):
+			continue
 		var near: bool = button.spot == spot or _news.get(spot.upgrade, 0.0) > 0.0
 		_open[spot] = move_toward(_open.get(spot, 0.0), 1.0 if near else 0.0, delta * 6.0)
 	# Only when he moves or something changes, because drawing costs time on a phone.

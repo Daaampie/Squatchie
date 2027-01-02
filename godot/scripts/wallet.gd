@@ -27,7 +27,9 @@ func buy(upgrade: Upgrade) -> bool:
 	if not can_buy(upgrade):
 		return false
 	cones -= upgrade.price
-	owned.append(upgrade)
+	# Food and drinks are gone right away.
+	if not upgrade is Treat:
+		owned.append(upgrade)
 	changed.emit()
 	got.emit(upgrade)
 	return true

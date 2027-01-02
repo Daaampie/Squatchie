@@ -182,9 +182,11 @@ The third step gave the camp things their details, in `make_models.py`:
 
 ## The coffee shop
 
-It has the same picture and shader as Bass Squatch, so it adds only one small shadow picture (about 1 MB). `blender/paint_coffee.py` paints its signs, the chalkboard and the view through the window in the empty part of `store_paint.png`. Run it after `paint_store.py`. `blender/make_coffee_shop.py` makes the shop and the "Opening soon" board. The name is only written in `paint_coffee.py`. The lamps glow at night with `Bulbs` in `coffee_shop.tscn`.
+It has the same picture and shader as Bass Squatch, so it adds only one small shadow picture (about 1 MB). `blender/paint_coffee.py` paints its signs, the chalkboard and the view through the window in the empty part of `store_paint.png`. Run it after `paint_store.py`. `blender/make_coffee_shop.py` makes the shop, the room inside and the mug in his hand. The name is only written in `paint_coffee.py`. The lamps glow at night with `Bulbs` in `coffee_shop.tscn`.
 
 Signs that lean back about 20 degrees are easy to read from the high camera.
+
+The room works like the one of Bass Squatch: `scenes/coffee_inside.tscn`, with `store_visit.gd`. All light in it is calculated before, so it is light work for the phone (58,000 triangles and about 40 things drawn per frame). The windows have their own small shader, `window_view.gdshader`, so it gets dark behind them at night. For another building you can enter, copy that scene, add it to `rooms` of `WarmUp` in `main.tscn`, and give the building a `Door` and an `Outside` marker. The door finds its own room.
 
 ## How a graphics step goes
 

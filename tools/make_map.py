@@ -303,7 +303,7 @@ PROPS = {
     "wood_pile": ("box", (1.9, 1, 1.1), 0.5), "wood_rack": ("box", (1.9, 1, 1.1), 0.5), "chopping_block": ("cylinder", (0.38, 1), 0.5), "camp_chair": ("box", (0.7, 1, 0.6), 0.5),
     "bear_box": ("box", (1.34, 1.2, 0.76), 0.6), "cooler": ("box", (0.76, 0.8, 0.5), 0.4), "lantern": ("box", (0.6, 0.9, 0.54), 0.45), "barrier": ("box", (2.6, 2, 0.5), 1),
     "sock_line": None, "fire_pit": ("cylinder", (0.9, 1), 0.5),
-    "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": None, "soon_sign": ("box", (1.8, 1.6, 0.3), 0.8),
+    "store": ("box", (9.0, 4, 5.4), 2), "coffee_shop": None, "open_spot": ("box", (1.8, 1.6, 0.3), 0.8),
     "forest_sign": ("box", (4.6, 2.6, 0.6), 1.3), "picnic_shelter": None, "picnic_table": ("box", (2.1, 0.9, 1.9), 0.45),
     "bridge": ("box", (11.0, 0.5, 5.0), -0.22), "bridge_rail": ("box", (11.4, 2, 0.4), 1), "pine_giant": ("cylinder", (1.75, 5), 2.5), "standing_stone": ("cylinder", (0.55, 2), 1), "canoe": ("box", (4.4, 1, 0.9), 0.4), "step_stone": None,
     "rockslide": ("box", (8.0, 4, 2.6), 2), "fallen_tree": ("box", (9.0, 3, 1.6), 1.5), "brambles": ("box", (7.4, 3, 1.8), 1.5),
@@ -323,7 +323,7 @@ NO_SHADOW = ["flowers", "mushrooms", "mushrooms_tan", "reeds"]
 
 def write_props():
     for name, shape in PROPS.items():
-        if name in HANDMADE:
+        if name in HANDMADE or name == "open_spot":
             continue
         lines = ["[gd_scene format=3]\n", f'[ext_resource type="PackedScene" path="res://assets/models/{name}.glb" id="Model"]\n']
         if name in SPOTS:
@@ -417,7 +417,8 @@ def lay_out():
     put(places, "log_bench", STORE[0] + 6.1, 50.9, 76)
     put(places, "wood_pile", STORE[0] - 5.6, STORE[1] + 0.2, 82)
     put(places, "coffee_shop", *COFFEE, 5)
-    put(places, "soon_sign", COFFEE[0] + 3.7, COFFEE[1] + 3.3, -8)
+    # Nothing stands here, but nothing grows here either: the way to the coffee.
+    put(places, "open_spot", COFFEE[0] + 3.7, COFFEE[1] + 3.3, -8)
     put(places, "log_bench", COFFEE[0] - 3.3, COFFEE[1] + 3.6, 28)
     put(places, "stump", COFFEE[0] - 1.4, COFFEE[1] + 4.0, 10, 0.8)
     put(places, "picnic_shelter", *SHELTER, 7)
@@ -653,7 +654,7 @@ def number(v):
 
 def write_scene():
     out = ["[gd_scene format=3]\n"]
-    for name in PROPS:
+    for name in [p for p in PROPS if p != "open_spot"]:
         out.append(f'[ext_resource type="PackedScene" path="res://scenes/props/{name}.tscn" id="{name}"]')
     out += ['[ext_resource type="PackedScene" path="res://scenes/props/campfire.tscn" id="campfire"]',
             '[ext_resource type="PackedScene" path="res://scenes/clues.tscn" id="clues"]',
@@ -741,6 +742,7 @@ def write_scene():
     # Nothing grows through the ends of the bridge rails.
     at_rail = lambda p: 5.2 < abs(on_bridge(p[1:3])[0]) < 7.5 and 2.2 < abs(on_bridge(p[1:3])[1]) < 3.7
     small[:] = [p for p in small if (p[0].startswith("rock") or not at_rail(p)) and not on_prints(*p[1:3])]
+    places[:] = [p for p in places if p[0] != "open_spot"]
     for title, group in (("Camp", camp), ("Places", places), ("Forest", forest), ("Small", small)):
         out.append(f'[node name="{title}" type="Node3D" parent="."]\n' + ('script = ExtResource("forest_script")\n' if title == "Forest" else ""))
         count = {}
